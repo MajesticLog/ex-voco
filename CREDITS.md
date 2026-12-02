@@ -14,4 +14,11 @@ _(aucune pour l'instant)_
 
 ## Modèles d'IA
 
-_(à compléter à l'étape 0 : AURA, Pocket TTS, modèle d'image)_
+| Modèle | Auteur | Source | Licence |
+|---|---|---|---|
+| AURA-1.3B (poids) | Kyutai | https://huggingface.co/kyutai/AURA-1.3B | CC BY-NC 4.0 |
+| AURA (code) | Kyutai, sur une base Snap Inc. (TalkVerse), Wan2.2 | https://github.com/kyutai-labs/aura | Snap Inc. Non-Commercial License |
+| Pocket TTS (code) | Kyutai | https://github.com/kyutai-labs/pocket-tts | MIT |
+| Pocket TTS (poids) | Kyutai | https://huggingface.co/kyutai/pocket-tts | CC BY 4.0 |
+| Voix | _(à choisir)_ | https://huggingface.co/kyutai/tts-voices | _(selon la voix : CC0 ou CC BY 4.0)_ |
+| Modèle d'image | _(à choisir)_ | | |

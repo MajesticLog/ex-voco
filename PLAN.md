@@ -72,7 +72,35 @@ Le choix final (Reliquary Bust) remplace les candidates citées dans `PLAN_statu
 4. AURA sur chaque portrait. GPU : ZeroGPU du compte PRO ou autre option (à proposer avec coût).
 5. Comparaison notée dans le carnet.
 
-**À vérifier avant de commencer** (ne pas supposer) : où sont publiés AURA et Pocket TTS, leurs licences exactes, la résolution et la durée maximales qu'AURA accepte, la mémoire GPU nécessaire, le quota ZeroGPU.
+### Ce qu'on sait (vérifié le 2026-12-02 sur les pages officielles)
+
+**AURA** — https://huggingface.co/kyutai/AURA-1.3B · https://github.com/kyutai-labs/aura
+- Poids : CC BY-NC 4.0. **Code : « Snap Inc. Non-Commercial License »** (recherche, non commercial). Compatible avec un projet personnel non commercial.
+- Entrée : une image de portrait + un fichier audio de parole. Le visage doit occuper une bonne part du cadre ; l'image est recadrée au centre.
+- Sortie : 576×576 ou 768×512, 16 images/s.
+- Matériel : GPU CUDA obligatoire. Mémoire GPU nécessaire **non indiquée**. Poids AURA ≈ 6,3 Go, plus des composants de Wan2.1 téléchargés automatiquement.
+- Commande : `uv run generate.py --image portrait.jpg --audio speech.wav --output out.mp4`.
+- Utilisation responsable : pas d'usurpation d'identité, indiquer que la vidéo est générée par IA.
+- **Risques pour notre test** :
+  - Entraîné sur des vidéos de vraies personnes ; les portraits non photographiques (statues, peintures) **ne sont pas testés** officiellement.
+  - La page d'AURA-5B dit que l'entraînement et l'évaluation sont en **anglais** ; pour 1.3B, rien n'est dit. **Le français n'est pas garanti** : le test de l'étape 0 doit se faire en français.
+  - Format et fréquence audio attendus, durée maximale : non indiqués.
+
+**Pocket TTS** — https://github.com/kyutai-labs/pocket-tts · https://huggingface.co/kyutai/pocket-tts
+- Code MIT, poids CC BY 4.0. **Dépôt Hugging Face à accès restreint** : il faut accepter les conditions avec ton compte avant de télécharger.
+- Le français est pris en charge. Le nom exact de l'option de langue pour le français n'est pas confirmé.
+- Tourne sur processeur (CPU), ≈ 100 M de paramètres : pas besoin de GPU.
+- Voix françaises : « estelle » (`unmute-prod-website/developpeuse-3.wav`, CC0) ; dossier `cml-tts/fr/` (CC BY 4.0). À éviter : `expresso/` et `ears/` (CC BY-NC).
+- Interdit : cloner une voix sans consentement.
+
+**ZeroGPU** — https://huggingface.co/docs/hub/spaces-zerogpu
+- PRO : 40 min de GPU par jour, remise à zéro 24 h après la première utilisation ; au-delà, 1 $ pour 10 min.
+- GPU : moitié d'une RTX Pro 6000 Blackwell, 48 Go.
+- 60 s de GPU par appel par défaut, réglable.
+- **Uniquement dans un Space Gradio** ; `torch.compile` non pris en charge. Il faudrait donc écrire un petit Space Gradio pour AURA.
+- Ton quota réel est à vérifier dans tes paramètres Hugging Face (la doc dit 40 min, certains messages de forum disent 25).
+
+**Machine locale** (vérifié) : Python 3.13.7, uv 0.11.32, GPU NVIDIA RTX 5080 Laptop (16 Go). AURA pourrait peut-être tourner en local, mais ce n'est pas sûr : mémoire nécessaire inconnue, et le code n'est pas annoncé pour Windows.
 
 ---
 

@@ -16,8 +16,12 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 
 ## Maintenant — Étape 0 (test AURA)
 
-- [ ] Vérifier où sont publiés AURA et Pocket TTS, leurs licences, leurs limites (résolution, durée, mémoire GPU)
-- [ ] Vérifier le quota ZeroGPU du compte PRO ; proposer une alternative chiffrée si insuffisant
+- [x] Vérifier où sont publiés AURA et Pocket TTS, leurs licences, leurs limites (2026-12-02, détail dans `PLAN.md`)
+- [x] Lire la doc ZeroGPU (2026-12-02 : 40 min/jour en PRO, Space Gradio obligatoire)
+- [ ] **Zoé** : vérifier ton quota ZeroGPU réel dans tes paramètres Hugging Face
+- [ ] **Zoé** : accepter les conditions d'accès de `kyutai/pocket-tts` sur Hugging Face
+- [ ] **Zoé** : choisir où faire tourner AURA (essai local sur la RTX 5080, ou Space Gradio ZeroGPU)
+- [ ] Choisir la voix française (estelle, CC0, ou une voix `cml-tts/fr`, CC BY 4.0)
 - [ ] Faire un rendu de face du Reliquary Bust (portrait « pierre »)
 - [ ] **Zoé** : choisir l'outil d'image pour les versions polychrome et humanisée
 - [ ] Produire les portraits polychrome et humanisé
