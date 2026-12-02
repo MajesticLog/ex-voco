@@ -18,9 +18,13 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 
 - [x] Vérifier où sont publiés AURA et Pocket TTS, leurs licences, leurs limites (2026-12-02, détail dans `PLAN.md`)
 - [x] Lire la doc ZeroGPU (2026-12-02 : 40 min/jour en PRO, Space Gradio obligatoire)
-- [ ] **Zoé** : vérifier ton quota ZeroGPU réel dans tes paramètres Hugging Face
-- [ ] **Zoé** : accepter les conditions d'accès de `kyutai/pocket-tts` sur Hugging Face
-- [ ] **Zoé** : choisir où faire tourner AURA (essai local sur la RTX 5080, ou Space Gradio ZeroGPU)
+- [x] **Zoé** : quota ZeroGPU vérifié : 40 min/jour (2026-12-03)
+- [x] **Zoé** : conditions de `kyutai/pocket-tts` acceptées (2026-12-03)
+- [x] **Zoé** : AURA d'abord en local, ZeroGPU en plan B (2026-12-03)
+- [x] Lire le code d'AURA pour estimer la faisabilité locale (2026-12-03, détail dans `PLAN.md`)
+- [ ] **Zoé** : accord pour installer AURA et Pocket TTS (dossier séparé, ≈ 25 Go de téléchargements estimés)
+- [ ] Vérifier que torch voit la RTX 5080 (CUDA 12.8)
+- [ ] Adapter AURA pour 16 Go (consigne encodée sur processeur), mesurer la mémoire utilisée
 - [ ] Choisir la voix française (estelle, CC0, ou une voix `cml-tts/fr`, CC BY 4.0)
 - [ ] Faire un rendu de face du Reliquary Bust (portrait « pierre »)
 - [ ] **Zoé** : choisir l'outil d'image pour les versions polychrome et humanisée

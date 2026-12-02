@@ -100,7 +100,29 @@ Le choix final (Reliquary Bust) remplace les candidates citées dans `PLAN_statu
 - **Uniquement dans un Space Gradio** ; `torch.compile` non pris en charge. Il faudrait donc écrire un petit Space Gradio pour AURA.
 - Ton quota réel est à vérifier dans tes paramètres Hugging Face (la doc dit 40 min, certains messages de forum disent 25).
 
-**Machine locale** (vérifié) : Python 3.13.7, uv 0.11.32, GPU NVIDIA RTX 5080 Laptop (16 Go). AURA pourrait peut-être tourner en local, mais ce n'est pas sûr : mémoire nécessaire inconnue, et le code n'est pas annoncé pour Windows.
+**Machine locale** (vérifié) : Python 3.13.7, uv 0.11.32, GPU NVIDIA RTX 5080 Laptop (16 Go, pilote 591.74), 62 Go de RAM, 226 Go libres sur D:.
+
+### AURA en local : ce que dit le code (lu le 2026-12-03)
+
+- `pyproject.toml` : Python ≥ 3.10 (3.13 convient). **torch ≥ 2.6 et < 2.9**. Aucune dépendance réservée à Linux listée (pas de flash-attn). Aucun index CUDA configuré : sur Windows, `uv sync` installerait probablement une version de torch sans GPU.
+- Tout est chargé sur le GPU en même temps, sans option d'économie de mémoire :
+  - encodeur de texte umT5-xxl en bf16 (fichier `models_t5_umt5-xxl-enc-bf16.pth`) : il sert une seule fois, pour encoder la phrase de consigne, puis reste en mémoire ;
+  - modèle AURA 1.3B, chargé tel que stocké (fichier fp32 ≈ 6,3 Go) ;
+  - VAE de Wan2.1 en bf16 et encodeur audio Mimi.
+- Audio : n'importe quel format lisible par librosa (wav, mp3…), converti en mono et rééchantillonné automatiquement. Pas de durée maximale.
+- Image : recadrée au centre en 576×576 (ou 512×768 si l'image est en paysage). Un portrait vertical perd le haut et le bas.
+- Consigne par défaut : « A person is talking to the camera… ».
+- Aucune mention de Windows, de cartes grand public ou du français dans le dépôt ni dans ses tickets.
+
+**Estimation (pas une mesure)** : l'encodeur umT5-xxl seul pèse de l'ordre de 11 Go en bf16 ; avec les 6,3 Go d'AURA, on dépasse probablement les 16 Go du GPU. Tel quel, le code ne devrait donc pas tenir sur la RTX 5080.
+
+**Contournement envisagé** : une petite modification locale du code d'AURA (sans la publier) :
+- calculer l'encodage de la consigne sur le processeur, une seule fois (62 Go de RAM suffisent), puis ne garder sur le GPU que le résultat ;
+- éventuellement passer AURA en bf16 (≈ 3,2 Go), ce que fait déjà l'inférence via `autocast`.
+
+**Autre point à vérifier sur la machine** : la RTX 5080 (architecture Blackwell) demande une version de torch compilée pour CUDA 12.8. À ma connaissance, c'est disponible depuis torch 2.7, donc compatible avec la limite < 2.9, mais je ne l'ai pas vérifié.
+
+**Plan B** : Space Gradio sur ZeroGPU (48 Go, sans modification de mémoire nécessaire).
 
 ---
 
