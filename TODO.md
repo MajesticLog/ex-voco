@@ -22,9 +22,11 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 - [x] **Zoé** : conditions de `kyutai/pocket-tts` acceptées (2026-12-03)
 - [x] **Zoé** : AURA d'abord en local, ZeroGPU en plan B (2026-12-03)
 - [x] Lire le code d'AURA pour estimer la faisabilité locale (2026-12-03, détail dans `PLAN.md`)
-- [ ] **Zoé** : accord pour installer AURA et Pocket TTS (dossier séparé, ≈ 25 Go de téléchargements estimés)
-- [ ] Vérifier que torch voit la RTX 5080 (CUDA 12.8)
-- [ ] Adapter AURA pour 16 Go (consigne encodée sur processeur), mesurer la mémoire utilisée
+- [x] Installer Pocket TTS, générer une phrase française (2026-12-03)
+- [x] Installer AURA, vérifier que torch voit la RTX 5080 (2026-12-03)
+- [x] Adapter AURA pour 16 Go : 12,3 Go, 45 s pour 4,3 s de vidéo (2026-12-03)
+- [ ] **Zoé** : regarder et écouter `essais/etape0/essai3_bf16_vae1.mp4` (lèvres, stabilité, artefacts)
+- [ ] **Zoé** : décider si on propose ces changements à Kyutai (ticket ou pull request)
 - [ ] Choisir la voix française (estelle, CC0, ou une voix `cml-tts/fr`, CC BY 4.0)
 - [ ] Faire un rendu de face du Reliquary Bust (portrait « pierre »)
 - [ ] **Zoé** : choisir l'outil d'image pour les versions polychrome et humanisée

@@ -5,3 +5,7 @@
 # Images de référence (licences inconnues ou sous droits)
 3D/*.jpg
 3D/*.jpeg
+
+# Essais (audio, vidéo) : fichiers lourds, gardés en local
+essais/**/*.wav
+essais/**/*.mp4

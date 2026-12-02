@@ -124,6 +124,8 @@ Le choix final (Reliquary Bust) remplace les candidates citées dans `PLAN_statu
 
 **Plan B** : Space Gradio sur ZeroGPU (48 Go, sans modification de mémoire nécessaire).
 
+**Résultat (2026-12-03)** : AURA tourne en local. Pic à 12,3 Go et 45 s pour 4,3 s de vidéo, une fois trois changements faits : T5 sur CPU, poids en bf16, décodage VAE image par image. Détails et recette dans `CARNET.md`. Le plan B n'est plus nécessaire pour l'étape 0.
+
 ---
 
 ## Étapes 1 à 4
