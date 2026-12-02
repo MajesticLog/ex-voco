@@ -1,0 +1,7 @@
+# Modèles 3D : seul le modèle retenu est suivi
+3D/*.glb
+!3D/reliquary_bust.glb
+
+# Images de référence (licences inconnues ou sous droits)
+3D/*.jpg
+3D/*.jpeg
