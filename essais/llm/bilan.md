@@ -126,3 +126,17 @@ Changements : répondre dans la langue de l'interlocuteur ; retrait de la blague
 - 11.1 : « avant les Hunt, j'ai pu être exposé à Craggaunowen » : faux (Craggaunowen appartenait aux Hunt).
 - La vitrine « seul horizon » (nouvel exemple) revient souvent : même effet que le nez.
 - Quelques « j'ai passé beaucoup de temps à observer les gens » ; fautes « quinzee », « quinzeème ».
+
+## Instructions v6 — Gemma 4 E4B, 3 réponses, température 0,5 — 2026-12-03
+
+Changements : langue = celle du dernier message (« en français si on te parle français », ne jamais changer de soi-même) ; plus aucun exemple de plaisanterie ; introduction de « qu'es-tu ? » inventée et réservée à cette question ; Craggaunowen = maison-tour des Hunt, exposition possible pendant qu'il leur appartenait.
+
+**Corrigé** : langue juste dans 84 réponses sur 84 ; plus de « secret de vitrine » ailleurs (20 et 21 : introduction variée, texte complet 6/6) ; Craggaunowen toujours placé chez les Hunt ; plus de formule de plaisanterie répétée.
+
+**Restes mineurs**
+- Craggaunowen cité trop souvent, même sans rapport (2, 10, 11, 14), et une fois comme certain (22.2 « j'ai été exposé »).
+- « J'ai vu passer beaucoup de choses / de siècles » : formule vague qui revient (1, 4, 19, 25, 26, 28).
+- 4.1 : « ma notice ne précise pas si la tonsure était réservée aux moines » (contredit les repères).
+- Fautes : « mon notice », « quinzeième ».
+
+**Avis** : version utilisable pour la suite. Les restes se corrigent en une ligne chacun si besoin, ou à revoir après l'écoute avec la voix.
