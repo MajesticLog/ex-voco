@@ -27,10 +27,11 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 - [x] Adapter AURA pour 16 Go : 12,3 Go, 45 s pour 4,3 s de vidéo (2026-12-03)
 - [ ] **Zoé** : regarder et écouter `essais/etape0/essai3_bf16_vae1.mp4` (lèvres, stabilité, artefacts)
 - [ ] **Zoé** : décider si on propose ces changements à Kyutai (ticket ou pull request)
-- [ ] Choisir la voix française (estelle, CC0, ou une voix `cml-tts/fr`, CC BY 4.0)
+- [ ] Choisir une voix française **masculine** (le buste représente un homme ; estelle est féminine) : chercher dans `cml-tts/fr` (CC BY 4.0) et `voice-donations` (CC0)
 - [x] Faire un rendu de face du Reliquary Bust : `essais/etape0/portrait_scan_1024.png` (2026-12-03)
 - [x] **Zoé** : outil d'image = ComfyUI (2026-12-03)
-- [ ] Passer le portrait du scan dans AURA (avec la phrase d'estelle)
+- [x] Passer le portrait du scan dans AURA : `essais/etape0/essai4_scan.mp4` (2026-12-03)
+- [ ] **Zoé** : regarder et écouter `essai4_scan.mp4`
 - [ ] Produire les portraits polychrome et humanisé
 - [ ] Générer une phrase test avec Pocket TTS
 - [ ] Passer les trois portraits dans AURA
