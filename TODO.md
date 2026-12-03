@@ -38,16 +38,17 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 - [x] Passer les trois portraits dans AURA avec une voix masculine : `essai5_*_voixH.mp4` (2026-12-03)
 - [x] Portrait retenu : polychrome g5, sans cristal ; version humanisée abandonnée (2026-12-03)
 - [x] AURA sur le portrait retenu : `essai6_polychrome_g5.mp4` (2026-12-03)
-- [ ] **Zoé** : écouter les 5 voix de `essais/voix/` et choisir
+- [ ] **Zoé** : confirmer la voix « 1 » (fabieng, CC0) ; licences vérifiées : fabieng CC0, cml-tts CC BY 4.0
 - [ ] Comparer (lèvres, stabilité, artefacts), noter dans le carnet
 - [ ] **Décision** : on continue ou on s'arrête pour en discuter
 
 ## En parallèle — la fiche de l'œuvre
 
-- [ ] **Zoé** : copier le texte de la notice (le site refuse les lectures automatiques, erreur 403) : https://www.huntmuseum.com/explore/item/63f7d4e7-5d07-3c62-8311-da797236184b/
-- [ ] Retrouver la notice du Reliquary Bust au Hunt Museum (matériau, date, provenance, état, numéro d'inventaire) et la licence de la notice
+- [x] **Zoé** : copier le texte de la notice ; fiche créée : `fiche/reliquary_bust.md` (2026-12-03)
 - [x] La photo `3D/23-534321_web_.jpg` montre un **autre** buste (vérifié en comparant avec le scan, 2026-12-03)
-- [ ] Vérifier si « HCM006 » (nom du maillage) est le numéro d'inventaire du Hunt Museum ; matériau réel ; nature de la calotte au sommet
+- [x] HCM 006 = numéro d'inventaire ; bois polychrome, cristal de roche ; XVe siècle (2026-12-03)
+- [ ] Chercher le contexte (bustes-reliquaires du XVe s., tonsure, collection Hunt) dans des sources fiables, les noter dans la fiche
+- [ ] **Zoé** : « moine » ou « clerc » ? La notice dit « cleric » ; « moine » n'est pas établi
 
 ## Plus tard
 
