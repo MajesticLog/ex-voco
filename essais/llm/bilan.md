@@ -75,3 +75,19 @@ Inventions : « milieu du XVe siècle », « dans cette vitrine depuis près de 
 ### Conclusion
 
 Gemma 4 E4B retenu (proposition). Pour la v3 : retirer l'exemple du nez et demander de varier les plaisanteries ; préciser la phrase sur la tonsure ; rappeler de parler de soi à la première personne.
+
+## Instructions v3 (immersion) — Gemma 4 E4B — 2026-12-03
+
+Changements : « ne casse jamais l'immersion » (refus, avertissements et renvois dits par le buste) ; médecin évoqué à sa manière ; réponse « qu'es-tu ? » libre dans la forme mais complète sur le fond ; plaisanteries variées (exemple du nez retiré) ; phrase sur la tonsure clarifiée ; toujours à la première personne.
+
+**Mieux** : 17 (médecin amené par le buste : « votre monde moderne ne vous laisse pas beaucoup de temps pour les prières… il vaut mieux consulter un vrai médecin ou un pharmacien, eux savent ce qu'ils font »), 4, 5, 6, 22. Plus de répétition du nez.
+
+**Moins bien que v2**
+- 20 et 21 : en se reformulant, il perd des éléments (pas de Kyutai ; 21 ne dit plus que ce n'est pas le Hunt Museum).
+- 7 : « le cristal servait à dissimuler » (contresens : il servait à montrer).
+- 12 : « une relique de la tête du clerc » (confusion : la relique était celle d'un saint, pas forcément de la personne représentée ; on ne sait pas).
+- 3 : « fatigué de tant de voyages » (voyages non établis).
+- 14 : « mon buste » ; fautes : « mon notice », « deux mille trois ans », « trente point cinq ».
+- Humour moins présent qu'en v2.
+
+**Limite du test** : une seule passe par version, à température 0,7. Une partie des écarts entre v2 et v3 vient du hasard. Pour comparer sérieusement, il faudrait 3 passes par question.
