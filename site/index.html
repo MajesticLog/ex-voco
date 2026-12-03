@@ -6,7 +6,8 @@
 <title>ex-voco — le buste-reliquaire</title>
 <!--
   Étape 2.2 : le buste à sa taille réelle (30,5 cm) sur un socle, dans l'abside de la chapelle de
-  Santa Fe de Montfred (photogrammétrie de medieval.cat, CC BY 4.0, découpée et allégée : voir outils/decor/).
+  Santa Fe de Montfred (photogrammétrie de medieval.cat, CC BY 4.0, découpée et allégée : voir outils/decor/),
+  dans la pénombre (la vidéo projetée sur le visage se verra mieux).
   Le visiteur tourne doucement autour du visage, dans une zone bornée (±45°, de 0,8 à 2,5 m).
   Unités : mètres. Le pied du socle est à l'origine ; le visiteur est côté +Z.
   Paramètres d'adresse pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
@@ -48,40 +49,64 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-// Ce qu'on voit par la fenêtre de l'abside : un ciel clair (le décor n'a rien derrière).
-scene.background = new THREE.Color(0xe8eef2);
+// Ambiance sombre : la vidéo projetée sur le visage se verra mieux dans la pénombre.
+// Ce qu'on voit par la fenêtre de l'abside : un ciel de crépuscule (le décor n'a rien derrière).
+scene.background = new THREE.Color(0x1b2233);
+// Luminosité du décor (1 = photo d'origine) : près du buste, et loin de lui.
+const DECOR_PRES = 0.5, DECOR_LOIN = 0.1;
+const DECOR_RAYON_PRES = 0.4, DECOR_RAYON_LOIN = 2.2; // mètres, autour du buste
 
 const chargeur = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 // --- Le décor : l'abside de Santa Fe de Montfred (medieval.cat · Patrimoni 3D, CC BY 4.0, voir CREDITS.md).
 // La lumière du lieu est déjà dans les photos de la photogrammétrie : matériau sans éclairage calculé,
-// et sans tone mapping, pour garder les couleurs des photos.
+// et sans tone mapping, pour garder les couleurs des photos. Pour la pénombre, chaque point du décor est
+// assombri selon sa distance au buste (de DECOR_PRES à DECOR_LOIN) : une petite modification du shader de three.js.
+function penombre(materiau) {
+  materiau.onBeforeCompile = (shader) => {
+    shader.uniforms.uCentre = { value: new THREE.Vector3(0, HAUTEUR_SOCLE, 0) };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>
+        varying vec3 vMonde;`)
+      .replace("#include <project_vertex>", `#include <project_vertex>
+        vMonde = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>
+        varying vec3 vMonde;
+        uniform vec3 uCentre;`)
+      .replace("#include <map_fragment>", `#include <map_fragment>
+        float eloignement = smoothstep(${DECOR_RAYON_PRES.toFixed(2)}, ${DECOR_RAYON_LOIN.toFixed(2)}, distance(vMonde, uCentre));
+        diffuseColor.rgb *= mix(${DECOR_PRES.toFixed(2)}, ${DECOR_LOIN.toFixed(2)}, eloignement);`);
+  };
+  return materiau;
+}
 const decor = (await chargeur.loadAsync("decor/montfred.glb")).scene;
 decor.traverse((o) => {
-  if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ map: o.material.map, toneMapped: false });
+  if (o.isMesh) o.material = penombre(new THREE.MeshBasicMaterial({ map: o.material.map, toneMapped: false }));
 });
 scene.add(decor);
 
 // --- Le socle ---
 const socle = new THREE.Mesh(
   new THREE.BoxGeometry(0.4, HAUTEUR_SOCLE, 0.4),
-  new THREE.MeshLambertMaterial({ color: 0x4a3c2e }), // mat, couleur de bois sombre
+  new THREE.MeshLambertMaterial({ color: 0x5a4838 }), // mat, couleur de bois
 );
 socle.position.y = HAUTEUR_SOCLE / 2;
 socle.castShadow = socle.receiveShadow = true;
 scene.add(socle);
 
-// --- Lumières pour le buste et le socle, accordées à l'abside : lumière du jour chaude qui tombe de la
-// fenêtre, derrière et au-dessus du buste ; lumière douce et chaude qui vient de la nef, devant ;
-// et une lumière d'ambiance couleur pierre.
-scene.add(new THREE.HemisphereLight(0xd8b890, 0x3a2c20, 0.9));
-const nef = new THREE.SpotLight(0xffd2a0, 4, 6, THREE.MathUtils.degToRad(30), 0.8, 1.5);
-nef.position.set(-0.6, 2.0, 2.0);
+// --- Lumières pour le buste et le socle, accordées à une abside dans la pénombre. Le visage n'est pas éclairé
+// de face : la vidéo projetée dessus doit rester ce qui l'éclaire. Un spot chaud tombe d'en haut, un peu en
+// arrière et à gauche (il dessine le crâne et les épaules, le visage reste en demi-ombre) ; un contre-jour
+// bleuté de crépuscule vient de la fenêtre ; une ambiance très basse.
+scene.add(new THREE.HemisphereLight(0xb89870, 0x1a140e, 0.25));
+const nef = new THREE.SpotLight(0xffc890, 3, 6, THREE.MathUtils.degToRad(18), 0.6, 1.5);
+nef.position.set(-0.35, 2.5, -0.25);
 nef.target.position.copy(VISAGE);
 nef.castShadow = true;
 nef.shadow.mapSize.set(1024, 1024);
 scene.add(nef, nef.target);
-const fenetre = new THREE.DirectionalLight(0xfff1dc, 1.4); // contre-jour : dessine le bord du buste
+const fenetre = new THREE.DirectionalLight(0x9fb0d0, 0.9); // contre-jour : dessine le bord du buste
 fenetre.position.set(0.2, 3.2, -2.0);
 scene.add(fenetre);
 
