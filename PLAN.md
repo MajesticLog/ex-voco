@@ -150,5 +150,5 @@ Inchangées, voir `PLAN_statues.md`. Deux points à corriger dans ce plan quand 
 
 ## Questions ouvertes
 
-- Outil d'image pour les versions polychrome et humanisée ?
+- Outil d'image pour les versions polychrome et humanisée : ComfyUI (déjà installé par Zoé). Modèle candidat : **FLUX.2 [klein]**. D'après les sources (à confirmer sur la page officielle avant usage) : 4B en Apache 2.0, 9B sous licence non commerciale FLUX ; les deux font de l'édition d'image avec référence.
 - Photo de fond pour les tests three.js : laquelle, sous quelle licence ?

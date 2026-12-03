@@ -9,3 +9,6 @@
 # Essais (audio, vidéo) : fichiers lourds, gardés en local
 essais/**/*.wav
 essais/**/*.mp4
+
+# Notes personnelles (brouillons, contacts) : jamais dans git
+notes/
