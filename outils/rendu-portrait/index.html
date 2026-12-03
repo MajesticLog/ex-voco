@@ -14,6 +14,8 @@
   fond    : couleur du fond (hexadécimal sans #)
   reflets : intensité des reflets sur le cristal, 1 par défaut
   cristal : 0 pour garder le matériau d'origine (noir) du cristal
+  mode    : couleur (défaut), profondeur (proche = blanc, loin = noir, fond noir)
+            ou normales (orientation des surfaces), pour guider un modèle d'image
 -->
 <style>
   html, body { margin: 0; background: #000; }
@@ -102,6 +104,18 @@ const camera = new THREE.PerspectiveCamera(fov, 1, 0.01, 100);
 const distance = (cadrage * dims.y) / 2 / Math.tan(THREE.MathUtils.degToRad(fov / 2));
 camera.position.set(cible.x, cible.y, boite.max.z + distance);
 camera.lookAt(cible);
+
+// Cartes de contrôle : même caméra, autre rendu. La profondeur est étalée sur l'épaisseur du buste
+// seulement, pour garder le plus de nuances possible.
+const mode = p.get("mode") ?? "couleur";
+if (mode === "profondeur" || mode === "normales") {
+  scene.background = new THREE.Color(0x000000);
+  renderer.toneMapping = THREE.NoToneMapping;
+  scene.overrideMaterial = mode === "profondeur" ? new THREE.MeshDepthMaterial() : new THREE.MeshNormalMaterial();
+  camera.near = distance * 0.98;
+  camera.far = distance + dims.z * 1.05;
+  camera.updateProjectionMatrix();
+}
 
 renderer.render(scene, camera);
 window.__infos = { dims: dims.toArray(), centre: centre.toArray() };

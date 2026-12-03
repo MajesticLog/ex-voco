@@ -19,3 +19,7 @@ essais/**/*.log
 # Fichiers de travail gardés en local (choix de Zoé)
 CLAUDE.md
 CARNET.md
+essais/projection/*_g*.png
+essais/projection/*_superpose.jpg
+essais/projection/planche*
+essais/etape0/*_superpose.jpg
