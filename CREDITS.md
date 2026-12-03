@@ -32,6 +32,6 @@ _(aucune pour l'instant)_
 | AURA (code) | Kyutai, sur une base Snap Inc. (TalkVerse), Wan2.2 | https://github.com/kyutai-labs/aura | Snap Inc. Non-Commercial License |
 | Pocket TTS (code) | Kyutai | https://github.com/kyutai-labs/pocket-tts | MIT |
 | Pocket TTS (poids) | Kyutai | https://huggingface.co/kyutai/pocket-tts | CC BY 4.0 |
-| Voix (à confirmer) : `unmute-prod-website/fabieng-enhanced-v2.wav` | Kyutai (enregistrement maison) | https://huggingface.co/kyutai/tts-voices | CC0 (README du dépôt, lu le 2026-12-03) |
+| Voix : `cml-tts/fr/1406_1028_000009-0003_enhanced.wav` (locuteur 1406) | Jeu de données CML-TTS, sélection et nettoyage Kyutai | https://huggingface.co/kyutai/tts-voices ; https://openslr.org/146/ | CC BY 4.0 (README du dépôt, lu le 2026-12-03) |
 | Qwen-Image-Edit-2511 (GGUF Q4_K_M, via ComfyUI) | Qwen (Alibaba) | _(à noter)_ | _(à vérifier, Apache 2.0 supposé)_ |
 | LoRA Qwen-Image-Edit-2511-Lightning-4steps | _(à vérifier)_ | _(à noter)_ | _(à vérifier)_ |

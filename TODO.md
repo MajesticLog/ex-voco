@@ -38,7 +38,7 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 - [x] Passer les trois portraits dans AURA avec une voix masculine : `essai5_*_voixH.mp4` (2026-12-03)
 - [x] Portrait retenu : polychrome g5, sans cristal ; version humanisée abandonnée (2026-12-03)
 - [x] AURA sur le portrait retenu : `essai6_polychrome_g5.mp4` (2026-12-03)
-- [ ] **Zoé** : confirmer la voix « 1 » (fabieng, CC0) ; licences vérifiées : fabieng CC0, cml-tts CC BY 4.0
+- [x] Voix choisie : cml-tts/fr 1406 (CC BY 4.0) (2026-12-03)
 - [ ] Comparer (lèvres, stabilité, artefacts), noter dans le carnet
 - [ ] **Décision** : on continue ou on s'arrête pour en discuter
 
@@ -48,7 +48,7 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 - [x] La photo `3D/23-534321_web_.jpg` montre un **autre** buste (vérifié en comparant avec le scan, 2026-12-03)
 - [x] HCM 006 = numéro d'inventaire ; bois polychrome, cristal de roche ; XVe siècle (2026-12-03)
 - [ ] Chercher le contexte (bustes-reliquaires du XVe s., tonsure, collection Hunt) dans des sources fiables, les noter dans la fiche
-- [ ] **Zoé** : « moine » ou « clerc » ? La notice dit « cleric » ; « moine » n'est pas établi
+- [x] « Clerc tonsuré », pas « moine » (décision de Zoé, 2026-12-03)
 
 ## Plus tard
 

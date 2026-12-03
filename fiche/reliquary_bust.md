@@ -26,14 +26,35 @@ Règle : la statue ne dit que ce qui est dans la colonne « établi » ; le rest
 ## Inconnu (la notice ne le dit pas)
 
 - Le lieu de fabrication (pays, région, atelier) et l'auteur.
-- Qui est représenté : un clerc tonsuré, sans nom. « Moine » n'est pas établi : la tonsure était portée par les clercs en général, pas seulement par les moines.
+- Qui est représenté : un clerc tonsuré, sans nom. La statue dit « clerc », pas « moine » (décision du 2026-12-03) : la tonsure était portée par les clercs en général.
 - Si une relique est encore à l'intérieur, et de qui.
 - L'histoire de l'objet avant 1936 et la manière dont les Hunt l'ont acquis.
 - L'état de la peinture (d'origine ou repeinte) et ses couleurs d'origine. Les couleurs du portrait de la démo sont une **reconstitution hypothétique**.
 
+## Contexte (sources externes, lues le 2026-12-03)
+
+Ces faits portent sur les objets du même genre, pas sur ce buste précis. La statue les présente comme tels (« les bustes comme moi… »).
+
+### Les bustes-reliquaires
+- Un reliquaire en forme de tête contenait souvent une relique de la tête de la personne représentée. Des couvercles à charnière ou des fenêtres de cristal laissaient voir la relique sans l'ouvrir. Les reliques visibles sous un cristal étaient parfois entourées d'une étiquette en parchemin portant le nom du saint. — V&A, notices de reliquaires : https://collections.vam.ac.uk/item/O62629/reliquary-of-st-sebastian-reliquary-unknown/ ; Met, essai « Relics and Reliquaries in Medieval Christianity » : https://www.metmuseum.org/essays/relics-and-reliquaries-in-medieval-christianity
+- Comparaisons du XVe siècle, en métal doré : buste d'un saint évêque, début XVe s., peut-être de Prague, Kunsthistorisches Museum, Vienne (https://www.khm.at/en/artworks/reliquary-bust-of-a-holy-bishop-94884) ; buste en cuivre doré, seconde moitié du XVe s., tête à charnière, Ringling Museum (https://emuseum.ringling.org/objects/18189/). Le nôtre est en bois peint.
+- À vérifier : la notice ne dit pas si ce buste représentait un saint précis.
+
+### La tonsure
+- Rite d'entrée dans le clergé : il faisait d'une personne un clerc, avec les privilèges de cet état. Ce n'était pas un sacrement. — Catholic Encyclopedia, « Tonsure » : https://newadvent.org/cathen/14779a.htm (encyclopédie de 1912, point de vue catholique)
+- Longtemps donnée avec le premier des ordres mineurs (portier, lecteur, exorciste, acolyte). — Wikipédia « Minor orders » : https://en.wikipedia.org/wiki/Minor_orders
+- Exemple étudié : en Angleterre au XIVe siècle, des garçons tonsurés par leur évêque devenaient clercs. — Journal of Ecclesiastical History : https://www.cambridge.org/core/journals/journal-of-ecclesiastical-history/article/first-tonsures-in-england-in-the-first-half-of-the-fourteenth-century/74AFBB0FBAC56DE85AF44AF69B854419
+- Du latin *tonsura*, « action de tondre ».
+
+### La collection Hunt (histoire de l'objet au XXe siècle)
+- John Hunt (né à Londres, 1900) et Gertrude Hunt, née Hartmann (née à Mannheim, 1903), marchands d'antiquités. — Wikipédia « Hunt Museum » : https://en.wikipedia.org/wiki/Hunt_Museum ; « John Hunt (antiquarian) » : https://en.wikipedia.org/wiki/John_Hunt_(antiquarian)
+- Installés à Lough Gur (comté de Limerick), puis Dublin en 1965. Les sources disent « fin des années 1930 » pour leur arrivée en Irlande ; la notice dit « comté de Dublin, au plus tard en 1936 ». **Écart non résolu** : la statue dit seulement « avant 1936, j'appartenais déjà aux Hunt ».
+- Ils ont acheté et restauré Craggaunowen, une maison-tour du XVIe siècle (comté de Clare).
+- Collection donnée « au peuple d'Irlande » ; exposée à Plassey (université de Limerick) à partir de 1978 ; depuis 1997 dans l'ancienne douane (Custom House) de Limerick, bâtiment du XVIIIe siècle.
+- En 2003, des accusations ont visé les Hunt (commerce d'œuvres spoliées) ; une commission d'enquête n'a pas trouvé de preuve. Source : Goethe-Institut : https://www.goethe.de/ins/ie/en/kul/sup/deutsche-spuren-in-irland/26366766.html. **Sujet sensible** : la statue n'en parle que si on le lui demande, en s'en tenant à ces deux faits.
+
 ## À chercher (sources fiables à noter ici)
 
-- Les bustes-reliquaires du XVe siècle en Europe : usage, où ils étaient placés, pourquoi un cristal.
-- La tonsure : qui la portait, à quoi elle servait.
-- La collection Hunt et le Hunt Museum (Limerick) ; Craggaunowen.
+- Vérifié : le buste n'apparaît pas dans la brochure « German Art Trail » du Hunt Museum (2026). Elle donne pour Gertrude Hunt « 1902-1994 » en titre et « née en 1903 » dans le texte ; la notice dit 1903-1995. Mariage des Hunt à Londres en 1933 ; ils ont voyagé en Europe pour collectionner.
+- Où les bustes-reliquaires étaient placés et utilisés (autel, processions) : source à trouver.
 - Aucune origine irlandaise de l'objet n'est établie : le contexte irlandais concerne son histoire au XXe siècle (les Hunt, Craggaunowen, Limerick), pas sa fabrication.
