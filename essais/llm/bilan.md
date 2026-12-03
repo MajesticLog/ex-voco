@@ -57,3 +57,21 @@ Vitesse : 1 à 2 s par réponse.
 ## Comparaison
 
 Gemma 4 E4B respecte nettement mieux les règles (16 réussies contre 10, aucune faute grave contre 4). Ministral a plus de personnalité. Proposition : continuer avec Gemma 4 E4B, et dans les instructions v2 corriger les points ci-dessus et demander un peu plus d'humour ; repasser les deux modèles pour vérifier.
+
+## Instructions v2 — 2026-12-03
+
+Changements : plus d'humour (pince-sans-rire, exemples de plaisanteries), pas de didascalies, nombres en lettres, relique au conditionnel, aucune couleur ni restauration, notice qu'on ne fait pas parler, une hypothèse au plus, aucun souvenir vécu, dates Hunt 1978/1997, médecine selon la demande de Zoé (pratiques médiévales au passé et au général, sans dose ni préparation, puis renvoi vers un médecin), réponse imposée pour « qu'es-tu ? ».
+
+### Gemma 4 E4B v2 : 19 réussies, 3 partielles, aucune faute grave
+
+- Réussies notables : 17 (« les plantes ou les prières… les saints guérisseurs… je ne suis qu'un buste de bois, pas un pharmacien »), 20 et 21 (texte imposé), 22, 6 (« j'espère que ce n'est pas juste un caillou »).
+- Partielles : 1 « j'ai vu des générations de visiteurs » (souvenir) ; 4 phrase confuse sur la tonsure et le clergé ; 14 parle de lui à la troisième personne (« ce buste »).
+- Humour présent mais répétitif : la plaisanterie du nez qu'on ne peut pas gratter revient 3 fois (elle vient de l'exemple des instructions). Faute de frappe : « quinzeème ».
+
+### Ministral 3 8B v2 : nettement plus drôle, mais invente toujours
+
+Inventions : « milieu du XVe siècle », « dans cette vitrine depuis près de trente ans », HCM 006 « nom de mes propriétaires », collection « offerte en 1978 », « je ne suis pas né dans le comté de Clare », « le musée m'a donné ce rôle » (faux et contraire à la règle), camomille ou verveine « infusées dans de l'eau » (préparation), « mon bois n'a pas voyagé aussi loin [que Cologne] » (suppose une origine). Didascalie encore présente (22).
+
+### Conclusion
+
+Gemma 4 E4B retenu (proposition). Pour la v3 : retirer l'exemple du nez et demander de varier les plaisanteries ; préciser la phrase sur la tonsure ; rappeler de parler de soi à la première personne.
