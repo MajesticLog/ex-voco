@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rendu portrait — Reliquary Bust</title>
+<!--
+  Rendu de face du scan, en carré, pour fabriquer les portraits de l'étape 0.
+  Réglages dans l'adresse, par exemple :
+    index.html?angle=0&hauteur=0.72&cadrage=0.45&taille=1024
+  angle   : rotation du buste autour de la verticale, en degrés
+  hauteur : hauteur du point visé, en fraction de la hauteur du buste (0 = bas, 1 = haut)
+  cadrage : hauteur visible, en fraction de la hauteur du buste (plus petit = plus serré)
+  taille  : côté de l'image en pixels
+  fond    : couleur du fond (hexadécimal sans #)
+-->
+<style>
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const p = new URLSearchParams(location.search);
+const angle = Number(p.get("angle") ?? 0);
+const hauteur = Number(p.get("hauteur") ?? 0.72);
+const cadrage = Number(p.get("cadrage") ?? 0.45);
+const taille = Number(p.get("taille") ?? 1024);
+const fond = "#" + (p.get("fond") ?? "8a8a8a");
+
+// preserveDrawingBuffer : permet de lire l'image après le rendu (capture d'écran).
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(taille, taille);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(fond);
+
+// Lumière douce : un ciel diffus, une lumière principale en hauteur à gauche, un léger contre-jour.
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
+const principale = new THREE.DirectionalLight(0xffffff, 2.0);
+principale.position.set(-1.5, 2, 3);
+scene.add(principale);
+const appoint = new THREE.DirectionalLight(0xffffff, 0.6);
+appoint.position.set(2, 1, 2);
+scene.add(appoint);
+
+const gltf = await new GLTFLoader().loadAsync("../../3D/reliquary_bust.glb");
+const buste = gltf.scene;
+buste.rotation.y = THREE.MathUtils.degToRad(angle);
+scene.add(buste);
+
+// Cadrage automatique à partir de la boîte englobante du buste.
+const boite = new THREE.Box3().setFromObject(buste);
+const dims = boite.getSize(new THREE.Vector3());
+const centre = boite.getCenter(new THREE.Vector3());
+const cible = new THREE.Vector3(centre.x, boite.min.y + hauteur * dims.y, centre.z);
+
+const fov = 20; // focale longue : moins de déformation du visage
+const camera = new THREE.PerspectiveCamera(fov, 1, 0.01, 100);
+const distance = (cadrage * dims.y) / 2 / Math.tan(THREE.MathUtils.degToRad(fov / 2));
+camera.position.set(cible.x, cible.y, boite.max.z + distance);
+camera.lookAt(cible);
+
+renderer.render(scene, camera);
+window.__infos = { dims: dims.toArray(), centre: centre.toArray() };
+window.__pret = true;
+</script>
+</body>
+</html>

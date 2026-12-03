@@ -12,3 +12,4 @@ essais/**/*.mp4
 
 # Notes personnelles (brouillons, contacts) : jamais dans git
 notes/
+essais/**/rendu/

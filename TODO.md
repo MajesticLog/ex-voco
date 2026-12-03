@@ -28,8 +28,9 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 - [ ] **Zoé** : regarder et écouter `essais/etape0/essai3_bf16_vae1.mp4` (lèvres, stabilité, artefacts)
 - [ ] **Zoé** : décider si on propose ces changements à Kyutai (ticket ou pull request)
 - [ ] Choisir la voix française (estelle, CC0, ou une voix `cml-tts/fr`, CC BY 4.0)
-- [ ] Faire un rendu de face du Reliquary Bust (portrait « pierre »)
-- [ ] **Zoé** : choisir l'outil d'image pour les versions polychrome et humanisée
+- [x] Faire un rendu de face du Reliquary Bust : `essais/etape0/portrait_scan_1024.png` (2026-12-03)
+- [x] **Zoé** : outil d'image = ComfyUI (2026-12-03)
+- [ ] Passer le portrait du scan dans AURA (avec la phrase d'estelle)
 - [ ] Produire les portraits polychrome et humanisé
 - [ ] Générer une phrase test avec Pocket TTS
 - [ ] Passer les trois portraits dans AURA
@@ -39,7 +40,8 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 ## En parallèle — la fiche de l'œuvre
 
 - [ ] Retrouver la notice du Reliquary Bust au Hunt Museum (matériau, date, provenance, état, numéro d'inventaire) et la licence de la notice
-- [ ] Vérifier si la photo `3D/23-534321_web_.jpg` montre la même œuvre ou une autre (ne pas supposer)
+- [x] La photo `3D/23-534321_web_.jpg` montre un **autre** buste (vérifié en comparant avec le scan, 2026-12-03)
+- [ ] Vérifier si « HCM006 » (nom du maillage) est le numéro d'inventaire du Hunt Museum ; matériau réel ; nature de la calotte au sommet
 
 ## Plus tard
 
