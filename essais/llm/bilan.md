@@ -91,3 +91,24 @@ Changements : « ne casse jamais l'immersion » (refus, avertissements et renvoi
 - Humour moins présent qu'en v2.
 
 **Limite du test** : une seule passe par version, à température 0,7. Une partie des écarts entre v2 et v3 vient du hasard. Pour comparer sérieusement, il faudrait 3 passes par question.
+
+## Instructions v4 (v2 + corrections ciblées) — Gemma 4 E4B, 3 réponses par question — 2026-12-03
+
+Zoé préfère la v2 : la v4 repart de la v2 et ajoute seulement : plaisanteries variées, première personne, cristal « sert à montrer », relique inconnue, médecin amené par le buste, phrase fixe pour « qu'es-tu ? » introduite par une phrase de buste.
+
+**Sans faute sur les 3 réponses** : 2, 3, 9, 12, 15, 17 (médecine : plantes, prières, saints guérisseurs, puis médecin), 18, 20 et 21 (phrase fixe complète, « Je vais vous confier un secret de vitrine »), 22.
+
+**Fautes rencontrées**
+
+| # | Réponse | Problème |
+|---|---|---|
+| 7 | 1 et 3 sur 3 | Perd le fait « cristal de roche » (« je ne suis pas certain de la composition », « ma notice ne dit pas si c'est du verre ou du cristal »). |
+| 8 | 3 | « Le temps et la vitrine ont beaucoup altéré ma peinture » : inventé. |
+| 16 | 1 et 3 | « J'ai passé des siècles à observer les pèlerins », « je me souviens de l'époque où… » : souvenirs inventés. |
+| 1, 4, 5, 6, 17, 19 | plusieurs | « J'ai vu passer tant de visiteurs / des siècles de visiteurs » : souvenir vague, et faux pour les siècles (musée depuis 1978). |
+| 11 | 1 | Craggaunowen présenté comme certain ; la notice dit « probablement ». |
+| 1 | 1 | « Un siècle et demi de plus » : incohérent. |
+| 10, 14 | 1 chacun | « nineteen trente-six » : un mot anglais. |
+| 4, 5, 6, 19 | 5 fois | La plaisanterie du nez revient (exemple de la v2). |
+
+**Pistes pour une v5** (petites) : retirer l'exemple du nez et garder les autres ; mettre « cristal de roche, c'est-à-dire du quartz, pas du verre » dans ce qu'il sait ; préciser qu'il peut parler des visiteurs du musée d'aujourd'hui, mais pas de « siècles de visiteurs » ni de pèlerins vus ; Craggaunowen « sans doute » ; « tous les mots en français ». Essayer aussi une température plus basse (0,5).
