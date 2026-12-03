@@ -22,7 +22,11 @@ Chaque élément utilisé dans la démo : auteur, source, licence. À reprendre 
 
 ## Images
 
-_(aucune pour l'instant)_
+| Image | Auteur | Source | Licence |
+|---|---|---|---|
+| Fond (essai) : cathédrale St Mary, Limerick (`site/fonds/limerick.jpg`, réduite à 2048 px) | Olliebailie | https://commons.wikimedia.org/wiki/File:Limerick_-_St_Marys_Cathedral,_Limerick_-_20240119021254.jpg | CC BY-SA 4.0 |
+| Fond (essai) : chapelle de l'hôtel des abbés de Cluny, Paris (`site/fonds/cluny.jpg`, réduite à 2048 px) | Pierre Poschadel | https://commons.wikimedia.org/wiki/File:Paris_(75),_h%C3%B4tel_des_abb%C3%A9s_de_Cluny,_chapelle,_abside_et_autel_3.jpg | CC BY-SA 3.0 |
+| Portrait polychrome (`essais/etape0/portrait_polychrome.png`) : reconstitution hypothétique | rendu du scan, modifié par Qwen-Image-Edit-2511 | ce projet | — |
 
 ## Modèles d'IA
 

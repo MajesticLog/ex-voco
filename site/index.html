@@ -63,6 +63,25 @@ for (const cote of [-1, 1]) {
   scene.add(lateral);
 }
 
+// --- Photo de fond (essai) : ?fond=limerick ou ?fond=cluny. Elle remplace le mur du fond.
+// Crédits : voir CREDITS.md (CC BY-SA). Matériau sans éclairage : la photo garde sa propre lumière.
+const PHOTOS = { limerick: "fonds/limerick.jpg", cluny: "fonds/cluny.jpg" };
+const choixFond = new URLSearchParams(location.search).get("fond");
+if (PHOTOS[choixFond]) {
+  const texture = await new THREE.TextureLoader().loadAsync(PHOTOS[choixFond]);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const hauteur = 4.2;
+  const largeur = hauteur * texture.image.width / texture.image.height;
+  const photo = new THREE.Mesh(
+    new THREE.PlaneGeometry(largeur, hauteur),
+    new THREE.MeshBasicMaterial({ map: texture, color: 0x8a8a8a, fog: false, toneMapped: false }),
+  );
+  photo.position.set(0, 1.5, -3.2);
+  scene.add(photo);
+  fond.visible = false;
+  scene.fog = null;
+}
+
 // --- Le socle ---
 const socle = new THREE.Mesh(
   new THREE.BoxGeometry(0.4, HAUTEUR_SOCLE, 0.4),

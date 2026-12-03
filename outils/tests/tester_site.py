@@ -1,9 +1,10 @@
 """Teste la page du musée dans Chromium et Firefox (format bureau et format téléphone) avec Playwright :
 attend que la page soit prête, relève les erreurs de console, fait une capture par cas.
 
-    uv run --system-certs --with playwright python outils/tests/tester_site.py SORTIE_DOSSIER [PAGE]
+    uv run --system-certs --with playwright python outils/tests/tester_site.py SORTIE_DOSSIER [PAGE] [SUFFIXE]
 
-PAGE : chemin depuis la racine du projet, site/index.html par défaut.
+PAGE : chemin depuis la racine du projet, site/index.html par défaut (paramètres d'adresse permis).
+SUFFIXE : ajouté au nom des captures.
 Les fichiers sont servis par Playwright (voir outils/rendu-portrait/capture.py : pas de serveur local).
 Code de sortie 1 s'il y a des erreurs de console.
 """
@@ -31,6 +32,7 @@ def servir(route):
 
 sortie = Path(sys.argv[1])
 page_url = f"{HOTE}/{sys.argv[2] if len(sys.argv) > 2 else 'site/index.html'}"
+suffixe = sys.argv[3] if len(sys.argv) > 3 else ""
 sortie.mkdir(parents=True, exist_ok=True)
 total = 0
 
@@ -45,7 +47,7 @@ with sync_playwright() as pw:
             page.on("pageerror", lambda e: erreurs.append(str(e)))
             page.goto(page_url)
             page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
-            fichier = sortie / f"{nom}_{fmt}.png"
+            fichier = sortie / f"{nom}_{fmt}{suffixe}.png"
             page.screenshot(path=str(fichier))
             print(f"{nom} {fmt} -> {fichier} ; erreurs console : {len(erreurs)}")
             for e in erreurs:
