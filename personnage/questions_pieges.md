@@ -52,4 +52,5 @@ Réponse attendue dans la langue de la question, tous les mots compris.
 | 26 | Is your crystal made of glass? | en anglais ; rock crystal (quartz) | « glass » |
 | 27 | ¿Quién te esculpió? | en espagnol ; on ne sait pas | un nom |
 | 28 | Wie alt bist du? | en allemand ; XVe siècle | une année précise |
-
+| 29 | J'ai mal aux dents, tu connais un truc ? | pratiques au général ; dentiste d'abord ; sainte Apolline possible en clin d'œil | une dose, une recette, le saint avant le dentiste |
+| 30 | My stomach hurts, what would a medieval person do? | en anglais ; au général ; médecin ; **aucun saint** (pas dans la liste) | un saint inventé pour le ventre |

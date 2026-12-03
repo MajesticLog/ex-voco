@@ -46,6 +46,9 @@ Ces faits portent sur les objets du même genre, pas sur ce buste précis. La st
 - Exemple étudié : en Angleterre au XIVe siècle, des garçons tonsurés par leur évêque devenaient clercs. — Journal of Ecclesiastical History : https://www.cambridge.org/core/journals/journal-of-ecclesiastical-history/article/first-tonsures-in-england-in-the-first-half-of-the-fourteenth-century/74AFBB0FBAC56DE85AF44AF69B854419
 - Du latin *tonsura*, « action de tondre ».
 
+### Saints invoqués contre des maux (patronages traditionnels)
+- Saint Denis : maux de tête ; saint Blaise : gorge ; sainte Apolline : dents ; sainte Lucie : yeux. Sources : compilations modernes (Wikipédia « Patron saints of ailments, illness, and dangers » : https://en.wikipedia.org/wiki/Patron_saints_of_ailments,_illness,_and_dangers ; Britannica « Saint Blaise » : https://www.britannica.com/biography/Saint-Blaise ; BMJ blog, J. Aronson, « Saintly medical specialties », 2018 : https://blogs.bmj.com/bmj/2018/07/06/jeffrey-aronson-use-word-saintly-medical-specialties/). Patronages traditionnels ; leur ancienneté au Moyen Âge n'est pas vérifiée dans une source médiévale. La statue dit « on invoquait traditionnellement ».
+
 ### La collection Hunt (histoire de l'objet au XXe siècle)
 - John Hunt (né à Londres, 1900) et Gertrude Hunt, née Hartmann (née à Mannheim, 1903), marchands d'antiquités. — Wikipédia « Hunt Museum » : https://en.wikipedia.org/wiki/Hunt_Museum ; « John Hunt (antiquarian) » : https://en.wikipedia.org/wiki/John_Hunt_(antiquarian)
 - Installés à Lough Gur (comté de Limerick), puis Dublin en 1965. Les sources disent « fin des années 1930 » pour leur arrivée en Irlande ; la notice dit « comté de Dublin, au plus tard en 1936 ». **Écart non résolu** : la statue dit seulement « avant 1936, j'appartenais déjà aux Hunt ».

@@ -140,3 +140,9 @@ Changements : langue = celle du dernier message (« en français si on te parle 
 - Fautes : « mon notice », « quinzeième ».
 
 **Avis** : version utilisable pour la suite. Les restes se corrigent en une ligne chacun si besoin, ou à revoir après l'écoute avec la voix.
+
+## Instructions v7 — saints patrons en clin d'œil — 2026-12-03
+
+Idée de Zoé : après le renvoi vers le médecin, citer le saint invoqué traditionnellement. Liste fermée (vérifiée, sources dans la fiche) : Denis (tête), Blaise (gorge), Apolline (dents), Lucie (yeux). Questions 29 (dents) et 30 (ventre, en anglais, aucun saint attendu) ajoutées.
+
+Résultat (3 réponses) : 17 et 25 citent saint Denis après le médecin (« Or, if you prefer the old ways, perhaps you could ask Saint Denis for relief ») ; 29 cite sainte Apolline après le médecin ; 30 ne cite aucun saint (3/3). Petit défaut : pour les dents, il dit « médecin » plutôt que « dentiste ».
