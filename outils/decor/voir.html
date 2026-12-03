@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Voir un décor</title>
+<!--
+  Outil de contrôle : affiche un décor glb (repère de la page : mètres, socle à l'origine, visiteur côté +Z)
+  depuis un point de la zone de visite. Paramètres : glb (chemin depuis la racine), angle (degrés, + à gauche
+  du visiteur), dist (m), oeil (m). Matériaux sans éclairage : la lumière est déjà dans la photo.
+  Exemple : outils/decor/voir.html?glb=3D/.../montfred_abside_opt.glb&angle=0&dist=0.8&oeil=1.55
+-->
+<style>html, body { margin: 0; height: 100%; background: #f0f; overflow: hidden; } canvas { display: block; }</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+const p = new URLSearchParams(location.search);
+const angle = THREE.MathUtils.degToRad(+(p.get("angle") ?? 0));
+const dist = +(p.get("dist") ?? 1.6), oeil = +(p.get("oeil") ?? 1.55);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xff00ff);
+
+const chargeur = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const decor = (await chargeur.loadAsync("../../" + p.get("glb"))).scene;
+decor.traverse((o) => {
+  if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ map: o.material.map });
+});
+scene.add(decor);
+const socle = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.1, 0.4), new THREE.MeshBasicMaterial({ color: 0x33291f }));
+socle.position.y = 0.55;
+scene.add(socle);
+
+const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 55 : 35, innerWidth / innerHeight, 0.02, 30);
+camera.position.set(Math.sin(angle) * dist, oeil, Math.cos(angle) * dist);
+camera.lookAt(0, 1.1 + 0.305 * 0.55, 0);
+renderer.render(scene, camera);
+requestAnimationFrame(() => { renderer.render(scene, camera); requestAnimationFrame(() => { window.__pret = true; }); });
+</script>
+</body>
+</html>

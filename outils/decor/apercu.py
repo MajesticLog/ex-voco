@@ -2,10 +2,9 @@
 
     blender -b --factory-startup -P outils/decor/apercu.py -- EGLISE.glb BUSTE.glb DOSSIER_SORTIE
 
-1. Échelle : la porte latérale (mur +z, côté façade) est mesurée par des rayons tirés de l'intérieur ;
-   on suppose qu'elle fait 2 m de haut (hypothèse à confirmer) -> unités du modèle par mètre.
-2. Le buste (30,5 cm) est posé sur un socle de 1,10 m dans l'abside (côté -x), tourné vers la nef (+x).
-3. Rendus depuis la nef, à 1,55 m de haut, à 1,6 m du buste : de face, à ±30°, à ±60°, plus une vue large.
+1. Échelle et place : voir montfred.py (porte supposée de 2 m ; buste dans l'axe de l'abside, à 1 m du fond).
+2. Le buste (30,5 cm) est posé sur un socle de 1,10 m, tourné vers la nef (+x).
+3. Rendus depuis la nef, à 1,55 m de haut, à 1,6 m du buste : de face, à ±30°, à ±45°, plus une vue large.
 Axes de l'église dans Blender : Y vers le haut, nef selon X, abside côté -X (voir CARNET.md).
 """
 
@@ -25,42 +24,10 @@ scene = bpy.context.scene
 deps = bpy.context.evaluated_depsgraph_get()
 HAUT = Vector((0, 1, 0))
 
-# Repères trouvés à l'étape 1 (unités du modèle).
-CX, CZ, SOL_NEF, MUR_Z = 0.5, -18.0, -4.75, 5.81
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from montfred import HAUT, reperes  # noqa: E402
 
-
-def rayon(o, d):
-    ok, p, *_ = scene.ray_cast(deps, o, d)
-    return p if ok else None
-
-
-# --- 1. La porte : rayons horizontaux vers +z depuis l'axe de la nef ; une ouverture = pas de mur à MUR_Z.
-ouvert = []
-for i in range(0, 300):
-    x = CX + i * 0.05
-    for j in range(0, 200):
-        y = SOL_NEF + 0.05 + j * 0.05
-        p = rayon(Vector((x, y, CZ)), Vector((0, 0, 1)))
-        if p is None or p.z - CZ > MUR_Z + 2.5:  # plus de 2,5 unités derrière la face intérieure du mur
-            ouvert.append((x, y))
-# on garde la plus grande ouverture qui touche le sol (la porte)
-bas = [o for o in ouvert if o[1] < SOL_NEF + 0.3]
-assert bas, "porte non trouvée"
-xs_porte = sorted({round(o[0], 2) for o in bas})
-x0 = xs_porte[len(xs_porte) // 2]
-colonne = sorted(o[1] for o in ouvert if abs(o[0] - x0) < 0.03)
-haut_porte = colonne[-1] - SOL_NEF
-larg_porte = xs_porte[-1] - xs_porte[0]
-U = haut_porte / 2.0  # unités par mètre, si la porte fait 2 m
-print(f"PORTE x {xs_porte[0]:.2f}..{xs_porte[-1]:.2f} largeur {larg_porte:.2f} u, hauteur {haut_porte:.2f} u -> {U:.3f} u/m")
-print(f"INTERIEUR en mètres (si porte = 2 m) : long {(12.95 + 15.02) / U:.1f} large {2 * 5.77 / U:.1f} haut {10.88 / U:.1f}")
-
-# --- 2. Le fond de l'abside et son sol.
-fond = rayon(Vector((CX, SOL_NEF + 1.6 * U, CZ)), Vector((-1, 0, 0)))
-x_buste = fond.x + 1.0 * U  # à un mètre du mur du fond
-sol_abside = rayon(Vector((x_buste, SOL_NEF + 3 * U, CZ)), -HAUT).y
-print(f"ABSIDE fond x {fond.x:.2f}, buste à x {x_buste:.2f}, sol {sol_abside:.2f} (marche de {(sol_abside - SOL_NEF) / U:.2f} m)")
-pied = Vector((x_buste, sol_abside, CZ))
+U, pied = reperes(scene, deps)
 
 # Socle : 40 x 110 x 40 cm, brun sombre comme dans la page.
 bpy.ops.mesh.primitive_cube_add(size=1)
@@ -123,7 +90,7 @@ def regarder(position, cible):
 
 
 for nom, angle, dist in (("face", 0, 1.6), ("gauche_30", 30, 1.6), ("droite_30", -30, 1.6),
-                         ("gauche_60", 60, 1.6), ("droite_60", -60, 1.6), ("large", 0, 4.0)):
+                         ("gauche_45", 45, 1.6), ("droite_45", -45, 1.6), ("large", 0, 4.0)):
     t = math.radians(angle)
     pos = Vector((pied.x + math.cos(t) * dist * U, pied.y + 1.55 * U, pied.z + math.sin(t) * dist * U))
     regarder(pos, visage)
