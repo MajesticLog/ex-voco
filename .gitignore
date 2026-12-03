@@ -27,3 +27,6 @@ essais/etape0/*_superpose.jpg
 # Décor (église de Montfred) : fichiers lourds, gardés en local
 3D/capella-de-santa-fe-de-montfred/
 essais/decor/**/*.png
+
+# Fichiers Python compilés
+__pycache__/
