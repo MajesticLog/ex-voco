@@ -7,12 +7,13 @@ Chaque élément utilisé dans la démo : auteur, source, licence. À reprendre 
 | Élément | Auteur | Source | Licence | Vérifications |
 |---|---|---|---|---|
 | Reliquary Bust (`3D/reliquary_bust.glb`) | The Hunt Museum | https://sketchfab.com/3d-models/reliquary-bust-68d977cec19c423e869fa911f5ca1a2f | CC0 1.0 | Licence lue dans le fichier (2026-12-02) ; pas de NoAI (vérifié par Zoé, 2026-12-02) |
+| Capella de Santa Fe de Montfred, Talavera (Segarra), Catalogne (`site/decor/montfred.glb`) : **modifié** (découpé autour de l'abside, mis à l'échelle, retexturé en un seul atlas, compressé ; voir outils/decor/) | medieval.cat · Patrimoni 3D (Jaume Feliu Montgé) | https://sketchfab.com/3d-models/capella-de-santa-fe-de-montfred-69e2d2d1d15f493cb1c75b748a51774d ; https://medieval.cat/capella-de-santa-fe-de-montfred/ | CC BY 4.0 | Licence et étiquettes lues par l'API Sketchfab (2026-12-03) : pas d'étiquette NoAI, pas de clause sur l'IA dans la description |
 
 ## Bibliothèques
 
 | Bibliothèque | Source | Licence |
 |---|---|---|
-| three.js 0.170.0 (par CDN jsDelivr) | https://github.com/mrdoob/three.js | MIT |
+| three.js 0.170.0 (par CDN jsDelivr), dont OrbitControls et le décodeur meshopt | https://github.com/mrdoob/three.js | MIT |
 
 ## Textes
 
@@ -24,7 +25,6 @@ Chaque élément utilisé dans la démo : auteur, source, licence. À reprendre 
 
 | Image | Auteur | Source | Licence |
 |---|---|---|---|
-| Fond : cathédrale St Mary, Limerick (`site/fonds/limerick.jpg`, réduite à 2048 px) | Olliebailie | https://commons.wikimedia.org/wiki/File:Limerick_-_St_Marys_Cathedral,_Limerick_-_20240119021254.jpg | CC BY-SA 4.0 |
 | Portrait polychrome (`essais/etape0/portrait_polychrome.png`) : reconstitution hypothétique | rendu du scan, modifié par Qwen-Image-Edit-2511 | ce projet | — |
 
 ## Modèles d'IA

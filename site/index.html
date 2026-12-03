@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ex-voco — le buste-reliquaire</title>
 <!--
-  Étape 2.1 : le buste à sa taille réelle (30,5 cm) sur un socle, devant une photo de la cathédrale
-  St Mary de Limerick qui couvre tout l'écran, avec un éclairage accordé à la photo.
-  Caméra fixe pour l'instant (la navigation vient à l'étape 2.2).
-  Unités : mètres.
+  Étape 2.2 : le buste à sa taille réelle (30,5 cm) sur un socle, dans l'abside de la chapelle de
+  Santa Fe de Montfred (photogrammétrie de medieval.cat, CC BY 4.0, découpée et allégée : voir outils/decor/).
+  Le visiteur tourne doucement autour du visage, dans une zone bornée (±45°, de 0,8 à 2,5 m).
+  Unités : mètres. Le pied du socle est à l'origine ; le visiteur est côté +Z.
+  Paramètres d'adresse pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
 -->
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-  canvas { display: block; }
+  canvas { display: block; touch-action: none; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -25,10 +26,16 @@
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const HAUTEUR_BUSTE = 0.305; // notice du Hunt Museum : H 30,5 cm
 const HAUTEUR_SOCLE = 1.1;
+const VISAGE = new THREE.Vector3(0, HAUTEUR_SOCLE + HAUTEUR_BUSTE * 0.55, 0);
+// Zone de visite : celle pour laquelle le décor a été découpé (outils/decor/decouper.py).
+const ANGLE_MAX = THREE.MathUtils.degToRad(45);
+const DIST_MIN = 0.8, DIST_MAX = 2.5;
 
 // preserveDrawingBuffer : pour les captures d'écran des tests.
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -41,59 +48,47 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
+// Ce qu'on voit par la fenêtre de l'abside : un ciel clair (le décor n'a rien derrière).
+scene.background = new THREE.Color(0xe8eef2);
 
-// --- Fond : photo de la cathédrale St Mary de Limerick (Olliebailie, CC BY-SA 4.0, voir CREDITS.md).
-// Elle couvre tout l'écran, comme « background-size: cover » en CSS : on recadre la photo selon
-// la forme de la fenêtre, sans la déformer. Elle reste fixe : c'est un décor peint derrière le buste.
-const photo = await new THREE.TextureLoader().loadAsync("fonds/limerick.jpg");
-photo.colorSpace = THREE.SRGBColorSpace;
-scene.background = photo;
-scene.backgroundIntensity = 0.8; // un peu plus sombre que la photo, pour détacher le buste
-function couvrir() {
-  const rapportImage = photo.image.width / photo.image.height;
-  const rapportEcran = window.innerWidth / window.innerHeight;
-  if (rapportEcran > rapportImage) {
-    // écran plus large que la photo : on coupe en haut et en bas
-    photo.repeat.set(1, rapportImage / rapportEcran);
-    photo.offset.set(0, (1 - photo.repeat.y) / 2);
-  } else {
-    // écran plus haut (téléphone) : on coupe à gauche et à droite, en gardant les vitraux au centre
-    photo.repeat.set(rapportEcran / rapportImage, 1);
-    photo.offset.set(0.42 - photo.repeat.x / 2, 0);
-  }
-}
+const chargeur = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+// --- Le décor : l'abside de Santa Fe de Montfred (medieval.cat · Patrimoni 3D, CC BY 4.0, voir CREDITS.md).
+// La lumière du lieu est déjà dans les photos de la photogrammétrie : matériau sans éclairage calculé,
+// et sans tone mapping, pour garder les couleurs des photos.
+const decor = (await chargeur.loadAsync("decor/montfred.glb")).scene;
+decor.traverse((o) => {
+  if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ map: o.material.map, toneMapped: false });
+});
+scene.add(decor);
 
 // --- Le socle ---
 const socle = new THREE.Mesh(
   new THREE.BoxGeometry(0.4, HAUTEUR_SOCLE, 0.4),
-  new THREE.MeshLambertMaterial({ color: 0x33291f }) // mat, sans reflet : sinon le contre-jour bleuit le dessus,
+  new THREE.MeshLambertMaterial({ color: 0x4a3c2e }), // mat, couleur de bois sombre
 );
 socle.position.y = HAUTEUR_SOCLE / 2;
 socle.castShadow = socle.receiveShadow = true;
 scene.add(socle);
 
-// --- Lumières accordées à la photo : la pièce est sombre ; la lumière chaude vient du lustre,
-// bas et devant ; la lumière froide et colorée vient des vitraux, derrière et en hauteur.
-scene.add(new THREE.HemisphereLight(0x8a7a6a, 0x0a0806, 0.35));
-const lustre = new THREE.SpotLight(0xffc285, 5, 5, THREE.MathUtils.degToRad(30), 0.7, 1.5);
-lustre.position.set(-0.7, 1.9, 1.3);
-lustre.target.position.set(0, HAUTEUR_SOCLE + 0.15, 0);
-lustre.castShadow = true;
-lustre.shadow.mapSize.set(1024, 1024);
-scene.add(lustre, lustre.target);
-const vitraux = new THREE.DirectionalLight(0x9db4ff, 1.6); // contre-jour : dessine le bord du buste
-vitraux.position.set(0.5, 1.2, -3); // assez bas : il frappe le bord du buste plus que le dessus du socle
-scene.add(vitraux);
-const reflet = new THREE.PointLight(0xd06a50, 0.6, 3); // une touche rouge des verres, côté droit
-reflet.position.set(1, 1.8, -0.8);
-scene.add(reflet);
+// --- Lumières pour le buste et le socle, accordées à l'abside : lumière du jour chaude qui tombe de la
+// fenêtre, derrière et au-dessus du buste ; lumière douce et chaude qui vient de la nef, devant ;
+// et une lumière d'ambiance couleur pierre.
+scene.add(new THREE.HemisphereLight(0xd8b890, 0x3a2c20, 0.9));
+const nef = new THREE.SpotLight(0xffd2a0, 4, 6, THREE.MathUtils.degToRad(30), 0.8, 1.5);
+nef.position.set(-0.6, 2.0, 2.0);
+nef.target.position.copy(VISAGE);
+nef.castShadow = true;
+nef.shadow.mapSize.set(1024, 1024);
+scene.add(nef, nef.target);
+const fenetre = new THREE.DirectionalLight(0xfff1dc, 1.4); // contre-jour : dessine le bord du buste
+fenetre.position.set(0.2, 3.2, -2.0);
+scene.add(fenetre);
 
 // --- Le buste, mis à l'échelle réelle et posé sur le socle ---
-const gltf = await new GLTFLoader().loadAsync("../3D/reliquary_bust.glb");
-const buste = gltf.scene;
+const buste = (await chargeur.loadAsync("../3D/reliquary_bust.glb")).scene;
 let boite = new THREE.Box3().setFromObject(buste);
-const echelle = HAUTEUR_BUSTE / boite.getSize(new THREE.Vector3()).y;
-buste.scale.setScalar(echelle);
+buste.scale.setScalar(HAUTEUR_BUSTE / boite.getSize(new THREE.Vector3()).y);
 boite = new THREE.Box3().setFromObject(buste);
 const centre = boite.getCenter(new THREE.Vector3());
 buste.position.set(-centre.x, HAUTEUR_SOCLE - boite.min.y, -centre.z);
@@ -114,22 +109,45 @@ buste.traverse((o) => {
 });
 scene.add(buste);
 
-// --- Caméra : un visiteur debout à un mètre et demi ---
-const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 20);
+// --- Caméra et navigation : on tourne autour du visage, sans passer derrière le buste ---
+const camera = new THREE.PerspectiveCamera(35, 1, 0.02, 30);
 function cadrer() {
   camera.aspect = window.innerWidth / window.innerHeight;
-  // Écran en hauteur (téléphone) : angle plus large pour garder un peu de salle autour du buste.
+  // Écran en hauteur (téléphone) : angle plus large pour garder un peu de chapelle autour du buste.
   camera.fov = camera.aspect < 1 ? 55 : 35;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  couvrir();
 }
 cadrer();
-camera.position.set(0, 1.55, 1.6);
-camera.lookAt(0, HAUTEUR_SOCLE + HAUTEUR_BUSTE * 0.55, 0);
 addEventListener("resize", cadrer);
 
-renderer.setAnimationLoop(() => renderer.render(scene, camera));
+// Position de départ : un visiteur debout à 1,6 m, œil à 1,55 m (modifiable par l'adresse, pour les tests).
+const p = new URLSearchParams(location.search);
+const angle = THREE.MathUtils.degToRad(+(p.get("angle") ?? 0));
+const dist = +(p.get("dist") ?? 1.6);
+const haut = +(p.get("haut") ?? 1.55);
+camera.position.set(Math.sin(angle) * dist, haut, Math.cos(angle) * dist);
+
+const controles = new OrbitControls(camera, renderer.domElement);
+controles.target.copy(VISAGE);
+controles.enablePan = false;
+controles.enableDamping = true;
+controles.rotateSpeed = 0.5;
+controles.minAzimuthAngle = -ANGLE_MAX;
+controles.maxAzimuthAngle = ANGLE_MAX;
+controles.minDistance = DIST_MIN;
+controles.maxDistance = DIST_MAX;
+// Hauteur de vue : de légèrement au-dessus du visage (78°) à légèrement en dessous (92°),
+// soit un œil entre ~1,2 et ~1,8 m : la zone où le décor a été vérifié.
+controles.minPolarAngle = THREE.MathUtils.degToRad(78);
+controles.maxPolarAngle = THREE.MathUtils.degToRad(92);
+controles.update();
+window.__controles = controles; // pour les tests de navigation (outils/tests/tester_navigation.py)
+
+renderer.setAnimationLoop(() => {
+  controles.update();
+  renderer.render(scene, camera);
+});
 // Pour les tests : prêt après le premier rendu.
 requestAnimationFrame(() => requestAnimationFrame(() => { window.__pret = true; }));
 </script>
