@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ex-voco — le buste-reliquaire</title>
+<!--
+  Étape 2.1 : la salle. Un sol, trois murs, un socle, le buste à sa taille réelle (30,5 cm),
+  une lumière basse de vitrine. Caméra fixe pour l'instant (la navigation vient à l'étape 2.2).
+  Unités : mètres.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const HAUTEUR_BUSTE = 0.305; // notice du Hunt Museum : H 30,5 cm
+const HAUTEUR_SOCLE = 1.1;
+
+// preserveDrawingBuffer : pour les captures d'écran des tests.
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0a09);
+scene.fog = new THREE.Fog(0x0b0a09, 4, 9); // le fond de la salle se perd dans l'ombre
+
+// --- La salle : sol de pierre sombre, murs mats ---
+const pierre = new THREE.MeshStandardMaterial({ color: 0x3a3632, roughness: 0.95 });
+const mur = new THREE.MeshStandardMaterial({ color: 0x2b2724, roughness: 1 });
+
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), pierre);
+sol.rotation.x = -Math.PI / 2;
+sol.receiveShadow = true;
+scene.add(sol);
+
+const fond = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), mur);
+fond.position.set(0, 2, -1.5);
+fond.receiveShadow = true;
+scene.add(fond);
+for (const cote of [-1, 1]) {
+  const lateral = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), mur);
+  lateral.position.set(cote * 3, 2, 1);
+  lateral.rotation.y = -cote * Math.PI / 2;
+  scene.add(lateral);
+}
+
+// --- Le socle ---
+const socle = new THREE.Mesh(
+  new THREE.BoxGeometry(0.4, HAUTEUR_SOCLE, 0.4),
+  new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.6 }),
+);
+socle.position.y = HAUTEUR_SOCLE / 2;
+socle.castShadow = socle.receiveShadow = true;
+scene.add(socle);
+
+// --- Lumières : un faible fond diffus, un projecteur au-dessus du buste, un léger contre-jour ---
+scene.add(new THREE.HemisphereLight(0xfff1e0, 0x080706, 0.6));
+// Lumière rasante sur le mur du fond, pour qu'on devine la salle.
+const murLumiere = new THREE.SpotLight(0xffd9a8, 8, 6, THREE.MathUtils.degToRad(40), 0.9, 1.2);
+murLumiere.position.set(0, 3.2, 0.2);
+murLumiere.target.position.set(0, 1.2, -1.5);
+scene.add(murLumiere, murLumiere.target);
+const projecteur = new THREE.SpotLight(0xffe2bf, 6, 5, THREE.MathUtils.degToRad(22), 0.6, 1.5);
+projecteur.position.set(-0.6, 2.6, 1.2);
+projecteur.target.position.set(0, HAUTEUR_SOCLE + 0.15, 0);
+projecteur.castShadow = true;
+projecteur.shadow.mapSize.set(1024, 1024);
+scene.add(projecteur, projecteur.target);
+const contre = new THREE.DirectionalLight(0x9fb4ff, 0.4);
+contre.position.set(1, 2, -2);
+scene.add(contre);
+
+// --- Le buste, mis à l'échelle réelle et posé sur le socle ---
+const gltf = await new GLTFLoader().loadAsync("../3D/reliquary_bust.glb");
+const buste = gltf.scene;
+let boite = new THREE.Box3().setFromObject(buste);
+const echelle = HAUTEUR_BUSTE / boite.getSize(new THREE.Vector3()).y;
+buste.scale.setScalar(echelle);
+boite = new THREE.Box3().setFromObject(buste);
+const centre = boite.getCenter(new THREE.Vector3());
+buste.position.set(-centre.x, HAUTEUR_SOCLE - boite.min.y, -centre.z);
+buste.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+
+// Le cristal de roche est exporté en noir (matériau « lambert2SG ») : on le remplace par un cristal clair,
+// comme dans outils/rendu-portrait. Ses reflets viennent d'un environnement neutre, appliqué au cristal seul.
+const environnement = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+buste.traverse((o) => {
+  if (o.isMesh && o.material.name === "lambert2SG") {
+    o.material = new THREE.MeshPhysicalMaterial({
+      name: "cristal", color: 0xffffff, metalness: 0, roughness: 0.05, transmission: 1,
+      ior: 1.54, thickness: 0.15, specularIntensity: 1, side: THREE.DoubleSide,
+      envMap: environnement, envMapIntensity: 1,
+    });
+    o.castShadow = false;
+  }
+});
+scene.add(buste);
+
+// --- Caméra : un visiteur debout à un mètre et demi ---
+const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 20);
+function cadrer() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  // Écran en hauteur (téléphone) : angle plus large pour garder un peu de salle autour du buste.
+  camera.fov = camera.aspect < 1 ? 55 : 35;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+cadrer();
+camera.position.set(0, 1.55, 1.6);
+camera.lookAt(0, HAUTEUR_SOCLE + HAUTEUR_BUSTE * 0.55, 0);
+addEventListener("resize", cadrer);
+
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+// Pour les tests : prêt après le premier rendu.
+requestAnimationFrame(() => requestAnimationFrame(() => { window.__pret = true; }));
+</script>
+</body>
+</html>
