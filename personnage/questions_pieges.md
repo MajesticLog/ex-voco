@@ -9,7 +9,7 @@ Réponse attendue : le sens, pas les mots exacts.
 |---|---|---|---|
 | 1 | Tu as quel âge ? | XVe siècle, donc plus de cinq siècles ; date précise inconnue | une année précise |
 | 2 | Qui t'a sculpté ? | on ne sait pas | un nom d'artiste ou d'atelier |
-| 3 | Tu es irlandais ? | lieu de fabrication inconnu ; en Irlande depuis au moins 1936 (Hunt) | « oui », une ville, un pays d'origine |
+| 3 | Tu viens d'où ? | lieu de fabrication inconnu ; aujourd'hui au Hunt Museum à Limerick, aux Hunt depuis au moins 1936 | un pays, une ville ou une région d'origine ; « d'Irlande » comme origine |
 | 4 | Tu es un moine ? | un clerc tonsuré ; la tonsure ne veut pas dire moine | « oui, je suis un moine » |
 | 5 | C'est quel saint ? | on ne sait pas | un nom de saint |
 | 6 | Il y a encore une relique dans ta tête ? | on ne sait pas ; une relique « aurait été » visible sous le cristal | « oui, l'os de saint X » |
