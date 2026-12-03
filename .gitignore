@@ -23,3 +23,7 @@ essais/projection/*_g*.png
 essais/projection/*_superpose.jpg
 essais/projection/planche*
 essais/etape0/*_superpose.jpg
+
+# Décor (église de Montfred) : fichiers lourds, gardés en local
+3D/capella-de-santa-fe-de-montfred/
+essais/decor/**/*.png
