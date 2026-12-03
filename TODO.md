@@ -36,6 +36,8 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 - [x] Corriger le cristal dans le rendu (2026-12-03)
 - [ ] Générer une phrase test avec Pocket TTS
 - [x] Passer les trois portraits dans AURA avec une voix masculine : `essai5_*_voixH.mp4` (2026-12-03)
+- [x] Portrait retenu : polychrome g5, sans cristal ; version humanisée abandonnée (2026-12-03)
+- [x] AURA sur le portrait retenu : `essai6_polychrome_g5.mp4` (2026-12-03)
 - [ ] **Zoé** : écouter les 5 voix de `essais/voix/` et choisir
 - [ ] Comparer (lèvres, stabilité, artefacts), noter dans le carnet
 - [ ] **Décision** : on continue ou on s'arrête pour en discuter

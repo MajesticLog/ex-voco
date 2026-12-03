@@ -147,6 +147,10 @@ Inchangées, voir `PLAN_statues.md`. Deux points à corriger dans ce plan quand 
 | 2026-12-02 | Écarter les scans CC BY-NC-SA | Choix de Zoé ; contraintes de licence |
 | 2026-12-02 | Gros `.glb` et images hors de git (`.gitignore`) | Taille ; seul le modèle retenu est suivi |
 | 2026-12-02 | NoAI vérifié | Vérification faite par Zoé sur Sketchfab |
+| 2026-12-03 | L'objet est un buste-reliquaire de moine tonsuré (pas un bonnet) | Correction de Zoé ; à confirmer par la notice du musée |
+| 2026-12-03 | Portrait retenu : polychromie restaurée (ComfyUI, Qwen-Image-Edit-2511), sans le cristal | Rendu le plus convaincant ; le cristal brouillait les images générées |
+| 2026-12-03 | Version humanisée abandonnée | Effet « vallée de l'étrange » trop fort |
+| 2026-12-03 | Dépôt GitHub `ex-voco` ; `CLAUDE.md` et `CARNET.md` restent en local | Choix de Zoé |
 
 ## Questions ouvertes
 
