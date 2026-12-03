@@ -42,6 +42,7 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 
 ## En parallèle — la fiche de l'œuvre
 
+- [ ] **Zoé** : copier le texte de la notice (le site refuse les lectures automatiques, erreur 403) : https://www.huntmuseum.com/explore/item/63f7d4e7-5d07-3c62-8311-da797236184b/
 - [ ] Retrouver la notice du Reliquary Bust au Hunt Museum (matériau, date, provenance, état, numéro d'inventaire) et la licence de la notice
 - [x] La photo `3D/23-534321_web_.jpg` montre un **autre** buste (vérifié en comparant avec le scan, 2026-12-03)
 - [ ] Vérifier si « HCM006 » (nom du maillage) est le numéro d'inventaire du Hunt Museum ; matériau réel ; nature de la calotte au sommet

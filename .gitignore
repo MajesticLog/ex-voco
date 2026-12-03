@@ -15,3 +15,7 @@ notes/
 essais/**/rendu/
 essais/**/portraits/
 essais/**/*.log
+
+# Fichiers de travail gardés en local (choix de Zoé)
+CLAUDE.md
+CARNET.md
