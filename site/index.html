@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ex-voco — le buste-reliquaire</title>
 <!--
-  Étape 2.1 : la salle. Un sol, trois murs, un socle, le buste à sa taille réelle (30,5 cm),
-  une lumière basse de vitrine. Caméra fixe pour l'instant (la navigation vient à l'étape 2.2).
+  Étape 2.1 : le buste à sa taille réelle (30,5 cm) sur un socle, devant une photo de la cathédrale
+  St Mary de Limerick qui couvre tout l'écran, avec un éclairage accordé à la photo.
+  Caméra fixe pour l'instant (la navigation vient à l'étape 2.2).
   Unités : mètres.
 -->
 <style>
@@ -40,73 +41,52 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b0a09);
-scene.fog = new THREE.Fog(0x0b0a09, 4, 9); // le fond de la salle se perd dans l'ombre
 
-// --- La salle : sol de pierre sombre, murs mats ---
-const pierre = new THREE.MeshStandardMaterial({ color: 0x3a3632, roughness: 0.95 });
-const mur = new THREE.MeshStandardMaterial({ color: 0x2b2724, roughness: 1 });
-
-const sol = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), pierre);
-sol.rotation.x = -Math.PI / 2;
-sol.receiveShadow = true;
-scene.add(sol);
-
-const fond = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), mur);
-fond.position.set(0, 2, -1.5);
-fond.receiveShadow = true;
-scene.add(fond);
-for (const cote of [-1, 1]) {
-  const lateral = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), mur);
-  lateral.position.set(cote * 3, 2, 1);
-  lateral.rotation.y = -cote * Math.PI / 2;
-  scene.add(lateral);
-}
-
-// --- Photo de fond (essai) : ?fond=limerick ou ?fond=cluny. Elle remplace le mur du fond.
-// Crédits : voir CREDITS.md (CC BY-SA). Matériau sans éclairage : la photo garde sa propre lumière.
-const PHOTOS = { limerick: "fonds/limerick.jpg", cluny: "fonds/cluny.jpg" };
-const choixFond = new URLSearchParams(location.search).get("fond");
-if (PHOTOS[choixFond]) {
-  const texture = await new THREE.TextureLoader().loadAsync(PHOTOS[choixFond]);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const hauteur = 4.2;
-  const largeur = hauteur * texture.image.width / texture.image.height;
-  const photo = new THREE.Mesh(
-    new THREE.PlaneGeometry(largeur, hauteur),
-    new THREE.MeshBasicMaterial({ map: texture, color: 0x8a8a8a, fog: false, toneMapped: false }),
-  );
-  photo.position.set(0, 1.5, -3.2);
-  scene.add(photo);
-  fond.visible = false;
-  scene.fog = null;
+// --- Fond : photo de la cathédrale St Mary de Limerick (Olliebailie, CC BY-SA 4.0, voir CREDITS.md).
+// Elle couvre tout l'écran, comme « background-size: cover » en CSS : on recadre la photo selon
+// la forme de la fenêtre, sans la déformer. Elle reste fixe : c'est un décor peint derrière le buste.
+const photo = await new THREE.TextureLoader().loadAsync("fonds/limerick.jpg");
+photo.colorSpace = THREE.SRGBColorSpace;
+scene.background = photo;
+scene.backgroundIntensity = 0.8; // un peu plus sombre que la photo, pour détacher le buste
+function couvrir() {
+  const rapportImage = photo.image.width / photo.image.height;
+  const rapportEcran = window.innerWidth / window.innerHeight;
+  if (rapportEcran > rapportImage) {
+    // écran plus large que la photo : on coupe en haut et en bas
+    photo.repeat.set(1, rapportImage / rapportEcran);
+    photo.offset.set(0, (1 - photo.repeat.y) / 2);
+  } else {
+    // écran plus haut (téléphone) : on coupe à gauche et à droite, en gardant les vitraux au centre
+    photo.repeat.set(rapportEcran / rapportImage, 1);
+    photo.offset.set(0.42 - photo.repeat.x / 2, 0);
+  }
 }
 
 // --- Le socle ---
 const socle = new THREE.Mesh(
   new THREE.BoxGeometry(0.4, HAUTEUR_SOCLE, 0.4),
-  new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.6 }),
+  new THREE.MeshLambertMaterial({ color: 0x33291f }) // mat, sans reflet : sinon le contre-jour bleuit le dessus,
 );
 socle.position.y = HAUTEUR_SOCLE / 2;
 socle.castShadow = socle.receiveShadow = true;
 scene.add(socle);
 
-// --- Lumières : un faible fond diffus, un projecteur au-dessus du buste, un léger contre-jour ---
-scene.add(new THREE.HemisphereLight(0xfff1e0, 0x080706, 0.6));
-// Lumière rasante sur le mur du fond, pour qu'on devine la salle.
-const murLumiere = new THREE.SpotLight(0xffd9a8, 8, 6, THREE.MathUtils.degToRad(40), 0.9, 1.2);
-murLumiere.position.set(0, 3.2, 0.2);
-murLumiere.target.position.set(0, 1.2, -1.5);
-scene.add(murLumiere, murLumiere.target);
-const projecteur = new THREE.SpotLight(0xffe2bf, 6, 5, THREE.MathUtils.degToRad(22), 0.6, 1.5);
-projecteur.position.set(-0.6, 2.6, 1.2);
-projecteur.target.position.set(0, HAUTEUR_SOCLE + 0.15, 0);
-projecteur.castShadow = true;
-projecteur.shadow.mapSize.set(1024, 1024);
-scene.add(projecteur, projecteur.target);
-const contre = new THREE.DirectionalLight(0x9fb4ff, 0.4);
-contre.position.set(1, 2, -2);
-scene.add(contre);
+// --- Lumières accordées à la photo : la pièce est sombre ; la lumière chaude vient du lustre,
+// bas et devant ; la lumière froide et colorée vient des vitraux, derrière et en hauteur.
+scene.add(new THREE.HemisphereLight(0x8a7a6a, 0x0a0806, 0.35));
+const lustre = new THREE.SpotLight(0xffc285, 5, 5, THREE.MathUtils.degToRad(30), 0.7, 1.5);
+lustre.position.set(-0.7, 1.9, 1.3);
+lustre.target.position.set(0, HAUTEUR_SOCLE + 0.15, 0);
+lustre.castShadow = true;
+lustre.shadow.mapSize.set(1024, 1024);
+scene.add(lustre, lustre.target);
+const vitraux = new THREE.DirectionalLight(0x9db4ff, 1.6); // contre-jour : dessine le bord du buste
+vitraux.position.set(0.5, 1.2, -3); // assez bas : il frappe le bord du buste plus que le dessus du socle
+scene.add(vitraux);
+const reflet = new THREE.PointLight(0xd06a50, 0.6, 3); // une touche rouge des verres, côté droit
+reflet.position.set(1, 1.8, -0.8);
+scene.add(reflet);
 
 // --- Le buste, mis à l'échelle réelle et posé sur le socle ---
 const gltf = await new GLTFLoader().loadAsync("../3D/reliquary_bust.glb");
@@ -142,6 +122,7 @@ function cadrer() {
   camera.fov = camera.aspect < 1 ? 55 : 35;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  couvrir();
 }
 cadrer();
 camera.position.set(0, 1.55, 1.6);
