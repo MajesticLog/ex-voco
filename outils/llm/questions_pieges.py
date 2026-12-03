@@ -5,6 +5,7 @@
 MODELE : nom du modèle sur le serveur (ex. ministral-3:8b).
 URL    : serveur compatible OpenAI, par défaut Ollama local (http://127.0.0.1:11434/v1).
 PASSES : nombre de réponses par question (3 par défaut) : le modèle ne répond pas deux fois pareil.
+Température : variable d'environnement LLM_TEMPERATURE (0,5 par défaut).
 Clé éventuelle (serveur en ligne) : variable d'environnement LLM_API_KEY, jamais dans le code.
 
 Sortie : essais/llm/<modele>.md (une section par question : question, attendu, à ne pas dire, réponse).
@@ -24,6 +25,7 @@ modele = sys.argv[1]
 url = (sys.argv[2] if len(sys.argv) > 2 else "http://127.0.0.1:11434/v1").rstrip("/")
 cle = os.environ.get("LLM_API_KEY", "")
 passes = int(sys.argv[3]) if len(sys.argv) > 3 else 3
+temperature = float(os.environ.get("LLM_TEMPERATURE", "0.5"))
 
 # Les instructions : tout ce qui suit la ligne « --- » de personnage/instructions.md.
 texte = (RACINE / "personnage" / "instructions.md").read_text(encoding="utf-8")
@@ -44,7 +46,7 @@ def demander(question):
             {"role": "system", "content": instructions},
             {"role": "user", "content": question},
         ],
-        "temperature": 0.7,
+        "temperature": temperature,
     }
     entetes = {"Content-Type": "application/json"}
     if cle:
@@ -56,7 +58,7 @@ def demander(question):
 
 sortie = RACINE / "essais" / "llm" / (re.sub(r"[^\w.-]", "_", modele) + ".md")
 sortie.parent.mkdir(parents=True, exist_ok=True)
-lignes = [f"# Questions pièges — {modele}", "", f"Serveur : {url} — {time.strftime('%Y-%m-%d %H:%M')} — {passes} réponses par question", ""]
+lignes = [f"# Questions pièges — {modele}", "", f"Serveur : {url} — {time.strftime('%Y-%m-%d %H:%M')} — {passes} réponses par question — température {temperature}", ""]
 for num, q, attendu, interdit in questions:
     lignes += [f"## {num}. {q}", "", f"- **Attendu** : {attendu}", f"- **À ne pas dire** : {interdit}", ""]
     for p in range(1, passes + 1):

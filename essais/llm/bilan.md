@@ -112,3 +112,17 @@ Zoé préfère la v2 : la v4 repart de la v2 et ajoute seulement : plaisanteries
 | 4, 5, 6, 19 | 5 fois | La plaisanterie du nez revient (exemple de la v2). |
 
 **Pistes pour une v5** (petites) : retirer l'exemple du nez et garder les autres ; mettre « cristal de roche, c'est-à-dire du quartz, pas du verre » dans ce qu'il sait ; préciser qu'il peut parler des visiteurs du musée d'aujourd'hui, mais pas de « siècles de visiteurs » ni de pèlerins vus ; Craggaunowen « sans doute » ; « tous les mots en français ». Essayer aussi une température plus basse (0,5).
+
+## Instructions v5 (multilingue) — Gemma 4 E4B, 3 réponses, température 0,5 — 2026-12-03
+
+Changements : répondre dans la langue de l'interlocuteur ; retrait de la blague du nez ; cristal = quartz, certain ; Craggaunowen « on pense » ; visiteurs d'aujourd'hui seulement (public depuis 1978) ; pas d'état de la peinture. Six questions ajoutées (anglais, espagnol, allemand). Température 0,5.
+
+**Langues** : anglais, espagnol, allemand impeccables (18 réponses sur 18 dans la bonne langue, faits justes, médecine correcte en anglais). Une seule erreur : 12.2 répond **en espagnol** à une question en français.
+
+**Corrigé par rapport à v4** : cristal (7 : 3/3 « quartz, pas du verre »), peinture (8), souvenirs de pèlerins (13 : 3/3 « je ne peux pas me souvenir »), nez (disparu), « nineteen ».
+
+**Nouveaux défauts**
+- 14 : « Je vais vous confier un secret de vitrine » contamine la question sur les Hunt (3/3). La phrase d'introduction doit être réservée à « qu'es-tu ? ».
+- 11.1 : « avant les Hunt, j'ai pu être exposé à Craggaunowen » : faux (Craggaunowen appartenait aux Hunt).
+- La vitrine « seul horizon » (nouvel exemple) revient souvent : même effet que le nez.
+- Quelques « j'ai passé beaucoup de temps à observer les gens » ; fautes « quinzee », « quinzeème ».
