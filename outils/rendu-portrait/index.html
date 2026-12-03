@@ -12,6 +12,8 @@
   cadrage : hauteur visible, en fraction de la hauteur du buste (plus petit = plus serré)
   taille  : côté de l'image en pixels
   fond    : couleur du fond (hexadécimal sans #)
+  reflets : intensité des reflets sur le cristal, 1 par défaut
+  cristal : 0 pour garder le matériau d'origine (noir) du cristal
 -->
 <style>
   html, body { margin: 0; background: #000; }
@@ -28,6 +30,7 @@
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const p = new URLSearchParams(location.search);
 const angle = Number(p.get("angle") ?? 0);
@@ -56,8 +59,35 @@ const appoint = new THREE.DirectionalLight(0xffffff, 0.6);
 appoint.position.set(2, 1, 2);
 scene.add(appoint);
 
+// Environnement lumineux (pièce neutre), appliqué au cristal seulement : il lui donne ses reflets
+// sans changer l'éclairage du reste du buste.
+const pmrem = new THREE.PMREMGenerator(renderer);
+const environnement = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
 const gltf = await new GLTFLoader().loadAsync("../../3D/reliquary_bust.glb");
 const buste = gltf.scene;
+
+// Le cristal du front est exporté en noir semi-transparent (matériau « lambert2SG ») :
+// on le remplace par un matériau de cristal clair. Choix de rendu, pas une donnée du scan.
+if (p.get("cristal") !== "0") {
+  buste.traverse((o) => {
+    if (o.isMesh && o.material.name === "lambert2SG") {
+      o.material = new THREE.MeshPhysicalMaterial({
+        name: "cristal",
+        color: 0xffffff,
+        metalness: 0,
+        roughness: 0.05,
+        transmission: 1,
+        ior: 1.54, // quartz (cristal de roche)
+        thickness: 0.15,
+        specularIntensity: 1,
+        side: THREE.DoubleSide,
+        envMap: environnement,
+        envMapIntensity: Number(p.get("reflets") ?? 1),
+      });
+    }
+  });
+}
 buste.rotation.y = THREE.MathUtils.degToRad(angle);
 scene.add(buste);
 

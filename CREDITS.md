@@ -27,4 +27,5 @@ _(aucune pour l'instant)_
 | Pocket TTS (code) | Kyutai | https://github.com/kyutai-labs/pocket-tts | MIT |
 | Pocket TTS (poids) | Kyutai | https://huggingface.co/kyutai/pocket-tts | CC BY 4.0 |
 | Voix | _(à choisir)_ | https://huggingface.co/kyutai/tts-voices | _(selon la voix : CC0 ou CC BY 4.0)_ |
-| Modèle d'image | _(à choisir)_ | | |
+| Qwen-Image-Edit-2511 (GGUF Q4_K_M, via ComfyUI) | Qwen (Alibaba) | _(à noter)_ | _(à vérifier, Apache 2.0 supposé)_ |
+| LoRA Qwen-Image-Edit-2511-Lightning-4steps | _(à vérifier)_ | _(à noter)_ | _(à vérifier)_ |

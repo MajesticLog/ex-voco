@@ -32,9 +32,11 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 - [x] **Zoé** : outil d'image = ComfyUI (2026-12-03)
 - [x] Passer le portrait du scan dans AURA : `essais/etape0/essai4_scan.mp4` (2026-12-03)
 - [ ] **Zoé** : regarder et écouter `essai4_scan.mp4`
-- [ ] Produire les portraits polychrome et humanisé
+- [x] Produire les portraits polychrome et humanisé (ComfyUI, Qwen-Image-Edit-2511) : `essais/etape0/portrait_polychrome.png`, `portrait_humanise.png` (2026-12-03)
+- [x] Corriger le cristal dans le rendu (2026-12-03)
 - [ ] Générer une phrase test avec Pocket TTS
-- [ ] Passer les trois portraits dans AURA
+- [x] Passer les trois portraits dans AURA avec une voix masculine : `essai5_*_voixH.mp4` (2026-12-03)
+- [ ] **Zoé** : écouter les 5 voix de `essais/voix/` et choisir
 - [ ] Comparer (lèvres, stabilité, artefacts), noter dans le carnet
 - [ ] **Décision** : on continue ou on s'arrête pour en discuter
 
