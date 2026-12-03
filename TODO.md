@@ -53,7 +53,10 @@ Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
 ## Plus tard
 
 - [ ] **Zoé** : choisir une photo de fond peu éclairée sous licence libre pour les tests three.js ; l'ajouter à `CREDITS.md`
-- [ ] Étape 1 — fiche complète, sources, RAG, questions pièges, Unmute
+- [x] Fiche sourcée : `fiche/reliquary_bust.md` (2026-12-03)
+- [x] Instructions du personnage (v1) et 22 questions pièges : `personnage/` (2026-12-03)
+- [ ] Choisir le LLM et faire passer les questions pièges (résultats dans le carnet)
+- [ ] Étape 1 (suite) — RAG si la fiche grossit, Unmute
 - [ ] Étape 2 — salle three.js, révélation, vidéo sur le visage, sous-titres
 - [ ] Étape 3 — conversation en direct
 - [ ] Étape 4 — « À propos », tests, vidéo
