@@ -156,3 +156,11 @@ Inchangées, voir `PLAN_statues.md`. Deux points à corriger dans ce plan quand 
 
 - Outil d'image pour les versions polychrome et humanisée : ComfyUI (déjà installé par Zoé). Modèle candidat : **FLUX.2 [klein]**. D'après les sources (à confirmer sur la page officielle avant usage) : 4B en Apache 2.0, 9B sous licence non commerciale FLUX ; les deux font de l'édition d'image avec référence.
 - Photo de fond pour les tests three.js : laquelle, sous quelle licence ?
+| 2026-12-03 | Voix : cml-tts/fr 1406 (CC BY 4.0) | Choix de Zoé à l'écoute |
+| 2026-12-03 | La statue dit « clerc tonsuré », pas « moine » | La notice dit « cleric » ; la tonsure n'était pas réservée aux moines |
+| 2026-12-03 | LLM : Gemma 4 E4B (Apache 2.0), via Ollama en local | Questions pièges : aucune faute grave, contre 4 pour Ministral 3 8B |
+| 2026-12-03 | Le personnage répond dans la langue de l'interlocuteur | Demande de Zoé ; limite : STT d'Unmute en anglais et français seulement |
+| 2026-12-03 | Décor 3D : chapelle Santa Fe de Montfred (medieval.cat, CC BY), pas la chapelle de Cluny | Les deux scans de Cluny portent la mention NoAI (règle de CLAUDE.md) |
+| 2026-12-03 | Un seul buste (le reliquaire) | Règle de CLAUDE.md, confirmée par Zoé |
+| 2026-12-03 | Navigation : rotation douce devant le visage, pas l'arrière ; on ne garde que la partie visible du décor | Choix de Zoé ; allège le décor |
+| 2026-12-03 | Vidéo AURA projetée sur le visage seul ; polychromie fixe cuite dans la texture | Évite les bavures de projection ; permet de tourner autour du buste |
