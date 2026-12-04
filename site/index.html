@@ -134,6 +134,70 @@ buste.traverse((o) => {
 });
 scene.add(buste);
 
+// --- Projection du visage peint (premier essai, image fixe ; la vidéo AURA viendra à sa place).
+// Un « projecteur » invisible est placé exactement comme la caméra qui a servi à faire le portrait
+// (outils/rendu-portrait : angle 0, point visé à 68 % de la hauteur, cadrage 75 %, champ de 20°) :
+// chaque point du buste va chercher sa couleur dans le portrait, là où le projecteur le voit.
+// Le portrait (reconstitution hypothétique, modèle Qwen-Image-Edit) n'éclaire que le visage, avec un bord doux
+// (masque tiré des points MediaPipe), et s'efface sur les surfaces que le projecteur voit de biais. Il reste
+// allumé où que soit le visiteur, comme un vrai projecteur dans un musée. Ailleurs, le buste reste tel que scanné.
+// Rendu « lumière » : la projection n'est pas soumise à l'éclairage de la chapelle, comme un vidéoprojecteur.
+const reglages = new URLSearchParams(location.search);
+const PROJECTION = reglages.get("projection") !== "0"; // ?projection=0 pour comparer sans
+const INTENSITE = +(reglages.get("intensite") ?? 0.8); // force du projecteur (?intensite= pour les essais)
+if (PROJECTION) {
+  const chargeurImage = new THREE.TextureLoader();
+  const [portrait, masque] = await Promise.all([
+    chargeurImage.loadAsync("projection/portrait.jpg"), chargeurImage.loadAsync("projection/masque_visage.png"),
+  ]);
+  portrait.colorSpace = THREE.SRGBColorSpace;
+  const b = new THREE.Box3().setFromObject(buste);
+  const dims = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  const vise = new THREE.Vector3(c.x, b.min.y + 0.68 * dims.y, c.z);
+  const recul = (0.75 * dims.y) / 2 / Math.tan(THREE.MathUtils.degToRad(10));
+  const projecteur = new THREE.PerspectiveCamera(20, 1, 0.01, 10);
+  projecteur.position.set(vise.x, vise.y, b.max.z + recul);
+  projecteur.lookAt(vise);
+  projecteur.updateMatrixWorld();
+  const matriceProjecteur = new THREE.Matrix4().multiplyMatrices(projecteur.projectionMatrix, projecteur.matrixWorldInverse);
+  const versProjecteur = projecteur.position.clone().sub(vise).normalize();
+  buste.traverse((o) => {
+    if (!o.isMesh || o.material.name === "cristal") return;
+    o.material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, {
+        uPortrait: { value: portrait }, uMasque: { value: masque }, uProj: { value: matriceProjecteur },
+        uVersProj: { value: versProjecteur }, uIntensite: { value: INTENSITE },
+      });
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", `#include <common>
+          uniform mat4 uProj;
+          varying vec4 vProj;
+          varying vec3 vNormaleMonde;`)
+        .replace("#include <project_vertex>", `#include <project_vertex>
+          vProj = uProj * modelMatrix * vec4(transformed, 1.0);
+          vNormaleMonde = normalize(mat3(modelMatrix) * objectNormal);`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", `#include <common>
+          uniform sampler2D uPortrait, uMasque;
+          uniform vec3 uVersProj;
+          uniform float uIntensite;
+          varying vec4 vProj;
+          varying vec3 vNormaleMonde;`)
+        .replace("#include <opaque_fragment>", `
+          vec2 uvProj = vProj.xy / vProj.w * 0.5 + 0.5;
+          float dedans = step(0.0, uvProj.x) * step(uvProj.x, 1.0) * step(0.0, uvProj.y) * step(uvProj.y, 1.0);
+          float incidence = dot(normalize(vNormaleMonde), uVersProj); // 1 = surface vue de face par le projecteur
+          float face = smoothstep(0.25, 0.6, incidence);
+          float poids = dedans * face * texture2D(uMasque, uvProj).r;
+          // Comme un vrai projecteur, la lumière faiblit sur les surfaces vues de biais : le relief reste lisible.
+          vec3 projete = texture2D(uPortrait, uvProj).rgb * uIntensite * (0.35 + 0.65 * max(incidence, 0.0));
+          outgoingLight = mix(outgoingLight, projete, poids);
+          #include <opaque_fragment>`);
+    };
+    o.material.needsUpdate = true;
+  });
+}
+
 // --- Caméra et navigation : on tourne autour du visage, sans passer derrière le buste ---
 const camera = new THREE.PerspectiveCamera(35, 1, 0.02, 30);
 function cadrer() {

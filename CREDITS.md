@@ -26,6 +26,8 @@ Chaque élément utilisé dans la démo : auteur, source, licence. À reprendre 
 | Image | Auteur | Source | Licence |
 |---|---|---|---|
 | Portrait polychrome (`essais/etape0/portrait_polychrome.png`) : reconstitution hypothétique | rendu du scan, modifié par Qwen-Image-Edit-2511 | ce projet | — |
+| Visage projeté sur le buste (`site/projection/portrait.jpg`) : polychromie hypothétique | rendu du scan, repeint par Qwen-Image-Edit-2511 guidé par les cartes de profondeur et de contours du scan | ce projet | — |
+| Masque du visage (`site/projection/masque_visage.png`) | tiré des points du visage trouvés par MediaPipe sur le rendu du scan | ce projet | — |
 
 ## Modèles d'IA
 
@@ -38,3 +40,4 @@ Chaque élément utilisé dans la démo : auteur, source, licence. À reprendre 
 | Voix : `cml-tts/fr/1406_1028_000009-0003_enhanced.wav` (locuteur 1406) | Jeu de données CML-TTS, sélection et nettoyage Kyutai | https://huggingface.co/kyutai/tts-voices ; https://openslr.org/146/ | CC BY 4.0 (README du dépôt, lu le 2026-12-03) |
 | Qwen-Image-Edit-2511 (GGUF Q4_K_M, via ComfyUI) | Qwen (Alibaba) | _(à noter)_ | _(à vérifier, Apache 2.0 supposé)_ |
 | LoRA Qwen-Image-Edit-2511-Lightning-4steps | _(à vérifier)_ | _(à noter)_ | _(à vérifier)_ |
+| MediaPipe Face Landmarker (`face_landmarker.task`, outil de préparation, pas dans la page) | Google | https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker | Apache 2.0 |
