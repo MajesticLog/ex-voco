@@ -11,13 +11,13 @@ Légende : ⬜ pas commencé · 🟨 en cours · ✅ fait · ⛔ bloqué
 | Étape | But | Statut | Critère pour passer à la suite |
 |---|---|---|---|
 | A. Préparation | Choisir la statue, vérifier les licences, mettre en place git et le carnet | ✅ | Une statue choisie, licence vérifiée (CC0/CC BY, pas de NoAI), git initialisé |
-| 0. Test AURA | Savoir si AURA donne un visage crédible à partir d'un portrait de statue | ⬜ | Au moins un des trois portraits donne une vidéo crédible |
-| 1. Conversation fidèle | Vérifier que la statue reste fidèle à sa fiche (texte seul, puis Unmute) | ⬜ | Aucune invention sur les questions pièges ; sources correctes sur la majorité |
-| 2. Musée précalculé | Salle three.js, révélation, vidéo AURA sur le visage, sous-titres | ⬜ | Fonctionne sur Chromium et Firefox, sans erreur console |
+| 0. Test AURA | Savoir si AURA donne un visage crédible à partir d'un portrait de statue | ✅ | Au moins un des trois portraits donne une vidéo crédible |
+| 1. Conversation fidèle | Vérifier que la statue reste fidèle à sa fiche (texte seul, puis Unmute) | 🟨 texte seul fait ; Unmute à faire | Aucune invention sur les questions pièges ; sources correctes sur la majorité |
+| 2. Musée précalculé | Salle three.js, révélation, vidéo AURA sur le visage, sous-titres | 🟨 2.1–2.5 faits ; 2.6 sous-titres, 2.7 « À propos » à faire | Fonctionne sur Chromium et Firefox, sans erreur console |
 | 3. Conversation en direct | Unmute branché dans la page, interruption visible | ⬜ | Interruption fonctionnelle, source affichée pour chaque réponse |
 | 4. Finitions | « À propos », tests multi-appareils, vidéo de présentation | ⬜ | Crédits et licences complets |
 
-On suit l'ordre. Si l'étape 0 échoue, on s'arrête et on en discute.
+On suit l'ordre. Où on en est et prochaines actions : `TODO.md` (mis à jour le 2026-12-04).
 
 ---
 
@@ -164,3 +164,9 @@ Inchangées, voir `PLAN_statues.md`. Deux points à corriger dans ce plan quand 
 | 2026-12-03 | Un seul buste (le reliquaire) | Règle de CLAUDE.md, confirmée par Zoé |
 | 2026-12-03 | Navigation : rotation douce devant le visage, pas l'arrière ; on ne garde que la partie visible du décor | Choix de Zoé ; allège le décor |
 | 2026-12-03 | Vidéo AURA projetée sur le visage seul ; polychromie fixe cuite dans la texture | Évite les bavures de projection ; permet de tourner autour du buste |
+| 2026-12-04 | La projection ne s'éteint pas selon l'angle du visiteur | « Ça n'arriverait pas dans un musée » (Zoé) |
+| 2026-12-04 | Vidéo projetée stabilisée et passée à 32 images/s | Yeux qui tressautaient ; clignements brusques à 16 images/s |
+| 2026-12-04 | Contenu précalculé : 4 questions fr/en (qui, origine, cristal, mal de tête) ; « Qui étaient les Hunt ? » retirée | N'intéresserait pas les visiteurs (Zoé) |
+| 2026-12-04 | Pas de référence à « la notice » dans les réponses ; Hunt Museum mentionné une seule fois | Maladroit et répétitif (Zoé) |
+| 2026-12-04 | « Personnage de démonstration » déplacé dans l'« À propos » ; le buste y renvoie (instructions v8) | Casse l'immersion (Zoé) |
+| 2026-12-04 | README en anglais avec GIF sur GitHub | Demande de Zoé |

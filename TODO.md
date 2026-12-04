@@ -1,63 +1,52 @@
-# TODO — Statues parlantes
+# TODO — Statues parlantes (ex-voco)
 
-Liste des actions concrètes. Le plan et les critères sont dans `PLAN.md`.
-Cocher au fur et à mesure ; noter chaque étape terminée dans `CARNET.md`.
+Liste des actions concrètes. Le plan et les décisions sont dans `PLAN.md` ; le détail de chaque étape dans `CARNET.md` (local).
+Cocher au fur et à mesure.
 
-## Préparation (terminée)
+## Où on en est (2026-12-04)
 
-- [x] Inventorier les fichiers de `3D/` et lire les licences des `.glb` (2026-12-02)
-- [x] Créer `PLAN.md`, `TODO.md`, `CARNET.md` (2026-12-02)
-- [x] Choisir la statue : **Reliquary Bust** (Hunt Museum, CC0) (2026-12-02)
-- [x] Vérifier l'absence de mention « NoAI » (fait par Zoé, 2026-12-02)
-- [x] Écarter les scans CC BY-NC-SA (2026-12-02)
-- [x] Exclure les gros `.glb` et les images de git (`.gitignore`) (2026-12-02)
-- [x] Initialiser git, premier commit (2026-12-02)
-- [x] Créer `CREDITS.md` (2026-12-02)
+- Page `site/index.html` : buste du Hunt Museum dans l'abside de Montfred, pénombre, navigation bornée (±45°, 0,8–2,5 m).
+- Visage polychrome (hypothétique) projeté sur le scan ; projecteur avec occultation (le cou ne reçoit pas le menton).
+- Étape 2.5 faite : 4 questions × 2 langues (fr/en), boutons dans la page, vidéos précalculées
+  `site/projection/<id>.webm|mp4` (Pocket TTS -> AURA -> stabilisation + recalage des yeux, 32 images/s).
+- Textes validés : `contenu/reponses.md` ; questions : `contenu/questions.md`.
+- Tests : `outils/tests/tester_site.py`, `tester_navigation.py`, `tester_video.py` (Chromium + Firefox, bureau + téléphone).
 
-## Maintenant — Étape 0 (test AURA)
+## Recettes (pour reprendre)
 
-- [x] Vérifier où sont publiés AURA et Pocket TTS, leurs licences, leurs limites (2026-12-02, détail dans `PLAN.md`)
-- [x] Lire la doc ZeroGPU (2026-12-02 : 40 min/jour en PRO, Space Gradio obligatoire)
-- [x] **Zoé** : quota ZeroGPU vérifié : 40 min/jour (2026-12-03)
-- [x] **Zoé** : conditions de `kyutai/pocket-tts` acceptées (2026-12-03)
-- [x] **Zoé** : AURA d'abord en local, ZeroGPU en plan B (2026-12-03)
-- [x] Lire le code d'AURA pour estimer la faisabilité locale (2026-12-03, détail dans `PLAN.md`)
-- [x] Installer Pocket TTS, générer une phrase française (2026-12-03)
-- [x] Installer AURA, vérifier que torch voit la RTX 5080 (2026-12-03)
-- [x] Adapter AURA pour 16 Go : 12,3 Go, 45 s pour 4,3 s de vidéo (2026-12-03)
-- [ ] **Zoé** : regarder et écouter `essais/etape0/essai3_bf16_vae1.mp4` (lèvres, stabilité, artefacts)
-- [ ] **Zoé** : décider si on propose ces changements à Kyutai (ticket ou pull request)
-- [ ] Choisir une voix française **masculine** (le buste représente un homme ; estelle est féminine) : chercher dans `cml-tts/fr` (CC BY 4.0) et `voice-donations` (CC0)
-- [x] Faire un rendu de face du Reliquary Bust : `essais/etape0/portrait_scan_1024.png` (2026-12-03)
-- [x] **Zoé** : outil d'image = ComfyUI (2026-12-03)
-- [x] Passer le portrait du scan dans AURA : `essais/etape0/essai4_scan.mp4` (2026-12-03)
-- [ ] **Zoé** : regarder et écouter `essai4_scan.mp4`
-- [x] Produire les portraits polychrome et humanisé (ComfyUI, Qwen-Image-Edit-2511) : `essais/etape0/portrait_polychrome.png`, `portrait_humanise.png` (2026-12-03)
-- [x] Corriger le cristal dans le rendu (2026-12-03)
-- [ ] Générer une phrase test avec Pocket TTS
-- [x] Passer les trois portraits dans AURA avec une voix masculine : `essai5_*_voixH.mp4` (2026-12-03)
-- [x] Portrait retenu : polychrome g5, sans cristal ; version humanisée abandonnée (2026-12-03)
-- [x] AURA sur le portrait retenu : `essai6_polychrome_g5.mp4` (2026-12-03)
-- [x] Voix choisie : cml-tts/fr 1406 (CC BY 4.0) (2026-12-03)
-- [ ] Comparer (lèvres, stabilité, artefacts), noter dans le carnet
-- [ ] **Décision** : on continue ou on s'arrête pour en discuter
+- Changer une réponse : modifier `contenu/reponses.md`, supprimer `essais/parler/<id>/voix.wav`, `video.mp4` et
+  `site/projection/<id>.*`, puis `PYTHONIOENCODING=utf-8 python outils/chaine/produire.py <id>` (environ 4 min par réponse ;
+  carte graphique libre : arrêter ComfyUI, décharger Ollama).
+- Nouveaux premiers jets de réponses : `python outils/chaine/reponses.py` (Ollama + Gemma 4 E4B), relire `essais/parler/relecture.md`.
+- Voir la page : à la racine du dépôt, `python -m http.server 8000`, ouvrir http://localhost:8000/site/ (`?langue=en`).
+- Tests : `uv run --system-certs --with playwright python outils/tests/tester_video.py essais/etape2/video`
+  (idem `tester_site.py DOSSIER site/index.html SUFFIXE`, `tester_navigation.py`).
 
-## En parallèle — la fiche de l'œuvre
+## Prochaines étapes
 
-- [x] **Zoé** : copier le texte de la notice ; fiche créée : `fiche/reliquary_bust.md` (2026-12-03)
-- [x] La photo `3D/23-534321_web_.jpg` montre un **autre** buste (vérifié en comparant avec le scan, 2026-12-03)
-- [x] HCM 006 = numéro d'inventaire ; bois polychrome, cristal de roche ; XVe siècle (2026-12-03)
-- [ ] Chercher le contexte (bustes-reliquaires du XVe s., tonsure, collection Hunt) dans des sources fiables, les noter dans la fiche
-- [x] « Clerc tonsuré », pas « moine » (décision de Zoé, 2026-12-03)
+- [ ] **Zoé** : regarder et écouter les 8 réponses dans la page (lèvres, yeux, voix anglaise avec la voix 1406 française).
+- [x] `personnage/instructions.md` v8 testée sur les questions d'identité (2026-12-04).
+- [ ] Instructions : siècle parfois écrit « XVe » ou « quinzee » (doit être en toutes lettres) ; « tonsured clerk » -> « tonsured cleric » en anglais. Repasser les 22 questions pièges (`outils/llm/questions_pieges.py`).
+- [ ] 2.6 Sous-titres des réponses (texte de `contenu/reponses.md`, minutage à partir de l'audio).
+- [ ] 2.7 « À propos » dans la page, mentions obligatoires :
+  - « Je suis un personnage de démonstration. Ma voix et mon visage animé sont produits par des modèles d'IA de Kyutai,
+    et mes réponses par un modèle de langage. Ce n'est pas le Hunt Museum qui me fait parler. » (retiré des réponses le 2026-12-04) ;
+  - polychromie et visage = reconstitution hypothétique ; image produite par Qwen-Image-Edit (pas Kyutai) ;
+  - « contenu historique, pas un conseil médical » ;
+  - crédits : AURA (CC BY-NC 4.0, code non commercial), Pocket TTS, voix CML-TTS 1406, Hunt Museum (CC0), Montfred (medieval.cat, CC BY 4.0), three.js, Gemma, MediaPipe ;
+  - projet personnel, pas une démo officielle de Kyutai.
+- [ ] Vérifier les licences de Qwen-Image-Edit-2511 et de la LoRA Lightning (`CREDITS.md`) ; ajouter Gemma 4 à `CREDITS.md`.
+- [ ] Défauts connus : visage un peu clair (essayer `?intensite=0.6`) ; yeux peints ouverts sur des paupières sculptées mi-closes ;
+  léger saut à la jonction des blocs d'AURA (image 141 environ).
+- [ ] Étape 3 : conversation en direct avec Unmute (WSL + Docker, carte graphique) ; dire à Zoé où et comment tester.
+- [ ] Plus tard : polychromie fixe cuite depuis plusieurs vues ; hébergement (Space Hugging Face ?).
+- [ ] **Zoé** : supprimer les dossiers vides `C:\essais\decor` et `C:\essais` ; la branche locale `sauvegarde-avant-nettoyage` peut être supprimée (ne pas la pousser).
 
-## Plus tard
+## Fait (résumé ; détail dans CARNET.md)
 
-- [ ] **Zoé** : choisir une photo de fond peu éclairée sous licence libre pour les tests three.js ; l'ajouter à `CREDITS.md`
-- [x] Fiche sourcée : `fiche/reliquary_bust.md` (2026-12-03)
-- [x] Instructions du personnage (v1) et 22 questions pièges : `personnage/` (2026-12-03)
-- [ ] Choisir le LLM et faire passer les questions pièges (résultats dans le carnet)
-- [ ] Étape 1 (suite) — RAG si la fiche grossit, Unmute
-- [ ] Étape 2 — salle three.js, révélation, vidéo sur le visage, sous-titres
-- [ ] Étape 3 — conversation en direct
-- [ ] Étape 4 — « À propos », tests, vidéo
-- [ ] Mettre à jour `PLAN_statues.md` (statue retenue ; retirer « Parler à Hildegarde » et « ses textes »)
+- [x] Préparation : statue (Reliquary Bust, CC0, sans NoAI), git, crédits (2026-12-02)
+- [x] Étape 0 : AURA et Pocket TTS en local (RTX 5080, 12,3 Go) ; portrait polychrome ; voix cml-tts/fr 1406 (2026-12-03)
+- [x] Étape 1 : fiche sourcée, instructions du personnage, questions pièges ; LLM Gemma 4 E4B (2026-12-03)
+- [x] Étape 2.1–2.2 : salle, décor Montfred découpé et recuit, pénombre, navigation (2026-12-03)
+- [x] Projection : portrait guidé par la géométrie, masque, vidéo AURA stabilisée, bugs nez/yeux, 32 images/s (2026-12-04)
+- [x] Étape 2.5 : 4 questions fr/en précalculées, boutons, README anglais avec GIF (2026-12-04)
