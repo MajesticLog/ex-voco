@@ -1,12 +1,18 @@
 """Stabilise une vidéo AURA sur le portrait de départ, pour la projeter sur le buste sans qu'elle « glisse ».
 
     uv run --python 3.12 --with mediapipe --with opencv-python-headless python outils/projection/stabiliser.py \
-        VIDEO.mp4 PORTRAIT.png SORTIE.mp4
+        VIDEO.mp4 PORTRAIT.png SORTIE.mp4 [--yeux]
 
-Pour chaque image : MediaPipe trouve les points du visage ; on ne garde que ceux du haut du visage (front, tempes,
-coins des yeux, nez), qui ne bougent pas quand il parle. On calcule le petit mouvement de tête (déplacement,
-rotation, échelle) qui les ramène sur les mêmes points du portrait (PORTRAIT_points.json, voir points.py), on le
-lisse dans le temps pour éviter les tremblements, et on l'applique à l'image. Bouche, yeux, sourcils restent animés.
+Pour chaque image :
+1. MediaPipe trouve les points du visage ; ceux du haut du visage (front, tempes, coins des yeux, nez), qui ne
+   bougent pas quand il parle, donnent une première estimation du mouvement de tête vers le portrait
+   (PORTRAIT_points.json, voir points.py).
+2. Recalage fin par alignement d'image (ECC d'OpenCV, précis à une fraction de pixel) sur le front, les tempes et
+   le nez du portrait ; yeux, sourcils et bouche exclus. Les points MediaPipe seuls tremblaient d'environ un pixel :
+   les yeux sautaient (bug du 2026-12-04).
+3. Lissage léger et centré dans le temps (gaussien, sans retard).
+4. Option --yeux : recalage local de chaque œil sur ses coins (lissés), pour que l'œil reste dans l'orbite sculptée.
+Bouche, yeux, sourcils restent animés.
 Sorties, avec le son de la vidéo d'origine, encodées par ffmpeg : SORTIE.mp4 (H.264 + AAC) et SORTIE.webm
 (VP9 + Opus ; le Chromium de Playwright, utilisé pour les tests, ne lit pas le H.264).
 Affiche le mouvement résiduel avant et après (en pixels).
@@ -28,9 +34,16 @@ MODELE = "D:/HILDEGARDE-outils/modeles/face_landmarker.task"
 # coins des yeux, arête et bout du nez. Ni la bouche ni la mâchoire.
 STABLES = [10, 338, 297, 332, 284, 251, 389, 356, 454, 234, 127, 162, 21, 54, 103, 67, 109,
            33, 133, 362, 263, 168, 6, 197, 195, 5, 4, 1, 98, 327]
-LISSAGE = 2  # demi-largeur de la moyenne glissante, en images (16 images/s)
+SIGMA = 1.0  # lissage temporel du mouvement de tête, en images (16 images/s) ; 2,0 essayé : le visage glisse davantage
+SIGMA_YEUX = 2.0  # lissage du recalage local des yeux
+# Contours des yeux et des sourcils (exclus de l'alignement fin, et repères du recalage des yeux).
+OEIL_G = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246]
+OEIL_D = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]
+SOURCILS = [70, 63, 105, 66, 107, 55, 65, 52, 53, 46, 300, 293, 334, 296, 336, 285, 295, 282, 283, 276]
+BOUCHE = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185]
 
 video, portrait, sortie = map(Path, sys.argv[1:4])
+YEUX = "--yeux" in sys.argv
 lecteur = cv2.VideoCapture(str(video))
 fps = lecteur.get(cv2.CAP_PROP_FPS)
 images = []
@@ -52,48 +65,79 @@ with vision.FaceLandmarker.create_from_options(options) as reperes:
     for i, im in enumerate(images):
         res = reperes.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(im, cv2.COLOR_BGR2RGB)),
                                        int(i * 1000 / fps))
-        points.append(np.array([(p.x * w, p.y * h) for p in res.face_landmarks[0]], np.float32)[STABLES]
+        points.append(np.array([(p.x * w, p.y * h) for p in res.face_landmarks[0]], np.float32)
                       if res.face_landmarks else None)
 manquantes = sum(p is None for p in points)
 print(f"{len(images)} images, {w}x{h}, {fps:g} images/s ; visage non trouvé dans {manquantes} images")
 
-# 2. Mouvement de chaque image vers le portrait (similitude : déplacement, rotation, échelle), puis lissage.
-params = []
-for p in points:
+# 2. Mouvement de chaque image vers le portrait : estimation par les points, puis alignement fin (ECC).
+gris_ref = cv2.cvtColor(cv2.resize(cv2.imread(str(portrait)), (w, h)), cv2.COLOR_BGR2GRAY)
+masque = np.zeros((h, w), np.uint8)
+cv2.fillConvexPoly(masque, cv2.convexHull(ref.astype(np.int32)), 255)
+for zone in (OEIL_G, OEIL_D, SOURCILS[:10], SOURCILS[10:], BOUCHE):
+    cv2.fillConvexPoly(masque, cv2.convexHull(ref_tous[zone].astype(np.int32)), 0)
+masque = cv2.erode(masque, np.ones((9, 9), np.uint8))  # marge autour des zones exclues
+critere = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6)
+mouvements, echecs_ecc = [], 0
+for im, p in zip(images, points):
     if p is None:
-        params.append(params[-1] if params else np.array([1, 0, 0, 0], np.float64))
+        mouvements.append(mouvements[-1] if mouvements else np.float32([[1, 0, 0], [0, 1, 0]]))
         continue
-    M, _ = cv2.estimateAffinePartial2D(p, ref, method=cv2.LMEDS)
-    params.append(np.array([M[0, 0], M[1, 0], M[0, 2], M[1, 2]]))  # a, b, tx, ty  (a = s·cos, b = s·sin)
-params = np.array(params)
-lisse = np.array([params[max(0, i - LISSAGE): i + LISSAGE + 1].mean(0) for i in range(len(params))])
+    M, _ = cv2.estimateAffinePartial2D(p[STABLES], ref, method=cv2.LMEDS)  # image -> portrait
+    W = cv2.invertAffineTransform(M).astype(np.float32)  # portrait -> image (convention d'ECC)
+    try:
+        _, W = cv2.findTransformECC(gris_ref, cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), W, cv2.MOTION_AFFINE, critere, masque, 5)
+    except cv2.error:
+        echecs_ecc += 1  # on garde l'estimation par les points
+    mouvements.append(W)
+mouvements = np.array(mouvements)
+print(f"alignement fin (ECC) : {len(images) - echecs_ecc - manquantes} images, {echecs_ecc} échecs")
 
 
-def matrice(a, b, tx, ty):
-    return np.array([[a, -b, tx], [b, a, ty]], np.float32)
+def lisser(valeurs, sigma):
+    """Moyenne gaussienne centrée dans le temps (pas de retard), bords répétés."""
+    r = int(3 * sigma)
+    noyau = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    noyau /= noyau.sum()
+    etendu = np.concatenate([np.repeat(valeurs[:1], r, 0), valeurs, np.repeat(valeurs[-1:], r, 0)])
+    return np.array([np.tensordot(noyau, etendu[i: i + 2 * r + 1], axes=1) for i in range(len(valeurs))])
 
 
-# 3. Application, et mesure du mouvement résiduel des points stables (écart moyen au portrait).
-avant, apres = [], []
+lisses = lisser(mouvements, SIGMA)
+
+# 3. Application (et 4. recalage local des yeux, en option).
+stabilisees, pts_stab = [], []
+for im, p, W in zip(images, points, lisses):
+    st = cv2.warpAffine(im, W, (w, h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    stabilisees.append(st)
+    pts_stab.append(None if p is None else cv2.transform(p[None], cv2.invertAffineTransform(W))[0])
+
+if YEUX:
+    grille_x, grille_y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    decalages = {}
+    for nom, coins in (("g", [33, 133]), ("d", [362, 263])):
+        d = np.array([(ref_tous[coins].mean(0) - q[coins].mean(0)) if q is not None else (0, 0) for q in pts_stab])
+        decalages[nom] = (lisser(d, SIGMA_YEUX), ref_tous[coins].mean(0), np.linalg.norm(ref_tous[coins[0]] - ref_tous[coins[1]]))
+    for i, st in enumerate(stabilisees):
+        dx = np.zeros((h, w), np.float32)
+        dy = np.zeros((h, w), np.float32)
+        for d, centre, largeur in decalages.values():
+            poids = np.exp(-((grille_x - centre[0]) ** 2 + (grille_y - centre[1]) ** 2) / (2 * (0.6 * largeur) ** 2))
+            dx += poids * d[i][0]
+            dy += poids * d[i][1]
+        stabilisees[i] = cv2.remap(st, grille_x - dx, grille_y - dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    print("recalage local des yeux : décalage lissé max", {k: round(float(np.abs(v[0]).max()), 2) for k, v in decalages.items()}, "px")
+
 ffmpeg = subprocess.Popen(
     ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", f"{fps:g}", "-i", "-",
      "-i", str(video), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
      "-preset", "slow", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "128k", str(sortie)],
     stdin=subprocess.PIPE,
 )
-for im, p, (a, b, tx, ty) in zip(images, points, lisse):
-    M = matrice(a, b, tx, ty)
-    ffmpeg.stdin.write(cv2.warpAffine(im, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).tobytes())
-    if p is not None:
-        avant.append(np.linalg.norm(p - ref, axis=1).mean())
-        apres.append(np.linalg.norm(cv2.transform(p[None], M)[0] - ref, axis=1).mean())
+for st in stabilisees:
+    ffmpeg.stdin.write(st.tobytes())
 ffmpeg.stdin.close()
 ffmpeg.wait()
-print(f"écart moyen des points stables au portrait : avant {np.mean(avant):.2f} px (max {np.max(avant):.2f}), "
-      f"après {np.mean(apres):.2f} px (max {np.max(apres):.2f})")
-echelle = np.hypot(params[:, 0], params[:, 1])
-angle = np.degrees(np.arctan2(params[:, 1], params[:, 0]))
-print(f"mouvement de tête corrigé : échelle {echelle.min():.3f}–{echelle.max():.3f}, rotation {angle.min():.2f}° à {angle.max():.2f}°")
 webm = sortie.with_suffix(".webm")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(sortie), "-c:v", "libvpx-vp9", "-crf", "30", "-b:v", "0",
                 "-row-mt", "1", "-c:a", "libopus", "-b:a", "96k", str(webm)], check=True)

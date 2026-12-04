@@ -30,3 +30,4 @@ essais/decor/**/*.png
 
 # Fichiers Python compilés
 __pycache__/
+essais/**/*.webm

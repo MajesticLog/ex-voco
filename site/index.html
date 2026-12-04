@@ -194,10 +194,21 @@ if (PROJECTION) {
   const dims = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
   const vise = new THREE.Vector3(c.x, b.min.y + 0.68 * dims.y, c.z);
   const recul = (0.75 * dims.y) / 2 / Math.tan(THREE.MathUtils.degToRad(10));
-  const projecteur = new THREE.PerspectiveCamera(20, 1, 0.01, 10);
+  // Plage de profondeur serrée autour du buste : la comparaison des profondeurs (plus bas) est plus précise.
+  const projecteur = new THREE.PerspectiveCamera(20, 1, recul - 0.3, recul + 0.4);
   projecteur.position.set(vise.x, vise.y, b.max.z + recul);
   projecteur.lookAt(vise);
   projecteur.updateMatrixWorld();
+  // Ce que le projecteur voit vraiment : on rend une fois la profondeur du buste depuis le projecteur (comme une
+  // ombre portée). Un point caché derrière une autre partie du buste (le cou derrière le menton) ne reçoit rien.
+  const vueProjecteur = new THREE.WebGLRenderTarget(1024, 1024, { depthTexture: new THREE.DepthTexture(1024, 1024) });
+  projecteur.layers.set(1);
+  buste.traverse((o) => { if (o.isMesh && o.material.name !== "cristal") o.layers.enable(1); });
+  scene.overrideMaterial = new THREE.MeshDepthMaterial();
+  renderer.setRenderTarget(vueProjecteur);
+  renderer.render(scene, projecteur);
+  renderer.setRenderTarget(null);
+  scene.overrideMaterial = null;
   const matriceProjecteur = new THREE.Matrix4().multiplyMatrices(projecteur.projectionMatrix, projecteur.matrixWorldInverse);
   const versProjecteur = projecteur.position.clone().sub(vise).normalize();
   buste.traverse((o) => {
@@ -205,7 +216,7 @@ if (PROJECTION) {
     o.material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, {
         uPortrait: image, uMasque: { value: masque }, uProj: { value: matriceProjecteur },
-        uVersProj: { value: versProjecteur }, uIntensite: { value: INTENSITE },
+        uVersProj: { value: versProjecteur }, uIntensite: { value: INTENSITE }, uProfondeur: { value: vueProjecteur.depthTexture },
       });
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", `#include <common>
@@ -217,7 +228,7 @@ if (PROJECTION) {
           vNormaleMonde = normalize(mat3(modelMatrix) * objectNormal);`);
       shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", `#include <common>
-          uniform sampler2D uPortrait, uMasque;
+          uniform sampler2D uPortrait, uMasque, uProfondeur;
           uniform vec3 uVersProj;
           uniform float uIntensite;
           vec3 versLineaire(vec3 c) { // sRGB -> linéaire
@@ -229,10 +240,15 @@ if (PROJECTION) {
           vec2 uvProj = vProj.xy / vProj.w * 0.5 + 0.5;
           float dedans = step(0.0, uvProj.x) * step(uvProj.x, 1.0) * step(0.0, uvProj.y) * step(uvProj.y, 1.0);
           float incidence = dot(normalize(vNormaleMonde), uVersProj); // 1 = surface vue de face par le projecteur
-          float face = smoothstep(0.25, 0.6, incidence);
-          float poids = dedans * face * texture2D(uMasque, uvProj).r;
-          // Comme un vrai projecteur, la lumière faiblit sur les surfaces vues de biais : le relief reste lisible.
-          vec3 projete = versLineaire(texture2D(uPortrait, uvProj).rgb) * uIntensite * (0.35 + 0.65 * max(incidence, 0.0));
+          float face = smoothstep(0.0, 0.2, incidence); // s'efface seulement là où le faisceau rase la surface
+          float profondeur = vProj.z / vProj.w * 0.5 + 0.5;
+          // Tolérance plus grande sur les surfaces vues de biais (sinon de petites taches sombres y apparaissent).
+          float tolerance = 0.003 + 0.02 * (1.0 - clamp(incidence, 0.0, 1.0));
+          float vu = 1.0 - smoothstep(tolerance, tolerance * 2.0, profondeur - texture2D(uProfondeur, uvProj).r); // 0 si caché
+          float poids = dedans * face * vu * texture2D(uMasque, uvProj).r;
+          // Comme un vrai projecteur, la lumière faiblit un peu sur les surfaces vues de biais : le relief reste lisible.
+          // (Plus fort, cela laissait voir le bois noir sur les flancs du nez : bug corrigé le 2026-12-04.)
+          vec3 projete = versLineaire(texture2D(uPortrait, uvProj).rgb) * uIntensite * (0.65 + 0.35 * max(incidence, 0.0));
           outgoingLight = mix(outgoingLight, projete, poids);
           #include <opaque_fragment>`);
     };
