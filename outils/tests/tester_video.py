@@ -1,6 +1,8 @@
-"""Teste la vidéo projetée de la page du musée (Chromium et Firefox, bureau et téléphone) avec Playwright :
-clique sur « Écouter le buste », vérifie que la vidéo avance, fait des captures pendant qu'il parle, attend la fin
-et vérifie que le bouton revient (« Écouter encore »). Relève les erreurs de console.
+"""Teste les réponses projetées de la page du musée (Chromium et Firefox, bureau et téléphone) avec Playwright :
+1. clique la première question en français, vérifie que la vidéo avance, fait des captures pendant qu'il parle ;
+2. clique une autre question pendant qu'il parle (interruption) : la nouvelle vidéo doit démarrer ;
+3. passe en anglais, pose la quatrième question, attend la fin : plus aucun bouton marqué « en cours ».
+Relève les erreurs de console.
 
     uv run --system-certs --with playwright python outils/tests/tester_video.py SORTIE_DOSSIER [PAGE]
 
@@ -42,26 +44,33 @@ with sync_playwright() as pw:
             page.on("pageerror", lambda e: erreurs.append(str(e)))
             page.goto(page_url)
             page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
-            source = page.evaluate("window.__video.currentSrc.split('/').pop()")
-            page.click("#ecouter")
             ok = True
+            etapes = []
             try:
-                for t in (1, 4, 7):
-                    page.wait_for_function(f"window.__video.currentTime > {t}", timeout=30000, polling=100)
-                    page.screenshot(path=str(sortie / f"{nom}_{fmt}_parle_{t}s.png"))
+                def poser(selecteur, attendu):
+                    page.click(selecteur)
+                    page.wait_for_function(f"window.__video.currentSrc.includes('{attendu}') && window.__video.currentTime > 1",
+                                           timeout=30000, polling=100)
+                    etapes.append(attendu)
+                poser("#questions button:nth-child(1)", "qui_fr")
+                page.wait_for_function("window.__video.currentTime > 3", timeout=30000, polling=100)
+                page.screenshot(path=str(sortie / f"{nom}_{fmt}_parle.png"))
+                poser("#questions button:nth-child(3)", "cristal_fr")  # interruption
+                page.click("#questions .langue")
+                texte_en = page.inner_text("#questions button:nth-child(4)")
+                poser("#questions button:nth-child(4)", "tete_en")
                 duree = page.evaluate("window.__video.duration")
                 page.wait_for_function("window.__video.ended", timeout=int(duree * 1000) + 30000, polling=200)
                 page.wait_for_timeout(300)
-                texte = page.inner_text("#ecouter")
-                actif = page.evaluate("!document.getElementById('ecouter').disabled")
+                en_cours = page.evaluate("document.querySelectorAll('#questions .en-cours').length")
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_fin.png"))
-                ok = texte == "Écouter encore" and actif
-                print(f"{nom:8} {fmt:9} source {source} ; durée {duree:.1f} s ; lue jusqu'au bout ; bouton : « {texte} » "
-                      f"{'actif' if actif else 'INACTIF'} ; erreurs console : {len(erreurs)}")
-            except Exception as e:  # la vidéo n'avance pas, ou ne finit pas
+                ok = en_cours == 0 and texte_en == "I have a headache…"
+                print(f"{nom:8} {fmt:9} lues : {', '.join(etapes)} ; « {texte_en} » ; tete_en {duree:.1f} s jusqu'au bout ; "
+                      f"boutons en cours à la fin : {en_cours} ; erreurs console : {len(erreurs)}")
+            except Exception as e:
                 ok = False
-                print(f"{nom:8} {fmt:9} source {source} ; ÉCHEC : {str(e).splitlines()[0]} ; "
-                      f"temps vidéo {page.evaluate('window.__video.currentTime'):.2f} s")
+                print(f"{nom:8} {fmt:9} ÉCHEC après {etapes} : {str(e).splitlines()[0]} ; "
+                      f"source {page.evaluate('window.__video.currentSrc')} temps {page.evaluate('window.__video.currentTime'):.2f} s")
             for e in erreurs:
                 print("   ERREUR :", e)
             echecs += (not ok) + len(erreurs)

@@ -10,18 +10,24 @@
   dans la pénombre (la vidéo projetée sur le visage se verra mieux).
   Le visiteur tourne doucement autour du visage, dans une zone bornée (±45°, de 0,8 à 2,5 m).
   Unités : mètres. Le pied du socle est à l'origine ; le visiteur est côté +Z.
+  Étape 2.5 : le visiteur pose une des quatre questions (français ou anglais) ; le buste répond par une vidéo
+  précalculée projetée sur son visage. Paramètre d'adresse langue=en pour commencer en anglais.
   Paramètres d'adresse pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
 -->
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { display: block; touch-action: none; }
-  #ecouter {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
-    padding: 10px 22px; font: 16px/1.2 Georgia, serif; color: #f2e6d0;
+  #questions {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(94vw, 760px);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  }
+  #questions[hidden] { display: none; }
+  #questions button {
+    padding: 8px 14px; font: 15px/1.2 Georgia, serif; color: #f2e6d0;
     background: rgba(30, 22, 14, 0.75); border: 1px solid #8a6a44; border-radius: 4px; cursor: pointer;
   }
-  #ecouter:disabled { opacity: 0.4; cursor: default; }
-  #ecouter[hidden] { display: none; }
+  #questions button.en-cours { background: rgba(110, 80, 45, 0.9); }
+  #questions .langue { color: #c8b494; border-style: dashed; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -31,7 +37,7 @@
 </script>
 </head>
 <body>
-<button id="ecouter" hidden>Écouter le buste</button>
+<nav id="questions" hidden aria-label="Questions au buste"></nav>
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -163,32 +169,52 @@ if (PROJECTION) {
   portrait.colorSpace = THREE.NoColorSpace;
   // Ce que projette le projecteur : le portrait fixe, ou la vidéo d'AURA pendant qu'il parle.
   const image = { value: portrait };
-  // Vidéo précalculée (AURA, stabilisée sur le portrait : outils/projection/stabiliser.py), même cadrage que le
-  // portrait. WebM d'abord (lu partout, y compris par le Chromium des tests), MP4 sinon.
+  // Réponses précalculées (texte validé : contenu/reponses.md ; voix Pocket TTS, vidéo AURA stabilisée sur le
+  // portrait : outils/chaine/produire.py), même cadrage que le portrait. Une vidéo par question et par langue :
+  // projection/ID.webm (lu partout, y compris par le Chromium des tests), ou ID.mp4 si le WebM n'est pas lu.
+  const QUESTIONS = {
+    fr: [["qui", "Qui es-tu ?"], ["origine", "Tu viens d'où ?"], ["cristal", "À quoi sert ton cristal ?"], ["tete", "J'ai mal à la tête…"]],
+    en: [["qui", "Who are you?"], ["origine", "Where do you come from?"], ["cristal", "What is your crystal for?"], ["tete", "I have a headache…"]],
+  };
+  const EXTENSION = document.createElement("video").canPlayType('video/webm; codecs="vp9, opus"') ? "webm" : "mp4";
   const video = document.createElement("video");
   video.playsInline = true;
   video.preload = "auto";
-  for (const [src, type] of [["projection/parole_fr.webm", "video/webm"], ["projection/parole_fr.mp4", "video/mp4"]]) {
-    const source = document.createElement("source");
-    Object.assign(source, { src, type });
-    video.appendChild(source);
-  }
   const textureVideo = new THREE.VideoTexture(video);
   textureVideo.colorSpace = THREE.NoColorSpace;
-  const bouton = document.getElementById("ecouter");
-  bouton.hidden = false;
-  // Le son ne peut démarrer qu'après un geste du visiteur : d'où le bouton.
-  bouton.addEventListener("click", () => {
-    video.currentTime = 0;
-    video.play();
-    bouton.disabled = true;
-  });
+  const menu = document.getElementById("questions");
+  let langue = new URLSearchParams(location.search).get("langue") === "en" ? "en" : "fr";
+  function afficherQuestions() {
+    menu.replaceChildren();
+    for (const [id, texte] of QUESTIONS[langue]) {
+      const b = document.createElement("button");
+      b.textContent = texte;
+      b.dataset.id = `${id}_${langue}`;
+      // Le son ne peut démarrer qu'après un geste du visiteur : d'où les boutons. Une autre question interrompt.
+      b.addEventListener("click", () => {
+        video.src = `projection/${b.dataset.id}.${EXTENSION}`;
+        video.play();
+        for (const autre of menu.children) autre.classList.toggle("en-cours", autre === b);
+      });
+      menu.appendChild(b);
+    }
+    const l = document.createElement("button");
+    l.className = "langue";
+    l.textContent = langue === "fr" ? "English" : "Français";
+    l.lang = langue === "fr" ? "en" : "fr";
+    l.addEventListener("click", () => { langue = langue === "fr" ? "en" : "fr"; document.documentElement.lang = langue; afficherQuestions(); });
+    menu.appendChild(l);
+  }
+  document.documentElement.lang = langue;
+  afficherQuestions();
+  menu.hidden = false;
   video.addEventListener("playing", () => { image.value = textureVideo; });
-  video.addEventListener("ended", () => {
+  function finir() {
     image.value = portrait; // retour au visage fixe
-    bouton.disabled = false;
-    bouton.textContent = "Écouter encore";
-  });
+    for (const b of menu.children) b.classList.remove("en-cours");
+  }
+  video.addEventListener("ended", finir);
+  video.addEventListener("error", finir); // vidéo manquante ou illisible : on n'attend pas indéfiniment
   window.__video = video; // pour les tests (outils/tests/tester_video.py)
   const b = new THREE.Box3().setFromObject(buste);
   const dims = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
