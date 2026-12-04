@@ -2,10 +2,8 @@
 
 ![The reliquary bust in the apse of the virtual chapel, its projected face speaking](docs/demo.gif)
 
-A personal, non-commercial web demo. A fifteenth-century carved wooden reliquary bust stands in a dim
-virtual chapel. A face with **hypothetical** original colours is projected onto its carved face, as a museum
-projector would. The bust introduces itself and answers a few questions about its own history, in French or English.
-
+A personal web test, that could be expanded as a full cultural mediation project. A fifteenth-century carved wooden reliquary bust stands in a dim
+virtual chapel. Using Kyutai's AURA (and ideally Unmute for a full-scale project), an animated face is projection-mapped onto the reliquary, bringing it to life. 
 This is **not** an official Kyutai project, and the Hunt Museum is not involved: it does not make the bust speak.
 
 ## What you see
