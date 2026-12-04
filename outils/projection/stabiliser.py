@@ -1,7 +1,7 @@
 """Stabilise une vidéo AURA sur le portrait de départ, pour la projeter sur le buste sans qu'elle « glisse ».
 
     uv run --python 3.12 --with mediapipe --with opencv-python-headless python outils/projection/stabiliser.py \
-        VIDEO.mp4 PORTRAIT.png SORTIE.mp4 [--yeux]
+        VIDEO.mp4 PORTRAIT.png SORTIE.mp4 [--yeux] [--32]
 
 Pour chaque image :
 1. MediaPipe trouve les points du visage ; ceux du haut du visage (front, tempes, coins des yeux, nez), qui ne
@@ -12,6 +12,8 @@ Pour chaque image :
    les yeux sautaient (bug du 2026-12-04).
 3. Lissage léger et centré dans le temps (gaussien, sans retard).
 4. Option --yeux : recalage local de chaque œil sur ses coins (lissés), pour que l'œil reste dans l'orbite sculptée.
+5. Option --32 : passe la vidéo de 16 à 32 images/s par interpolation de mouvement (filtre minterpolate de
+   ffmpeg) : mouvements et clignements plus doux.
 Bouche, yeux, sourcils restent animés.
 Sorties, avec le son de la vidéo d'origine, encodées par ffmpeg : SORTIE.mp4 (H.264 + AAC) et SORTIE.webm
 (VP9 + Opus ; le Chromium de Playwright, utilisé pour les tests, ne lit pas le H.264).
@@ -44,6 +46,7 @@ BOUCHE = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267,
 
 video, portrait, sortie = map(Path, sys.argv[1:4])
 YEUX = "--yeux" in sys.argv
+INTERPOLER = "--32" in sys.argv
 lecteur = cv2.VideoCapture(str(video))
 fps = lecteur.get(cv2.CAP_PROP_FPS)
 images = []
@@ -130,7 +133,9 @@ if YEUX:
 
 ffmpeg = subprocess.Popen(
     ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", f"{fps:g}", "-i", "-",
-     "-i", str(video), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
+     "-i", str(video), "-map", "0:v", "-map", "1:a",
+     *(["-vf", "minterpolate=fps=32:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"] if INTERPOLER else []),
+     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
      "-preset", "slow", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "128k", str(sortie)],
     stdin=subprocess.PIPE,
 )
