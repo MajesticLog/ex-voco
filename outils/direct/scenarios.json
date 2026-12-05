@@ -59,6 +59,26 @@
     "parler_en": {
       "langue": "en",
       "texte": "Who makes you talk?"
+    },
+    "reliques_en": {
+      "langue": "en",
+      "texte": "Why did people keep relics in the Middle Ages?"
+    },
+    "pelerins_en": {
+      "langue": "en",
+      "texte": "What was a pilgrimage like back then?"
+    },
+    "clercs_en": {
+      "langue": "en",
+      "texte": "What was daily life like for a cleric in the fifteenth century?"
+    },
+    "saint_en": {
+      "langue": "en",
+      "texte": "Which saint do you represent?"
+    },
+    "reliques_fr": {
+      "langue": "fr",
+      "texte": "Pourquoi on gardait des reliques au Moyen Âge ?"
     }
   },
   "scenarios": {
@@ -144,5 +164,18 @@
         "audio": "musee_en.wav"
       }
     ]
-  }
+  },
+  "moshirag": [
+    "qui_en",
+    "origine_en",
+    "cristal_en",
+    "saint_en",
+    "stop_en",
+    "tete_en",
+    "reliques_en",
+    "pelerins_en",
+    "clercs_en",
+    "qui_fr",
+    "reliques_fr"
+  ]
 }

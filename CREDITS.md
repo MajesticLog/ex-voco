@@ -41,3 +41,19 @@ Chaque élément utilisé dans la démo : auteur, source, licence. À reprendre 
 | Qwen-Image-Edit-2511 (GGUF Q4_K_M, via ComfyUI) | Qwen (Alibaba) | _(à noter)_ | _(à vérifier, Apache 2.0 supposé)_ |
 | LoRA Qwen-Image-Edit-2511-Lightning-4steps | _(à vérifier)_ | _(à noter)_ | _(à vérifier)_ |
 | MediaPipe Face Landmarker (`face_landmarker.task`, outil de préparation, pas dans la page) | Google | https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker | Apache 2.0 |
+
+## Essais en direct (étape 3, 2026-12-05, carte L40S prêtée par Kyutai ; pas encore dans la page)
+
+| Élément | Auteur | Source | Licence |
+|---|---|---|---|
+| Unmute (code) | Kyutai | https://github.com/kyutai-labs/unmute (commit c49982e) | MIT |
+| Kyutai STT `stt-1b-en_fr-candle` (reconnaissance vocale) | Kyutai | https://huggingface.co/kyutai/stt-1b-en_fr-candle | CC BY 4.0 |
+| Kyutai TTS `tts-1.6b-en_fr` (voix d'Unmute) | Kyutai | https://huggingface.co/kyutai/tts-1.6b-en_fr | CC BY 4.0 |
+| Voix du visiteur dans les tests : `cml-tts/fr/10087_11650_000028-0002_enhanced.wav`, `vctk/p225_023.wav` | CML-TTS, VCTK, sélection Kyutai | https://huggingface.co/kyutai/tts-voices | CC BY 4.0 (les deux ; README du dépôt, lu le 2026-12-05) |
+| Mistral Small 3.2 24B Instruct 2506 (GGUF Q5_K_M), LLM d'Unmute | Mistral AI ; conversion unsloth | https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF | Apache 2.0 |
+| llama.cpp (serveur du LLM, image `server-cuda`) | ggml-org | https://github.com/ggml-org/llama.cpp | MIT |
+| MoshiRAG (code) | Kyutai | https://github.com/kyutai-labs/moshi-rag | MIT / Apache 2.0 |
+| MoshiRAG Moshika (poids) | Kyutai | https://huggingface.co/kyutai/moshika-rag-pytorch-bf16 | CC BY 4.0 |
+| ARC4_Encoder_Llama (encodeur des références de MoshiRAG) | Kyutai | https://huggingface.co/kyutai/ARC4_Encoder_Llama | CC BY 4.0 |
+| Tokenizer Llama 3.2 3B Instruct (fichiers du tokenizer seulement, copie unsloth ; tokenizer_config remis comme l'original) | Meta | https://huggingface.co/unsloth/Llama-3.2-3B-Instruct ; licence : https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/LICENSE | Llama 3.2 Community License — **Built with Llama** |
+| Qwen3-4B-Instruct-2507 (GGUF Q8_0), LLM de recherche de MoshiRAG | Qwen (Alibaba) ; conversion unsloth | https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF | Apache 2.0 |

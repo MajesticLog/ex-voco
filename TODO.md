@@ -14,6 +14,9 @@ Cocher au fur et à mesure.
 
 ## Recettes (pour reprendre)
 
+- Unmute sur la L40S de Kyutai : `ssh -N -L 8080:localhost:80 root@51.159.143.186` (ssh de Windows), puis http://localhost:8080, personnage « Buste-reliquaire », casque conseillé. Relancer : `ssh root@51.159.143.186 "cd ~/statues/unmute && docker compose up -d"`. Tests : outils/direct/ (voir CARNET.md, 2026-12-05).
+- MoshiRAG sur la même machine : `bash ~/statues/moshirag_lancer.sh` (arrête Unmute), puis `bash ~/statues/moshirag_arreter.sh` (relance Unmute).
+
 - Changer une réponse : modifier `contenu/reponses.md`, supprimer `essais/parler/<id>/voix.wav`, `video.mp4` et
   `site/projection/<id>.*`, puis `PYTHONIOENCODING=utf-8 python outils/chaine/produire.py <id>` (environ 4 min par réponse ;
   carte graphique libre : arrêter ComfyUI, décharger Ollama).
@@ -38,7 +41,11 @@ Cocher au fur et à mesure.
 - [ ] Vérifier les licences de Qwen-Image-Edit-2511 et de la LoRA Lightning (`CREDITS.md`) ; ajouter Gemma 4 à `CREDITS.md`.
 - [ ] Défauts connus : visage un peu clair (essayer `?intensite=0.6`) ; yeux peints ouverts sur des paupières sculptées mi-closes ;
   léger saut à la jonction des blocs d'AURA (image 141 environ).
-- [ ] Étape 3 : conversation en direct avec Unmute (WSL + Docker, carte graphique) ; dire à Zoé où et comment tester.
+- [x] Étape 3 (essai de nuit, 2026-12-05) : Unmute marche sur la L40S de Kyutai (Zoé l'a testé au micro) ; AURA trop lent pour le direct (2 s par seconde de vidéo) ; MoshiRAG marche mais invente parfois et ne joue pas la statue. Détail : CARNET.md.
+- [ ] **Zoé** : écouter essais/etape3/ (unmute/presentation, changement_langue ; moshirag/*.wav ; aura/qui_fr_l40s.mp4).
+- [ ] Consigne v9 (`personnage/instructions.md`) à valider : à « qui te fait parler », nommer Kyutai (voix, oreilles, visage AURA) ; « un buste n'a jamais eu de bras » ; pas de plaisanterie avec des comparaisons d'âge.
+- [ ] Décider : MoshiRAG pour les questions générales sur le Moyen Âge ? (anglais seulement, voix Moshika, erreurs sur l'objet lui-même) ; sinon Unmute seul avec une consigne élargie.
+- [ ] Étape 3 suite : brancher Unmute dans la page three.js (WebSocket) + animation légère du visage pendant que la statue parle.
 - [ ] Plus tard : polychromie fixe cuite depuis plusieurs vues ; hébergement (Space Hugging Face ?).
 - [ ] **Zoé** : supprimer les dossiers vides `C:\essais\decor` et `C:\essais` ; la branche locale `sauvegarde-avant-nettoyage` peut être supprimée (ne pas la pousser).
 
