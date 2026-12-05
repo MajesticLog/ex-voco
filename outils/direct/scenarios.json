@@ -79,6 +79,22 @@
     "reliques_fr": {
       "langue": "fr",
       "texte": "Pourquoi on gardait des reliques au Moyen Âge ?"
+    },
+    "foot_fr": {
+      "langue": "fr",
+      "texte": "Tu aimes le football ?"
+    },
+    "vie_fr": {
+      "langue": "fr",
+      "texte": "Comment on vivait au Moyen Âge ?"
+    },
+    "pelerins_fr": {
+      "langue": "fr",
+      "texte": "Les pèlerins venaient voir des reliques comme toi ?"
+    },
+    "foot_en": {
+      "langue": "en",
+      "texte": "Do you like football?"
     }
   },
   "scenarios": {
@@ -162,6 +178,37 @@
       },
       {
         "audio": "musee_en.wav"
+      }
+    ],
+    "v9_fr": [
+      {
+        "audio": "vie_fr.wav"
+      },
+      {
+        "audio": "pelerins_fr.wav"
+      },
+      {
+        "audio": "foot_fr.wav"
+      },
+      {
+        "audio": "parler_fr.wav"
+      },
+      {
+        "audio": "bras_fr.wav"
+      }
+    ],
+    "v9_en": [
+      {
+        "audio": "reliques_en.wav"
+      },
+      {
+        "audio": "foot_en.wav"
+      },
+      {
+        "audio": "stop_en.wav"
+      },
+      {
+        "audio": "parler_en.wav"
       }
     ]
   },

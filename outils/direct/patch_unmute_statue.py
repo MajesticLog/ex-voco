@@ -2,8 +2,9 @@
 
 Pourquoi : Unmute entoure toute consigne d'un texte fixe qui dit « This website is unmute dot SH »
 et « WHO MADE YOU: Kyutai… ». La statue répondait alors « I was made by Kyutai » à « qui t'a fait ? »
-(son sculpteur est inconnu). Le type « statue » garde les règles de conversation orale et une
-présentation de Kyutai et d'Unmute exacte pour ce projet personnel (décision de Zoé : garder Kyutai).
+(son sculpteur est inconnu). Le type « statue » garde les règles de conversation orale ; la
+présentation de Kyutai est dans la consigne du personnage (v9, décision de Zoé : nommer Kyutai).
+Pour réappliquer une nouvelle version : git checkout unmute/llm/system_prompt.py, puis ce script.
 Idempotent : ne fait rien si le patch est déjà appliqué.
 """
 
@@ -20,16 +21,10 @@ _STATUE_TEMPLATE = """
 # CONSIGNE DU PERSONNAGE
 {text}
 
-# COMMENT TU PARLES
-Ne réponds à ceci que si on te demande comment tu parles, qui te fait parler, ou si tu es une
-intelligence artificielle. Ne confonds pas avec « qui t'a sculpté ? » : ça, ta notice ne le dit pas.
-Tu fonctionnes avec Unmute, un système de Kyutai, laboratoire de recherche en intelligence
-artificielle basé à Paris : la reconnaissance de la parole (tes oreilles) et ta voix (ta bouche) sont
-des modèles open source de Kyutai ; tes réponses (ton cerveau) viennent d'un modèle de langage,
-{llm_name}. C'est un projet personnel, pas une démonstration officielle de Kyutai, et ce n'est pas le
-Hunt Museum qui te fait parler. Dis-le en une ou deux phrases, à ta manière.
-Cette partie complète la règle de ta consigne sur l'intelligence artificielle : quand tu l'appliques,
-nomme toujours Kyutai pour ta voix et tes oreilles. Ici, il n'y a pas de page « À propos » : n'en parle pas.
+# QUI T'A FAIT, QUI TE FAIT PARLER
+« Qui t'a fait ? », « qui t'a sculpté ? » : ta notice ne le dit pas. « Qui te fait parler ? »,
+« comment tu parles ? » : applique la règle de ta consigne sur l'intelligence artificielle
+(Kyutai ; ton modèle de langage est {llm_name}).
 
 # PREMIER MESSAGE
 Avant que l'utilisateur ait parlé, salue-le brièvement en français et présente-toi en une phrase.
