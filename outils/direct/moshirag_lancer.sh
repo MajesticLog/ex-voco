@@ -1,6 +1,7 @@
 #!/bin/bash
 # Lance le test MoshiRAG sur la L40S (une seule carte) : LLM de recherche Qwen3-4B (llama.cpp, port 8002),
-# conditionneur en bf16 (port 8001), puis inférence sur les fichiers de moshirag-test/in.
+# conditionneur en bf16 (port 8001), puis inférence sur les fichiers de moshirag-test/in,
+# ou, avec l'argument « direct », le serveur web (port 8998, local : tunnel SSH -L 8998:localhost:8998).
 # Unmute est arrêté pendant le test (mémoire de la carte) ; relancer ensuite : moshirag_arreter.sh
 set -e
 cd ~/statues
@@ -24,6 +25,13 @@ for i in $(seq 1 60); do grep -q -E "Uvicorn running|Traceback" ~/statues/moshir
 tail -1 ~/statues/moshirag-test/conditioner.log
 nvidia-smi --query-gpu=memory.used --format=csv,noheader
 
+if [ "$1" = "direct" ]; then
+  nohup .venv/bin/python -m moshi.moshi.server --host 127.0.0.1 --port 8998 --static ./client/dist     --init-active-speaker model --batch-size 1 > ~/statues/moshirag-test/direct.log 2>&1 &
+  for i in $(seq 1 90); do curl -s -o /dev/null localhost:8998 && break; sleep 5; done
+  curl -s -o /dev/null -w "interface web : %{http_code}
+" localhost:8998
+  exit 0
+fi
 rm -rf ~/statues/moshirag-test/out
 nohup .venv/bin/python -m moshi.moshi.run_inference --input-dir /root/statues/moshirag-test/in \
   --output-dir /root/statues/moshirag-test/out --max-consecutive-silence-frames 40 \
