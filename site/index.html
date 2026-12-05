@@ -12,6 +12,8 @@
   Unités : mètres. Le pied du socle est à l'origine ; le visiteur est côté +Z.
   Étape 2.5 : le visiteur pose une des quatre questions (français ou anglais) ; le buste répond par une vidéo
   précalculée projetée sur son visage. Paramètre d'adresse langue=en pour commencer en anglais.
+  Étape 3 : « Parler au buste » : conversation en direct au micro (Unmute, par outils/direct/relais.py ;
+  adresse du relais : relais=, par défaut ws://localhost:8765).
   Paramètres d'adresse pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
 -->
 <style>
@@ -28,6 +30,13 @@
   }
   #questions button.en-cours { background: rgba(110, 80, 45, 0.9); }
   #questions .langue { color: #c8b494; border-style: dashed; }
+  #questions .direct { border-color: #c9a46a; color: #fff3dc; }
+  #questions .direct.en-cours { background: rgba(120, 40, 30, 0.85); }
+  #direct {
+    position: fixed; left: 50%; bottom: 68px; transform: translateX(-50%); width: min(94vw, 680px);
+    margin: 0; text-align: center; font: 16px/1.35 Georgia, serif; color: #f2e6d0; text-shadow: 0 1px 3px #000;
+  }
+  #direct .etat { display: block; font-size: 13px; color: #c8b494; font-style: italic; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -38,6 +47,7 @@
 </head>
 <body>
 <nav id="questions" hidden aria-label="Questions au buste"></nav>
+<p id="direct" hidden aria-live="polite"><span class="etat"></span><span class="texte"></span></p>
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -159,6 +169,7 @@ scene.add(buste);
 const reglages = new URLSearchParams(location.search);
 const PROJECTION = reglages.get("projection") !== "0"; // ?projection=0 pour comparer sans
 const INTENSITE = +(reglages.get("intensite") ?? 0.8); // force du projecteur (?intensite= pour les essais)
+let animerVisageDirect = () => {}; // conversation en direct : remplacée plus bas, appelée à chaque image
 if (PROJECTION) {
   const chargeurImage = new THREE.TextureLoader();
   const [portrait, masque] = await Promise.all([
@@ -186,7 +197,8 @@ if (PROJECTION) {
   let langue = new URLSearchParams(location.search).get("langue") === "en" ? "en" : "fr";
   function afficherQuestions() {
     menu.replaceChildren();
-    for (const [id, texte] of QUESTIONS[langue]) {
+    // Pendant la conversation en direct, seul le bouton « Terminer » reste (pas de questions précalculées).
+    if (!direct.actif) for (const [id, texte] of QUESTIONS[langue]) {
       const b = document.createElement("button");
       b.textContent = texte;
       b.dataset.id = `${id}_${langue}`;
@@ -203,8 +215,163 @@ if (PROJECTION) {
     l.textContent = langue === "fr" ? "English" : "Français";
     l.lang = langue === "fr" ? "en" : "fr";
     l.addEventListener("click", () => { langue = langue === "fr" ? "en" : "fr"; document.documentElement.lang = langue; afficherQuestions(); });
-    menu.appendChild(l);
+    if (!direct.actif) menu.appendChild(l);
+    const parler = document.createElement("button"); // en dernier : les tests visent les questions par leur rang
+    parler.className = "direct";
+    parler.textContent = direct.actif ? TEXTES[langue].terminer : TEXTES[langue].parler;
+    parler.classList.toggle("en-cours", direct.actif);
+    parler.addEventListener("click", () => (direct.actif ? terminerDirect() : commencerDirect()));
+    menu.appendChild(parler);
   }
+  // --- Conversation en direct (étape 3) : le micro du visiteur part vers Unmute par le relais
+  // (outils/direct/relais.py, sur la machine de la carte graphique, accès par tunnel SSH ; adresse : ?relais=).
+  // Le relais renvoie la voix de la statue (son brut, 24 kHz) et des événements (texte, interruption…).
+  // AURA est trop lent en direct sur notre carte : pendant que la statue parle, on projette une des vidéos
+  // AURA précalculées, son coupé, tant que sa voix a du volume ; après un court silence, le portrait fixe revient.
+  // Les lèvres ne suivent donc pas les mots exacts.
+  const RELAIS = reglages.get("relais") ?? "ws://localhost:8765";
+  const TEXTES = {
+    fr: { parler: "Parler au buste", terminer: "Terminer la conversation", connexion: "Connexion…",
+          ecoute: "Le buste vous écoute.", parle: "Le buste parle.", erreur: "Conversation indisponible : ",
+          micro: "micro refusé" },
+    en: { parler: "Talk to the bust", terminer: "End the conversation", connexion: "Connecting…",
+          ecoute: "The bust is listening.", parle: "The bust is speaking.", erreur: "Conversation unavailable: ",
+          micro: "microphone refused" },
+  };
+  const zoneDirect = document.getElementById("direct");
+  const etatDirect = zoneDirect.querySelector(".etat"), texteDirect = zoneDirect.querySelector(".texte");
+  const direct = { actif: false, ws: null, ctx: null, flux: null, sources: new Set(), prochain: 0,
+                   analyseur: null, mesure: null, dernierSon: 0, nouvelleReponse: true, journal: [] };
+  window.__direct = direct; // pour les tests (outils/tests/tester_direct.py)
+
+  // Capte le micro, rééchantillonne à 24 kHz et envoie des paquets de 1920 échantillons (80 ms) en int16.
+  const PROCESSEUR_MICRO = `
+    class Micro extends AudioWorkletProcessor {
+      constructor() { super(); this.pas = sampleRate / 24000; this.t = 0; this.der = 0;
+                      this.paquet = new Int16Array(1920); this.n = 0; }
+      pousser(v) { this.paquet[this.n++] = Math.max(-1, Math.min(1, v)) * 32767;
+                   if (this.n === 1920) { this.port.postMessage(this.paquet.buffer, [this.paquet.buffer]);
+                                          this.paquet = new Int16Array(1920); this.n = 0; } }
+      process(entrees) {
+        const x = entrees[0][0];
+        if (!x) return true;
+        for (; this.t < x.length - 1; this.t += this.pas) {
+          if (this.t < 0) { this.pousser(this.der + (x[0] - this.der) * (this.t + 1)); continue; }
+          const i = Math.floor(this.t), f = this.t - i;
+          this.pousser(x[i] + (x[i + 1] - x[i]) * f);
+        }
+        this.t -= x.length; this.der = x[x.length - 1];
+        return true;
+      }
+    }
+    registerProcessor("micro", Micro);`;
+
+  function etat(cle, detail = "") { zoneDirect.hidden = false; etatDirect.textContent = TEXTES[langue][cle] + detail; }
+  function couperVoix() { // interruption : on vide tout ce qui restait à jouer
+    for (const s of direct.sources) s.stop();
+    direct.sources.clear();
+    direct.prochain = 0;
+  }
+  function jouer(octets) {
+    const pcm = new Int16Array(octets), ctx = direct.ctx;
+    const tampon = ctx.createBuffer(1, pcm.length, 24000);
+    const canal = tampon.getChannelData(0);
+    for (let i = 0; i < pcm.length; i++) canal[i] = pcm[i] / 32768;
+    const source = ctx.createBufferSource();
+    source.buffer = tampon;
+    source.connect(direct.analyseur);
+    direct.prochain = Math.max(direct.prochain, ctx.currentTime + 0.05);
+    source.start(direct.prochain);
+    direct.prochain += tampon.duration;
+    direct.sources.add(source);
+    source.onended = () => direct.sources.delete(source);
+  }
+  async function commencerDirect() {
+    direct.actif = true;
+    video.pause(); finir();
+    afficherQuestions();
+    etat("connexion");
+    texteDirect.textContent = "";
+    try {
+      direct.flux = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+    } catch (e) { etat("erreur", TEXTES[langue].micro); return terminerDirect(false); }
+    const ctx = (direct.ctx = new AudioContext());
+    await ctx.resume(); // le micro est autorisé : le son peut démarrer
+    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([PROCESSEUR_MICRO], { type: "text/javascript" })));
+    const micro = new AudioWorkletNode(ctx, "micro");
+    ctx.createMediaStreamSource(direct.flux).connect(micro);
+    direct.analyseur = ctx.createAnalyser();
+    direct.analyseur.fftSize = 1024;
+    direct.analyseur.connect(ctx.destination);
+    direct.mesure = new Float32Array(direct.analyseur.fftSize);
+    const ws = (direct.ws = new WebSocket(RELAIS));
+    ws.binaryType = "arraybuffer";
+    ws.onopen = () => ws.send(JSON.stringify({ type: "debut", langue }));
+    ws.onerror = () => { etat("erreur", RELAIS); };
+    ws.onclose = () => { if (direct.actif) terminerDirect(false); };
+    ws.onmessage = (m) => {
+      if (m.data instanceof ArrayBuffer) {
+        if (direct.nouvelleReponse) { texteDirect.textContent = ""; direct.nouvelleReponse = false; }
+        return jouer(m.data);
+      }
+      const d = JSON.parse(m.data);
+      if (d.type !== "texte" && d.type !== "ecoute") direct.journal.push([performance.now(), d.type]);
+      if (d.type === "pret") {
+        direct.pret = true;
+        etat("ecoute");
+        micro.port.onmessage = (e) => { if (ws.readyState === WebSocket.OPEN) ws.send(e.data); };
+      } else if (d.type === "texte") {
+        if (direct.nouvelleReponse) { texteDirect.textContent = ""; direct.nouvelleReponse = false; }
+        // Unmute envoie le texte mot par mot, sans espaces : on les remet (sauf devant la ponctuation).
+        const t = texteDirect.textContent;
+        texteDirect.textContent = t + (t && !/^[\s.,;:!?…)»]/.test(d.delta) ? " " : "") + d.delta;
+      } else if (d.type === "interrompue") {
+        couperVoix(); direct.nouvelleReponse = true;
+      } else if (d.type === "fin_reponse") {
+        direct.nouvelleReponse = true;
+      } else if (d.type === "erreur") {
+        etat("erreur", d.message);
+      }
+    };
+  }
+  function terminerDirect(effacer = true) {
+    direct.actif = false;
+    direct.ws?.close();
+    direct.flux?.getTracks().forEach((p) => p.stop());
+    couperVoix();
+    direct.ctx?.close();
+    Object.assign(direct, { ws: null, ctx: null, flux: null, analyseur: null, nouvelleReponse: true,
+                            pret: false, parle: false });
+    video.loop = false; video.muted = false; video.pause(); finir();
+    if (effacer) zoneDirect.hidden = true;
+    afficherQuestions();
+  }
+  // Visage pendant le direct : appelé à chaque image. Volume de la voix -> vidéo AURA muette, ou portrait fixe.
+  animerVisageDirect = () => {
+    if (!direct.actif || !direct.analyseur) return;
+    direct.analyseur.getFloatTimeDomainData(direct.mesure);
+    let somme = 0;
+    for (const v of direct.mesure) somme += v * v;
+    const volume = Math.sqrt(somme / direct.mesure.length);
+    const maintenant = performance.now();
+    if (volume > 0.015) direct.dernierSon = maintenant;
+    const parle = maintenant - direct.dernierSon < 300; // tolère les petites pauses entre les mots
+    if (parle && video.paused) {
+      if (!video.src.includes(`_${langue}.`)) {
+        const [id] = QUESTIONS[langue][Math.floor(Math.random() * QUESTIONS[langue].length)];
+        video.src = `projection/${id}_${langue}.${EXTENSION}`;
+      }
+      video.muted = true; video.loop = true;
+      // Une pause peut arriver avant que la lecture ait démarré (courte pause de la voix) : c'est attendu.
+      video.play().catch((e) => { if (e.name !== "AbortError") throw e; });
+    } else if (!parle && !video.paused) {
+      video.pause();
+      image.value = portrait;
+    }
+    if (direct.pret && parle !== direct.parle) { direct.parle = parle; etat(parle ? "parle" : "ecoute"); }
+  };
+
   document.documentElement.lang = langue;
   afficherQuestions();
   menu.hidden = false;
@@ -319,6 +486,7 @@ window.__controles = controles; // pour les tests de navigation (outils/tests/te
 
 renderer.setAnimationLoop(() => {
   controles.update();
+  animerVisageDirect();
   renderer.render(scene, camera);
 });
 // Pour les tests : prêt après le premier rendu.

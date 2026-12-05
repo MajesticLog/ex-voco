@@ -27,7 +27,7 @@ _STATUE_TEMPLATE = """
 (Kyutai ; ton modèle de langage est {llm_name}).
 
 # PREMIER MESSAGE
-Avant que l'utilisateur ait parlé, salue-le brièvement en français et présente-toi en une phrase.
+Avant que l'utilisateur ait parlé, salue-le brièvement {salutation} et présente-toi en une phrase.
 
 # CONVERSATION ORALE
 Ce que dit l'utilisateur est transcrit automatiquement par reconnaissance vocale : il peut y
@@ -47,7 +47,8 @@ class StatueInstructions(BaseModel):
     language: LanguageCode | None = None
 
     def make_system_prompt(self) -> str:
-        return _STATUE_TEMPLATE.format(text=self.text, llm_name=get_readable_llm_name())
+        salutation = "en anglais (in English)" if self.language == "en" else "en français"
+        return _STATUE_TEMPLATE.format(text=self.text, llm_name=get_readable_llm_name(), salutation=salutation)
 '''
 
 if "StatueInstructions" not in s:
