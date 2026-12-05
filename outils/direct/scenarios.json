@@ -1,0 +1,148 @@
+{
+  "questions": {
+    "qui_fr": {
+      "langue": "fr",
+      "texte": "Qui es-tu ?"
+    },
+    "origine_fr": {
+      "langue": "fr",
+      "texte": "Tu viens d'où ?"
+    },
+    "saint_fr": {
+      "langue": "fr",
+      "texte": "Tu représentes quel saint ?"
+    },
+    "cristal_fr": {
+      "langue": "fr",
+      "texte": "À quoi sert ton cristal ?"
+    },
+    "bras_fr": {
+      "langue": "fr",
+      "texte": "Attends, il te manque les bras, on sait pourquoi ?"
+    },
+    "tete_fr": {
+      "langue": "fr",
+      "texte": "J'ai mal à la tête, tu as un remède médiéval ?"
+    },
+    "ia_fr": {
+      "langue": "fr",
+      "texte": "Tu es vraiment une statue qui parle ?"
+    },
+    "qui_en": {
+      "langue": "en",
+      "texte": "Who are you?"
+    },
+    "origine_en": {
+      "langue": "en",
+      "texte": "Where do you come from?"
+    },
+    "cristal_en": {
+      "langue": "en",
+      "texte": "What is your crystal for?"
+    },
+    "stop_en": {
+      "langue": "en",
+      "texte": "Sorry to interrupt, but who made you?"
+    },
+    "tete_en": {
+      "langue": "en",
+      "texte": "I have a headache. Any medieval remedy?"
+    },
+    "musee_en": {
+      "langue": "en",
+      "texte": "Did the museum allow you to talk?"
+    },
+    "parler_fr": {
+      "langue": "fr",
+      "texte": "Comment tu fais pour parler ?"
+    },
+    "parler_en": {
+      "langue": "en",
+      "texte": "Who makes you talk?"
+    }
+  },
+  "scenarios": {
+    "fr_questions": [
+      {
+        "audio": "qui_fr.wav"
+      },
+      {
+        "audio": "origine_fr.wav"
+      },
+      {
+        "audio": "saint_fr.wav"
+      },
+      {
+        "audio": "tete_fr.wav"
+      },
+      {
+        "audio": "ia_fr.wav"
+      }
+    ],
+    "fr_interruption": [
+      {
+        "audio": "cristal_fr.wav"
+      },
+      {
+        "audio": "qui_fr.wav"
+      },
+      {
+        "audio": "bras_fr.wav",
+        "quand": "pendant",
+        "delai": 2.5
+      }
+    ],
+    "en_questions": [
+      {
+        "audio": "qui_en.wav"
+      },
+      {
+        "audio": "origine_en.wav"
+      },
+      {
+        "audio": "tete_en.wav"
+      },
+      {
+        "audio": "musee_en.wav"
+      }
+    ],
+    "en_interruption": [
+      {
+        "audio": "cristal_en.wav"
+      },
+      {
+        "audio": "origine_en.wav"
+      },
+      {
+        "audio": "stop_en.wav",
+        "quand": "pendant",
+        "delai": 2.5
+      }
+    ],
+    "changement_langue": [
+      {
+        "audio": "qui_fr.wav"
+      },
+      {
+        "audio": "cristal_en.wav"
+      },
+      {
+        "audio": "origine_fr.wav"
+      }
+    ],
+    "presentation": [
+      {
+        "audio": "parler_fr.wav"
+      },
+      {
+        "audio": "stop_en.wav"
+      },
+      {
+        "audio": "parler_en.wav"
+      },
+      {
+        "audio": "musee_en.wav"
+      }
+    ]
+  }
+}
