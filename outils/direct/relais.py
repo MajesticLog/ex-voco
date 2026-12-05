@@ -1,0 +1,105 @@
+"""Relais entre la page du musée et Unmute : son brut côté page, Opus côté Unmute.
+
+Pourquoi : Unmute échange du son compressé en Opus ; le navigateur ne sait pas l'encoder sans
+bibliothèque. Le relais fait la conversion, la page n'a besoin d'aucune dépendance.
+
+Lancé sur la machine de la carte graphique (hors des conteneurs) :
+    uv run --with sphn==0.2.* --with websockets --with numpy python relais.py
+Écoute sur 127.0.0.1:8765 (accès par tunnel SSH). Une conversation par connexion.
+
+Protocole page <-> relais (WebSocket) :
+- page -> relais, texte : {"type": "debut", "langue": "fr"|"en"} une fois au départ ;
+- page -> relais, binaire : son du micro, int16 mono 24 kHz (paquets de 1920 échantillons conseillés) ;
+- relais -> page, binaire : voix de la statue, int16 mono 24 kHz ;
+- relais -> page, texte : {"type": "pret"}, {"type": "texte", "delta": "..."}, {"type": "fin_reponse"},
+  {"type": "interrompue"}, {"type": "ecoute", "delta": "..."} (transcription du visiteur),
+  {"type": "erreur", "message": "..."}.
+"""
+
+import asyncio
+import base64
+import json
+import logging
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import sphn
+import websockets
+
+SR = 24000
+TRAME = 1920
+UNMUTE = os.environ.get("UNMUTE_URL", "ws://127.0.0.1:80/api/v1/realtime")
+CONSIGNE = Path(os.environ.get("CONSIGNE", "/root/statues/instructions.md"))
+VOIX = "cml-tts/fr/1406_1028_000009-0003_enhanced.wav"
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+log = logging.getLogger("relais")
+
+
+def consigne() -> str:
+    return CONSIGNE.read_text().split("\n---\n", 1)[1].strip()
+
+
+async def conversation(page):
+    debut = json.loads(await page.recv())
+    langue = "en" if debut.get("langue") == "en" else "fr"
+    log.info("nouvelle conversation (%s)", langue)
+    async with websockets.connect(UNMUTE, subprotocols=[websockets.Subprotocol("realtime")],
+                                  max_size=None) as unmute:
+        await unmute.send(json.dumps({"type": "session.update", "session": {
+            "instructions": {"type": "statue", "text": consigne(), "language": langue},
+            "voice": VOIX, "allow_recording": False}}))
+        await page.send(json.dumps({"type": "pret"}))
+
+        async def vers_unmute():
+            ecrivain = sphn.OpusStreamWriter(SR)
+            reste = np.zeros(0, dtype=np.float32)
+            async for msg in page:
+                if not isinstance(msg, bytes):
+                    continue
+                pcm = np.frombuffer(msg, dtype=np.int16).astype(np.float32) / 32768
+                reste = np.concatenate([reste, pcm])
+                while reste.size >= TRAME:
+                    trame, reste = reste[:TRAME], reste[TRAME:]
+                    octets = ecrivain.append_pcm(trame)
+                    if octets:
+                        await unmute.send(json.dumps({"type": "input_audio_buffer.append",
+                                                      "audio": base64.b64encode(octets).decode()}))
+
+        async def vers_page():
+            lecteur = sphn.OpusStreamReader(SR)
+            async for brut in unmute:
+                m = json.loads(brut)
+                t = m.get("type")
+                if t == "response.audio.delta":
+                    pcm = lecteur.append_bytes(base64.b64decode(m["delta"]))
+                    if pcm.size:
+                        await page.send((np.clip(pcm, -1, 1) * 32767).astype(np.int16).tobytes())
+                elif t == "response.text.delta":
+                    await page.send(json.dumps({"type": "texte", "delta": m["delta"]}))
+                elif t == "response.audio.done":
+                    await page.send(json.dumps({"type": "fin_reponse"}))
+                elif t == "unmute.interrupted_by_vad":
+                    await page.send(json.dumps({"type": "interrompue"}))
+                elif t == "conversation.item.input_audio_transcription.delta":
+                    await page.send(json.dumps({"type": "ecoute", "delta": m["delta"]}))
+                elif t == "error":
+                    await page.send(json.dumps({"type": "erreur", "message": m["error"]["message"]}))
+
+        taches = [asyncio.create_task(vers_unmute()), asyncio.create_task(vers_page())]
+        _, en_cours = await asyncio.wait(taches, return_when=asyncio.FIRST_COMPLETED)
+        for t in en_cours:
+            t.cancel()
+    log.info("conversation terminée")
+
+
+async def main(port: int):
+    async with websockets.serve(conversation, "127.0.0.1", port, max_size=None):
+        log.info("relais prêt sur 127.0.0.1:%d -> %s", port, UNMUTE)
+        await asyncio.Future()
+
+
+if __name__ == "__main__":
+    asyncio.run(main(int(sys.argv[1]) if len(sys.argv) > 1 else 8765))
