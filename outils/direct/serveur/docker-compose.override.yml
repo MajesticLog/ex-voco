@@ -1,0 +1,28 @@
+# Ajouts du projet Statues parlantes (ne modifie pas les fichiers de Kyutai)
+services:
+  stt:
+    volumes:
+      - ../ajouts/start_moshi_server_public.sh:/app/start_moshi_server_public.sh
+  tts:
+    volumes:
+      - ../ajouts/tts.toml:/app/configs/tts.toml
+      - ../voix:/voix
+      - ../ajouts/start_moshi_server_public.sh:/app/start_moshi_server_public.sh
+  traefik:
+    image: traefik:v3.6
+    ports: !override
+      - "127.0.0.1:80:80"
+  backend:
+    volumes:
+      - ./voices.yaml:/app/voices.yaml
+  llm:
+    image: !override ghcr.io/ggml-org/llama.cpp:server-cuda
+    command: !override
+      ["-m", "/modeles/Mistral-Small-3.2-24B-Instruct-2506-Q5_K_M.gguf", "--alias", "mistral-small-3.2-24b",
+       "--host", "0.0.0.0", "--port", "8000", "-ngl", "99", "-c", "16384", "--jinja"]
+    volumes: !override
+      - ../modeles:/modeles
+    ports:
+      - "127.0.0.1:8002:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]

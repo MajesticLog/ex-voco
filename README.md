@@ -33,7 +33,9 @@ established from what is supposed, and says when nothing is known. It never give
 
 ## Run it locally
 
-Everything in the page is static: precomputed videos, no server-side code.
+Full instructions, including the live conversation on a GPU machine: [`docs/TESTER.md`](docs/TESTER.md).
+
+The page itself is static (precomputed videos, no server-side code); the live conversation needs a GPU server.
 
 ```sh
 git clone https://github.com/MajesticLog/ex-voco.git
@@ -41,8 +43,9 @@ cd ex-voco
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000/site/>. Click a question to hear the answer. Drag to walk around the bust and
-scroll to move closer. `?langue=en` starts in English.
+Then open <http://localhost:8000/site/>, choose the bust, and click **Talk**. Without the live server, four
+recorded answers are offered instead. Drag to walk around the bust and scroll to move closer. `?langue=en` starts
+in English.
 
 ## Repository layout
 
@@ -58,9 +61,10 @@ The working notes and scripts are in French.
 
 ## Status
 
-- Done: the chapel, the bust, the projected face, precomputed answers in French and English.
-- Next: subtitles, an "About" panel with all credits and notices, then a live spoken conversation with
-  [Unmute](https://github.com/kyutai-labs/unmute) (Kyutai), which can be interrupted.
+- Done: the chapel, the bust, the projected face (rendered as projector light on the wood), precomputed answers
+  in French and English, a live spoken conversation with [Unmute](https://github.com/kyutai-labs/unmute) (Kyutai)
+  that can be interrupted, a home page and an "About" panel with credits and notices.
+- Next: a live animated face (AURA in real time needs a faster GPU than the one used so far), more works.
 
 ## Credits and licences
 
