@@ -31,9 +31,7 @@
     --rouge: #ad4537; --ocre: #b8975a; --ocre-clair: #d9c08a;
     --titre: "Pirata One", serif; --texte: "Cormorant Garamond", Georgia, serif;
     --liseré: 18px;
-    --filigrane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 0 64 32 32 64 0 32z' fill='none' stroke='%23b8975a' stroke-width='.7' opacity='.32'/%3E%3Cg fill='%23ad4537' opacity='.22'%3E%3Ccircle cx='32' cy='29.4' r='2.4'/%3E%3Ccircle cx='32' cy='34.6' r='2.4'/%3E%3Ccircle cx='29.4' cy='32' r='2.4'/%3E%3Ccircle cx='34.6' cy='32' r='2.4'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='1.2' fill='%23b8975a' opacity='.6'/%3E%3C/svg%3E");
   }
-  body.sans-filigrane { --filigrane: none; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; }
   body { font: 500 19px/1.45 var(--texte); color: var(--encre); background: var(--papier); }
@@ -46,8 +44,6 @@
   .papier {
     background-color: var(--papier);
     background-image:
-      /* filigrane : losanges ocre et petits quadrilobes rouges, très pâles (repris de l'essai 3) ; ?filigrane=0 pour l'enlever */
-      var(--filigrane),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"),
       radial-gradient(ellipse at 50% 40%, rgba(255, 252, 242, 0.6), transparent 70%);
   }
@@ -222,7 +218,6 @@
 <script>
 const r = new URLSearchParams(location.search);
 if (r.get("format") === "tel") document.body.classList.add("tel");
-if (r.get("filigrane") === "0") document.body.classList.add("sans-filigrane");
 if (r.get("titre")) document.documentElement.style.setProperty("--titre", `"${r.get("titre")}", serif`);
 if (r.get("texte")) document.documentElement.style.setProperty("--texte", `"${r.get("texte")}", serif`);
 const SVG = "http://www.w3.org/2000/svg";
