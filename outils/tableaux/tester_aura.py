@@ -39,9 +39,12 @@ TABLEAUX = {
     "petrus_christus": ("Petrus_Christus_-_Portrait_of_a_Young_Woman_-_Google_Art_Project.jpg", "f"),
     "pisanello": ("Pisanello_016.jpg", "f"),
     "modigliani": ("main-image-9-e1646070483638.jpg", "f"),
+    # Ajoutés par Zoé (2026-12-07) pour l'enquête sur les clignements : personnes à peau foncée.
+    "mostaert": ("African_man_portrait_Mostaert.jpg", "h"),
+    "theoderich": ("Meister_Theoderich_von_Prag_024.jpg", "h"),
 }
 # Cadrages à la main (x, y, côté) quand MediaPipe ne trouve pas le visage.
-CADRES_MANUELS = {"pisanello": (168, 60, 672)}
+CADRES_MANUELS = {"pisanello": (168, 60, 672), "theoderich": (95, 30, 600)}  # theoderich : MediaPipe ne trouve pas ce visage très sombre
 choisis = sys.argv[1:] or list(TABLEAUX)
 
 env = dict(os.environ)
