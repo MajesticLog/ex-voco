@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ex-Voco — maquette</title>
+<!--
+  Maquette locale, quatrième essai (le troisième est dans exvoco_v3.html). Références principales de Zoé :
+  inspirations/27.jpg (deux couleurs, liseré en barres décalées, beaucoup de vide), 36.jpg (traits fins
+  ocre, rangée de losanges étoilés), 41.jpg (papier, gravure monochrome, grande gothique, petit italique).
+  Donc : papier clair texturé, encre brune, accent rouge, filets ocre fins ; mêmes volumes sur ordinateur
+  et téléphone (le buste en médaillon, les œuvres à venir en petite rangée alignée).
+  Cliquable : accueil -> (buste) -> chargement -> scène ; « À propos » et langue se déploient.
+  Captures : ?ecran=accueil|chargement|scene, &ecoute=1, &parle=1, &apropos=1, &langues=1, &langue=en,
+  &format=tel (fond de scène). Polices : ?titre=, ?texte=. La scène est une capture, pas la 3D.
+-->
+<style>
+  @font-face { font-family: "Pirata One"; src: url("../../site/fonts/PirataOne-Regular.ttf"); }
+  @font-face { font-family: "Unifraktur"; src: url("../../site/fonts/UnifrakturMaguntia-Book.ttf"); }
+  @font-face { font-family: "Grenze Gotisch"; src: url("../../site/fonts/GrenzeGotisch-wght.ttf"); font-weight: 100 900; }
+  @font-face { font-family: "Cormorant Garamond"; src: url("../../site/fonts/CormorantGaramond-wght.ttf"); font-weight: 300 700; }
+  @font-face { font-family: "Cormorant Garamond"; src: url("../../site/fonts/CormorantGaramond-Italic-wght.ttf"); font-weight: 300 700; font-style: italic; }
+  @font-face { font-family: "EB Garamond"; src: url("../../site/fonts/EBGaramond-wght.ttf"); font-weight: 400 800; }
+  @font-face { font-family: "EB Garamond"; src: url("../../site/fonts/EBGaramond-Italic-wght.ttf"); font-weight: 400 800; font-style: italic; }
+  @font-face { font-family: "Alegreya"; src: url("../../site/fonts/Alegreya-wght.ttf"); font-weight: 400 900; }
+  @font-face { font-family: "Alegreya"; src: url("../../site/fonts/Alegreya-Italic-wght.ttf"); font-weight: 400 900; font-style: italic; }
+
+  :root {
+    /* Deux couleurs et un or, comme 27 et 36 */
+    --papier: #ebe5d5; --papier-2: #e0d8c4; --encre: #3a2520; --encre-douce: #6e5a4e;
+    --rouge: #ad4537; --ocre: #b8975a; --ocre-clair: #d9c08a;
+    --titre: "Pirata One", serif; --texte: "Cormorant Garamond", Georgia, serif;
+    --liseré: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font: 500 19px/1.45 var(--texte); color: var(--encre); background: var(--papier); }
+  body.tel { --liseré: 12px; font-size: 17px; }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+  .ecran { position: fixed; inset: 0; display: none; }
+  .ecran.actif { display: block; }
+
+  /* Papier : grain léger (bruit SVG), pour que le fond clair ne fasse pas « vide » */
+  .papier {
+    background-color: var(--papier);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 50% 40%, rgba(255, 252, 242, 0.6), transparent 70%);
+  }
+
+  /* Petites capitales espacées (27) */
+  .capitales { font-variant: small-caps; letter-spacing: 0.16em; font-weight: 600; }
+
+  #liseré { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+  /* --- Boutons du coin : texte en petites capitales, filet fin --- */
+  .filet { border: 1px solid var(--encre); background: var(--papier); padding: 3px 12px 5px; font-size: 0.82em; }
+  .filet[aria-expanded="true"] { background: var(--encre); color: var(--papier); }
+  #coin { position: fixed; top: calc(var(--liseré) + 16px); right: calc(var(--liseré) + 16px); z-index: 25; display: flex; gap: 8px; }
+  #menu-langues { position: absolute; top: 34px; right: 0; background: var(--papier); border: 1px solid var(--encre);
+                  padding: 4px 0; display: none; min-width: 130px; }
+  #menu-langues.ouvert { display: block; }
+  #menu-langues button { display: block; width: 100%; text-align: left; padding: 4px 14px 5px 26px; position: relative; }
+  #menu-langues button[aria-current="true"]::before { content: ""; position: absolute; left: 11px; top: 50%; width: 6px; height: 6px;
+                                                       background: var(--rouge); transform: translateY(-50%) rotate(45deg); }
+
+  /* --- Accueil --- */
+  #accueil { overflow-y: auto; text-align: center; padding: calc(var(--liseré) + 44px) 22px calc(var(--liseré) + 24px); }
+  #accueil h1 { margin: 0; font: 400 clamp(60px, 8vw, 92px)/0.95 var(--titre); color: var(--encre); }
+  .devise { margin: 10px auto 0; max-width: 26em; font-style: italic; color: var(--encre-douce); }
+  /* rangée de losanges (36) */
+  .losanges { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 16px 0; }
+  .losanges i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--ocre); }
+  .losanges i.plein { width: 13px; height: 13px; background: var(--encre); border: 0; position: relative; }
+  .losanges i.plein::after { content: ""; position: absolute; inset: 4px; background: var(--ocre-clair); transform: rotate(45deg) scale(0.7); }
+  .losanges .trait { width: 60px; height: 1px; background: var(--ocre); transform: none; border: 0; }
+  .question { margin: 0 0 12px; color: var(--rouge); font-size: 0.85em; }
+
+  .medaillon { display: block; margin: 0 auto; text-align: center; }
+  .medaillon svg { display: block; margin: 0 auto; overflow: visible; }
+  .medaillon .nom { display: block; margin-top: 8px; font-size: 0.9em; }
+  .medaillon .info { display: block; font-style: italic; color: var(--encre-douce); font-size: 0.9em; line-height: 1.2; }
+  #buste svg { width: 190px; height: 190px; }
+  #buste:hover .contour { stroke: var(--rouge); }
+  .a-venir { display: grid; grid-template-columns: repeat(3, 120px); justify-content: center; align-items: start;
+             gap: 18px; margin-top: 18px; }
+  .a-venir .medaillon { cursor: default; }
+  .a-venir svg { width: 80px; height: 80px; }
+  .a-venir .nom { font-size: 0.8em; }
+  .pied { margin-top: 20px; font-size: 0.8em; color: var(--encre-douce); }
+  body.tel #buste svg { width: 180px; height: 180px; }
+  body.tel .a-venir { grid-template-columns: repeat(3, 96px); gap: 10px; }
+  body.tel .a-venir svg { width: 78px; height: 78px; }
+
+  /* --- Chargement --- */
+  #chargement { display: none; place-items: center; text-align: center; }
+  #chargement.actif { display: grid; }
+  #chargement svg.cadre { width: 170px; height: 170px; display: block; margin: 0 auto; }
+  #chargement p { margin: 16px 0 0; font: 400 34px/1.1 var(--titre); }
+  #chargement .losanges i.plein { animation: allume 1.8s infinite; background: var(--papier-2); }
+  #chargement .losanges i.plein:nth-of-type(2) { animation-delay: 0.3s; } #chargement .losanges i.plein:nth-of-type(3) { animation-delay: 0.6s; }
+  #chargement .losanges i.plein:nth-of-type(4) { animation-delay: 0.9s; } #chargement .losanges i.plein:nth-of-type(5) { animation-delay: 1.2s; }
+  @keyframes allume { 30%, 60% { background: var(--encre); } }
+
+  /* --- Scène --- */
+  #scene { background: #000 url("scene_bureau.png") center / cover; }
+  body.tel #scene { background-image: url("scene_tel.png"); }
+  #retour { position: fixed; top: calc(var(--liseré) + 16px); left: calc(var(--liseré) + 16px); z-index: 25; }
+  #bas { position: fixed; left: 50%; bottom: calc(var(--liseré) + 24px); transform: translateX(-50%); text-align: center; width: 90vw; }
+  #etat-direct { margin: 0 0 12px; color: var(--papier); font-style: italic; text-shadow: 0 1px 4px #000; }
+  #etat-direct[hidden] { display: none; }
+  #parler { background: var(--papier); border: 1px solid var(--encre); outline: 1px solid var(--papier); outline-offset: 3px;
+            padding: 6px 30px 8px; font-size: 1.05em; }
+  #parler::before, #parler::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 12px 2px;
+                                      background: var(--rouge); transform: rotate(45deg); }
+  #parler.en-cours { color: var(--rouge); }
+
+  /* --- À propos --- */
+  #apropos { position: fixed; z-index: 28; top: var(--liseré); right: var(--liseré); bottom: var(--liseré);
+             width: min(430px, 100vw); border-left: 1px solid var(--encre); padding: 66px 32px 30px; overflow-y: auto;
+             transform: translateX(110%); transition: transform 0.35s; }
+  #apropos.ouvert { transform: none; }
+  body.tel #apropos { top: auto; left: var(--liseré); width: auto; height: 76%; border-left: 0; border-top: 1px solid var(--encre);
+                      transform: translateY(110%); }
+  body.tel #apropos.ouvert { transform: none; }
+  #apropos h2 { font: 400 40px/1 var(--titre); margin: 0; }
+  #apropos h3 { margin: 22px 0 6px; color: var(--rouge); font-size: 0.82em; }
+  #apropos p, #apropos li { margin: 0 0 6px; font-size: 0.95em; }
+  #apropos ul { padding-left: 1.1em; margin: 0; }
+  #apropos li::marker { content: "◆  "; color: var(--ocre); font-size: 0.6em; }
+  #apropos .note { font-size: 0.85em; color: var(--encre-douce); font-style: italic; }
+  #apropos a { color: var(--rouge); }
+  .avertissement { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--ocre); font-style: italic; }
+</style>
+</head>
+<body>
+<svg id="liseré" aria-hidden="true"></svg>
+
+<div id="coin">
+  <button class="filet capitales" id="b-apropos" aria-expanded="false" data-t="apropos">À propos</button>
+  <div style="position: relative">
+    <button class="filet capitales" id="b-langue" aria-expanded="false">FR</button>
+    <div id="menu-langues">
+      <button data-l="fr" aria-current="true">Français</button>
+      <button data-l="en" aria-current="false">English</button>
+    </div>
+  </div>
+</div>
+
+<section id="accueil" class="ecran papier">
+  <h1>Ex-Voco</h1>
+  <p class="devise" data-t="devise">Des œuvres du Moyen Âge prennent la parole. Choisissez-en une et parlez-lui : elle vous répond.</p>
+  <div class="losanges"><i class="trait"></i><i></i><i class="plein"></i><i></i><i class="trait"></i></div>
+  <p class="question capitales" data-t="question">À qui voulez-vous parler ?</p>
+  <button class="medaillon" id="buste">
+    <svg data-lobes="4" data-image="vignette_buste.jpg"></svg>
+    <span class="nom capitales" data-t="buste">Le buste-reliquaire</span>
+    <span class="info" data-t="buste-info">bois, XV<sup>e</sup> siècle</span>
+  </button>
+  <div class="a-venir">
+    <div class="medaillon"><svg data-lobes="3"></svg><span class="nom capitales" data-t="o2">Œuvre 2</span><span class="info" data-t="bientot">bientôt</span></div>
+    <div class="medaillon"><svg data-lobes="3"></svg><span class="nom capitales" data-t="o3">Œuvre 3</span><span class="info" data-t="bientot">bientôt</span></div>
+    <div class="medaillon"><svg data-lobes="3"></svg><span class="nom capitales" data-t="o4">Œuvre 4</span><span class="info" data-t="bientot">bientôt</span></div>
+  </div>
+  <p class="pied" data-t="pied">Voix, écoute et visages animés : modèles de Kyutai · projet personnel</p>
+</section>
+
+<section id="chargement" class="ecran papier">
+  <div>
+    <svg class="cadre" data-lobes="4" data-image="vignette_buste.jpg"></svg>
+    <p data-t="eveil">Le buste s'éveille…</p>
+    <div class="losanges"><i class="plein"></i><i class="plein"></i><i class="plein"></i><i class="plein"></i><i class="plein"></i></div>
+  </div>
+</section>
+
+<section id="scene" class="ecran">
+  <button class="filet capitales" id="retour" data-t="retour">‹ Œuvres</button>
+  <div id="bas">
+    <p id="etat-direct" hidden></p>
+    <button id="parler" class="capitales" data-t="parler">Parler</button>
+  </div>
+</section>
+
+<aside id="apropos" class="papier" aria-label="À propos">
+  <h2>À propos</h2>
+  <p class="note">Ex-Voco : des œuvres médiévales retrouvent un visage et une voix.</p>
+  <h3 class="capitales">Le buste-reliquaire</h3>
+  <ul>
+    <li>Buste-reliquaire d'un clerc tonsuré, en bois sculpté ; il reste des traces de sa polychromie (peinture).</li>
+    <li>XV<sup>e</sup> siècle. Hauteur 30,5 cm.</li>
+    <li>Un cristal de roche est serti dans la tête : une relique aurait été visible dessous.</li>
+    <li>Lieu de fabrication et sculpteur inconnus.</li>
+    <li>Hunt Museum, Limerick (Irlande), n° HCM 006 ; collection de John et Gertrude Hunt au plus tard en 1936.</li>
+  </ul>
+  <p class="note">Source : <a href="https://www.huntmuseum.com/explore/item/63f7d4e7-5d07-3c62-8311-da797236184b/">notice du Hunt Museum</a>.</p>
+  <h3 class="capitales">Ce qui est reconstitué</h3>
+  <p>Le visage peint projeté sur le bois est une reconstitution hypothétique, générée par un modèle d'image
+     (Qwen-Image-Edit) qui n'est pas de Kyutai. Ce que dit le buste vient de sa notice ; il précise quand on ne sait pas.</p>
+  <h3 class="capitales">Les modèles de Kyutai</h3>
+  <ul>
+    <li><b>Unmute</b> : la conversation à voix haute, qu'on peut interrompre. Reconnaissance et synthèse vocales de
+        Kyutai ; les réponses sont écrites par un modèle de langage (Mistral Small 3.2), qui n'est pas de Kyutai.</li>
+    <li><b>AURA</b> : anime un portrait à partir d'une image et d'une voix. Ici, des vidéos AURA préparées à l'avance
+        animent le visage pendant qu'il parle.</li>
+    <li><b>Pocket TTS</b> : la voix des réponses enregistrées.</li>
+  </ul>
+  <p class="note">Kyutai est un laboratoire de recherche à Paris. Ex-Voco est un projet personnel, pas une démonstration
+     officielle de Kyutai. Usage non commercial (poids d'AURA sous licence CC BY-NC).</p>
+  <h3 class="capitales">Crédits</h3>
+  <ul>
+    <li>Scan 3D du buste : The Hunt Museum, CC0.</li>
+    <li>Chapelle de Santa Fe de Montfred : medieval.cat · Patrimoni 3D, CC BY 4.0 (modifiée).</li>
+    <li>Polices : SIL Open Font License.</li>
+  </ul>
+  <p class="avertissement">Contenu historique, pas un conseil médical.</p>
+</aside>
+
+<script>
+const r = new URLSearchParams(location.search);
+if (r.get("format") === "tel") document.body.classList.add("tel");
+if (r.get("titre")) document.documentElement.style.setProperty("--titre", `"${r.get("titre")}", serif`);
+if (r.get("texte")) document.documentElement.style.setProperty("--texte", `"${r.get("texte")}", serif`);
+const SVG = "http://www.w3.org/2000/svg";
+const el = (p, n, a) => { const e = document.createElementNS(SVG, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const css = (n) => getComputedStyle(document.body).getPropertyValue(n).trim();
+
+// Contour lobé (union de n cercles), centré sur la case 0..100 : tous les trilobes ont le même centre et la même
+// taille, donc ils s'alignent. Renvoie le tracé SVG, mis à l'échelle k autour du centre (pour les filets doubles).
+function lobes(n, k = 1, d = 0.4, rr = 0.54) {
+  const centres = [...Array(n)].map((_, i) => { const a = (-90 + 360 * i / n) * Math.PI / 180; return [d * Math.cos(a), d * Math.sin(a)]; });
+  const pts = [];
+  for (let i = 0; i < 360; i++) {
+    const a = 2 * Math.PI * i / 360, u = [Math.cos(a), Math.sin(a)];
+    let t = 0;
+    for (const c of centres) { const b = u[0] * c[0] + u[1] * c[1], q = rr * rr - (c[0] ** 2 + c[1] ** 2) + b * b; if (q >= 0) t = Math.max(t, b + Math.sqrt(q)); }
+    pts.push([u[0] * t, u[1] * t]);
+  }
+  const e = d + rr; // rayon maximal : même échelle pour toutes les formes
+  return "M" + pts.map(([x, y]) => `${(50 + x / e * 48 * k).toFixed(2)} ${(50 + y / e * 48 * k).toFixed(2)}`).join("L") + "Z";
+}
+// Médaillon : filet ocre extérieur fin, filet encre intérieur, image découpée ou petit fleuron.
+let nClip = 0;
+document.querySelectorAll("svg[data-lobes]").forEach((s) => {
+  const n = +s.dataset.lobes, id = `c${nClip++}`;
+  s.setAttribute("viewBox", "0 0 100 100");
+  const defs = el(s, "defs", {}), cp = el(defs, "clipPath", { id });
+  el(cp, "path", { d: lobes(n, 0.9) });
+  if (s.dataset.image) el(s, "image", { href: s.dataset.image, x: 0, y: 0, width: 100, height: 100, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" });
+  else {
+    el(s, "path", { d: lobes(n, 0.9), fill: css("--papier-2"), opacity: 0.7 });
+    const g = el(s, "g", { transform: "translate(50 52)", fill: css("--ocre") }); // fleuron à quatre pétales
+    for (const a of [0, 90, 180, 270]) el(g, "ellipse", { cx: 0, cy: -5, rx: 2.6, ry: 5, transform: `rotate(${a})` });
+    el(g, "circle", { r: 1.8, fill: css("--rouge") });
+  }
+  el(s, "path", { d: lobes(n, 1), fill: "none", stroke: css("--ocre"), "stroke-width": 0.8, class: "contour" });
+  el(s, "path", { d: lobes(n, 0.9), fill: "none", stroke: css("--encre"), "stroke-width": 0.6 });
+});
+
+// Liseré (27) : bande de papier, deux rangées de barres décalées à l'encre, filet ocre fin à l'intérieur.
+function liseré() {
+  const s = document.getElementById("liseré"); s.replaceChildren();
+  const W = innerWidth, H = innerHeight, b = parseFloat(css("--liseré"));
+  s.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  el(s, "path", { d: `M0 0H${W}V${H}H0z M${b} ${b}V${H - b}H${W - b}V${b}z`, fill: css("--papier"), "fill-rule": "evenodd" });
+  const g = el(s, "g", { fill: css("--encre") });
+  const w = b / 4.5, h = b / 2; // barre étroite (w) et haute (h) : rayures décalées comme 27, pas un damier
+  const bande = (L, place) => { const n = Math.round(L / w); const pas = L / n;
+    for (let i = 0; i < n; i++) for (let rg = 0; rg < 2; rg++) if ((i + rg) % 2 === 0) place(i * pas, rg * h, pas, h); };
+  bande(W, (x, y, l, e) => { el(g, "rect", { x, y, width: l, height: e }); el(g, "rect", { x, y: H - b + y, width: l, height: e }); });
+  bande(H - 2 * b, (y, x, l, e) => { el(g, "rect", { x, y: b + y, width: e, height: l }); el(g, "rect", { x: W - b + x, y: b + y, width: e, height: l }); });
+  el(s, "rect", { x: b + 5.5, y: b + 5.5, width: W - 2 * b - 11, height: H - 2 * b - 11, fill: "none", stroke: css("--ocre"), "stroke-width": 1 });
+}
+addEventListener("resize", liseré);
+
+// Écrans et commandes
+function montrer(nom) { document.querySelectorAll(".ecran").forEach((e) => e.classList.toggle("actif", e.id === nom)); }
+document.getElementById("buste").onclick = () => { montrer("chargement"); setTimeout(() => montrer("scene"), 2500); };
+document.getElementById("retour").onclick = () => montrer("accueil");
+const parler = document.getElementById("parler"), etatDirect = document.getElementById("etat-direct");
+let parle = false;
+parler.onclick = () => { const a = parler.classList.toggle("en-cours"); etatDirect.hidden = !a; traduire(); };
+const bA = document.getElementById("b-apropos"), volet = document.getElementById("apropos");
+bA.onclick = () => bA.setAttribute("aria-expanded", volet.classList.toggle("ouvert"));
+const bL = document.getElementById("b-langue"), menuL = document.getElementById("menu-langues");
+bL.onclick = () => bL.setAttribute("aria-expanded", menuL.classList.toggle("ouvert"));
+let langue = "fr";
+const EN = { apropos: "About", devise: "Medieval works of art speak again. Choose one and talk to it: it answers you.",
+  question: "Who would you like to talk to?", buste: "The reliquary bust", "buste-info": "wood, 15th century",
+  o2: "Work 2", o3: "Work 3", o4: "Work 4", bientot: "coming soon",
+  pied: "Voices, listening and animated faces: Kyutai models · personal project", eveil: "The bust is waking up…",
+  retour: "‹ Works", parler: "Talk", arreter: "Stop", ecoute: "The work is listening…", parle: "The work is speaking…" };
+const FR = { arreter: "Arrêter", ecoute: "L'œuvre écoute…", parle: "L'œuvre parle…" };
+document.querySelectorAll("[data-t]").forEach((e) => (FR[e.dataset.t] = e.innerHTML));
+function traduire() {
+  const T = langue === "en" ? EN : FR;
+  document.querySelectorAll("[data-t]").forEach((e) => { if (T[e.dataset.t]) e.innerHTML = T[e.dataset.t]; });
+  if (parler.classList.contains("en-cours")) parler.textContent = T.arreter;
+  etatDirect.textContent = parle ? T.parle : T.ecoute;
+  bL.textContent = langue.toUpperCase(); document.documentElement.lang = langue;
+}
+menuL.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+  langue = b.dataset.l;
+  menuL.querySelectorAll("button").forEach((x) => x.setAttribute("aria-current", x === b));
+  menuL.classList.remove("ouvert"); bL.setAttribute("aria-expanded", false); traduire();
+}));
+
+montrer({ chargement: "chargement", scene: "scene" }[r.get("ecran")] ?? "accueil");
+if (r.get("parle") === "1") { parle = true; parler.click(); }
+if (r.get("ecoute") === "1") parler.click();
+if (r.get("apropos") === "1") bA.click();
+if (r.get("langues") === "1") bL.click();
+if (r.get("langue") === "en") menuL.querySelector('[data-l="en"]').click();
+document.fonts.ready.then(() => { liseré(); window.__pret = true; });
+</script>
+</body>
+</html>

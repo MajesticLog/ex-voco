@@ -31,3 +31,6 @@ essais/decor/**/*.png
 # Fichiers Python compilés
 __pycache__/
 essais/**/*.webm
+
+# Images d'inspiration de l'interface (Pinterest, droits de leurs auteurs) : gardées en local
+essais/ui/inspirations/

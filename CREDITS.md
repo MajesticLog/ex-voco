@@ -28,6 +28,20 @@ Chaque élément utilisé dans la démo : auteur, source, licence. À reprendre 
 | Portrait polychrome (`essais/etape0/portrait_polychrome.png`) : reconstitution hypothétique | rendu du scan, modifié par Qwen-Image-Edit-2511 | ce projet | — |
 | Visage projeté sur le buste (`site/projection/portrait.jpg`) : polychromie hypothétique | rendu du scan, repeint par Qwen-Image-Edit-2511 guidé par les cartes de profondeur et de contours du scan | ce projet | — |
 | Masque du visage (`site/projection/masque_visage.png`) | tiré des points du visage trouvés par MediaPipe sur le rendu du scan | ce projet | — |
+| Vignette du buste et fonds de scène de la maquette (`essais/ui/vignette_buste.jpg`, `essais/ui/scene_*.png`) | captures de la page (scan CC0, chapelle CC BY 4.0, visage reconstitué) | ce projet | — |
+
+## Polices (essais d'interface, pas encore toutes retenues)
+
+Fichiers copiés depuis le dépôt de Google Fonts (github.com/google/fonts, dossier ofl/), licence lue dans chaque fichier OFL le 2026-12-06. Licence du texte complet : `site/fonts/OFL_*.txt`.
+
+| Police | Auteurs | Licence |
+|---|---|---|
+| Pirata One | Rodrigo Fuenzalida, Nicolas Massi | SIL OFL 1.1 |
+| UnifrakturMaguntia | j. 'mach' wust, Peter Wiegel (nom réservé : UnifrakturMaguntia) | SIL OFL 1.1 |
+| Grenze Gotisch | The Grenze Gotisch Project Authors (Omnibus-Type) | SIL OFL 1.1 |
+| Cormorant Garamond | The Cormorant Project Authors (Christian Thalmann) | SIL OFL 1.1 |
+| EB Garamond | The EB Garamond Project Authors (Georg Duffner, Octavio Pardo) | SIL OFL 1.1 |
+| Alegreya | The Alegreya Project Authors (Huerta Tipográfica) | SIL OFL 1.1 |
 
 ## Modèles d'IA
 
