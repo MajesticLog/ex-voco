@@ -13,7 +13,8 @@
   Étape 2.5 : le visiteur pose une des quatre questions (français ou anglais) ; le buste répond par une vidéo
   précalculée projetée sur son visage. Paramètre d'adresse langue=en pour commencer en anglais.
   Étape 3 : « Parler au buste » : conversation en direct au micro (Unmute, par outils/direct/relais.py ;
-  adresse du relais : relais=, par défaut ws://localhost:8765).
+  adresse du relais : relais=, par défaut ws://localhost:8765). Les questions précalculées n'apparaissent
+  qu'en secours (relais injoignable, micro refusé), ou avec questions=1.
   Paramètres d'adresse pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
 -->
 <style>
@@ -197,8 +198,9 @@ if (PROJECTION) {
   let langue = new URLSearchParams(location.search).get("langue") === "en" ? "en" : "fr";
   function afficherQuestions() {
     menu.replaceChildren();
-    // Pendant la conversation en direct, seul le bouton « Terminer » reste (pas de questions précalculées).
-    if (!direct.actif) for (const [id, texte] of QUESTIONS[langue]) {
+    // Questions précalculées : seulement en secours, si la conversation en direct n'a pas pu démarrer
+    // (relais injoignable, micro refusé), ou avec ?questions=1 (tests). Jamais pendant la conversation.
+    if (!direct.actif && (direct.secours || reglages.get("questions") === "1")) for (const [id, texte] of QUESTIONS[langue]) {
       const b = document.createElement("button");
       b.textContent = texte;
       b.dataset.id = `${id}_${langue}`;
@@ -233,10 +235,10 @@ if (PROJECTION) {
   const TEXTES = {
     fr: { parler: "Parler au buste", terminer: "Terminer la conversation", connexion: "Connexion…",
           ecoute: "Le buste vous écoute.", parle: "Le buste parle.", erreur: "Conversation indisponible : ",
-          micro: "micro refusé" },
+          micro: "micro refusé", indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées." },
     en: { parler: "Talk to the bust", terminer: "End the conversation", connexion: "Connecting…",
           ecoute: "The bust is listening.", parle: "The bust is speaking.", erreur: "Conversation unavailable: ",
-          micro: "microphone refused" },
+          micro: "microphone refused", indisponible: "Conversation unavailable for now. Here are some recorded answers." },
   };
   const zoneDirect = document.getElementById("direct");
   const etatDirect = zoneDirect.querySelector(".etat"), texteDirect = zoneDirect.querySelector(".texte");
@@ -295,7 +297,7 @@ if (PROJECTION) {
     try {
       direct.flux = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
-    } catch (e) { etat("erreur", TEXTES[langue].micro); return terminerDirect(false); }
+    } catch (e) { etat("erreur", TEXTES[langue].micro + ". " + TEXTES[langue].indisponible.split(". ")[1]); direct.secours = true; return terminerDirect(false); }
     const ctx = (direct.ctx = new AudioContext());
     await ctx.resume(); // le micro est autorisé : le son peut démarrer
     await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([PROCESSEUR_MICRO], { type: "text/javascript" })));
@@ -309,7 +311,14 @@ if (PROJECTION) {
     ws.binaryType = "arraybuffer";
     ws.onopen = () => ws.send(JSON.stringify({ type: "debut", langue }));
     ws.onerror = () => { etat("erreur", RELAIS); };
-    ws.onclose = () => { if (direct.actif) terminerDirect(false); };
+    ws.onclose = () => {
+      if (!direct.actif) return;
+      if (!direct.pret) { // la conversation n'a jamais commencé : on propose les réponses enregistrées
+        direct.secours = true;
+        etat("indisponible");
+      }
+      terminerDirect(false);
+    };
     ws.onmessage = (m) => {
       if (m.data instanceof ArrayBuffer) {
         if (direct.nouvelleReponse) { texteDirect.textContent = ""; direct.nouvelleReponse = false; }

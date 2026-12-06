@@ -5,6 +5,8 @@ Il faut : Unmute et le relais en marche sur la machine de la carte graphique, et
 - Chromium : micro simulé par un fichier (MICRO.wav : silence, une question, puis une autre qui coupe la réponse).
   Vérifie : connexion, salutation jouée, visage animé (vidéo AURA muette), réponse, interruption, fin.
 - Firefox : micro simulé par un son de test (pas de parole). Vérifie : connexion, salutation, visage animé, fin.
+- Les deux : au départ, seuls « English » et « Parler au buste » ; relais injoignable -> message et les quatre
+  questions enregistrées en secours.
 Relève les erreurs de console.
 
     uv run --system-certs --with playwright python outils/tests/tester_direct.py SORTIE_DOSSIER MICRO.wav
@@ -38,6 +40,8 @@ def servir(route):
 
 sortie, micro = Path(sys.argv[1]), Path(sys.argv[2]).resolve()
 sortie.mkdir(parents=True, exist_ok=True)
+# Relais absent pour le secours. Le navigateur note toujours l'échec de connexion dans la console : attendu.
+INJOIGNABLE = "ws://localhost:8799"
 compter = "(t) => window.__direct.journal.filter((e) => e[1] === t).length"
 echecs = 0
 with sync_playwright() as pw:
@@ -61,6 +65,8 @@ with sync_playwright() as pw:
             page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
             ok, notes = True, []
             try:
+                depart = page.evaluate("document.querySelectorAll('#questions button').length")
+                assert depart == 2, f"{depart} boutons au départ au lieu de 2"
                 page.click("#questions .direct")
                 page.wait_for_function(f"({compter})('pret') > 0", timeout=20000, polling=100)
                 notes.append("connecté")
@@ -83,13 +89,22 @@ with sync_playwright() as pw:
                 page.wait_for_timeout(500)
                 boutons = page.evaluate("document.querySelectorAll('#questions button').length")
                 actif = page.evaluate("window.__direct.actif")
-                ok = boutons == 6 and not actif
+                ok = boutons == 2 and not actif
                 notes.append(f"terminé, {boutons} boutons")
+                # Secours : relais injoignable -> réponses enregistrées.
+                page.goto(f"{HOTE}/site/index.html?relais={INJOIGNABLE}")
+                page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
+                page.click("#questions .direct")
+                page.wait_for_function("document.querySelectorAll('#questions button').length === 6", timeout=10000, polling=100)
+                message = page.inner_text("#direct .etat")
+                ok = ok and "indisponible" in message
+                notes.append(f"secours : « {message[:40]}… », 6 boutons")
                 print(f"{nom:8} {fmt:9} {' ; '.join(notes)} ; sous-titre « {sous_titre[:70]} » ; erreurs console : {len(erreurs)}")
             except Exception as e:
                 ok = False
                 print(f"{nom:8} {fmt:9} ÉCHEC après {notes} : {str(e).splitlines()[0]} ; "
                       f"journal {page.evaluate('window.__direct.journal.map((e) => e[1])')}")
+            erreurs = [e for e in erreurs if "localhost:8799" not in e]
             for e in erreurs:
                 print("   ERREUR :", e)
             echecs += (not ok) + len(erreurs)
