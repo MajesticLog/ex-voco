@@ -88,12 +88,12 @@ for nom in choisis:
 lignes = []
 for nom, (fichier, cle) in TABLEAUX.items():
     cases = [f'<figure><img src="../../tableaux_tests/{fichier.replace("\'", "%27")}" alt=""><figcaption>{nom} : original</figcaption></figure>']
-    for version in ("brut", "cadre"):
+    for version in ("brut", "cadre", "recompose"):  # recompose : outils/tableaux/recomposer.py
         if (SORTIES / nom / f"{version}.mp4").exists():
             cases.append(f'<figure><video controls preload="metadata" data-v="{nom}/{version}">'
                          f'<source src="{nom}/{version}.webm" type="video/webm"><source src="{nom}/{version}.mp4" type="video/mp4">'
                          f'</video><figcaption>{version} (voix {cle})</figcaption></figure>')
-        else:
+        elif version != "recompose":
             cases.append(f"<figure><p>pas de vidéo {version}</p></figure>")
     lignes.append(f'<section>{"".join(cases)}</section>')
 (SORTIES / "comparer.html").write_text(f"""<!DOCTYPE html>
@@ -101,12 +101,12 @@ for nom, (fichier, cle) in TABLEAUX.items():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body {{ font-family: sans-serif; margin: 1rem; background: #222; color: #eee; }}
-section {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1.5rem; }}
+section {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1.5rem; }}
 figure {{ margin: 0; }} img, video {{ width: 100%; max-height: 60vh; object-fit: contain; background: #000; }}
 figcaption {{ font-size: .9rem; }}
 </style></head><body>
 <h1>AURA sur des portraits peints (essai local)</h1>
-<p>Phrase : « {PHRASE} » Voix Pocket TTS cml-tts/fr 12080 (f) et 1406 (h). Vidéos AURA-1.3B, 576 px, 16 images/s, sans retouche.</p>
+<p>Phrase : « {PHRASE} » Voix Pocket TTS cml-tts/fr 12080 (f) et 1406 (h). Vidéos AURA-1.3B, 576 px, 16 images/s ; brut et cadré sans retouche ; recomposé : visage cadré stabilisé, harmonisé (couleurs, texture du tableau) et remis dans le tableau entier, 32 images/s.</p>
 {chr(10).join(lignes)}
 </body></html>
 """, encoding="utf-8")

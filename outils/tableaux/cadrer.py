@@ -5,9 +5,11 @@
 Le visage est trouvé par MediaPipe Face Landmarker (même modèle que outils/projection/stabiliser.py).
 Le carré est un peu décalé vers le bas (on garde le cou, moins le haut de la coiffe) et réduit s'il sort de l'image.
 Avec X Y COTE (pixels de l'image d'origine), le carré est donné à la main (profils que MediaPipe ne trouve pas).
+Écrit aussi SORTIE.json : position du carré dans le tableau ({"x", "y", "cote"}), pour recomposer.py.
 Si aucun visage n'est trouvé, le script le dit et s'arrête avec le code 2 (pas de cadrage au hasard).
 """
 
+import json
 import sys
 
 import cv2
@@ -26,6 +28,7 @@ if len(sys.argv) == 6:
     x0, y0, cote = map(int, sys.argv[3:6])
     ok, data = cv2.imencode(".png", im[y0:y0 + cote, x0:x0 + cote])
     data.tofile(sortie)
+    open(sortie.rsplit(".", 1)[0] + ".json", "w").write(json.dumps({"x": x0, "y": y0, "cote": cote}))
     print(f"cadrage à la main : carré {cote} px en ({x0}, {y0})")
     sys.exit(0)
 options = vision.FaceLandmarkerOptions(base_options=BaseOptions(model_asset_path=MODELE), num_faces=1)
@@ -45,4 +48,5 @@ cote = int(cote)
 decoupe = im[y0:y0 + cote, x0:x0 + cote]
 ok, data = cv2.imencode(".png", decoupe)
 data.tofile(sortie)
+open(sortie.rsplit(".", 1)[0] + ".json", "w").write(json.dumps({"x": x0, "y": y0, "cote": cote}))
 print(f"visage {max(xs) - min(xs):.0f}×{hv:.0f} px dans {w}×{h} ; carré {cote} px en ({x0}, {y0})")
