@@ -3,7 +3,7 @@
 Liste des actions concrètes. Le plan et les décisions sont dans `PLAN.md` ; le détail de chaque étape dans `CARNET.md` (local).
 Cocher au fur et à mesure.
 
-## Où on en est (2026-12-04)
+## Où on en est (2026-12-07)
 
 - Page `site/index.html` : buste du Hunt Museum dans l'abside de Montfred, pénombre, navigation bornée (±45°, 0,8–2,5 m).
 - Visage polychrome (hypothétique) projeté sur le scan ; projecteur avec occultation (le cou ne reçoit pas le menton).
@@ -11,6 +11,10 @@ Cocher au fur et à mesure.
   `site/projection/<id>.webm|mp4` (Pocket TTS -> AURA -> stabilisation + recalage des yeux, 32 images/s).
 - Textes validés : `contenu/reponses.md` ; questions : `contenu/questions.md`.
 - Tests : `outils/tests/tester_site.py`, `tester_navigation.py`, `tester_video.py` (Chromium + Firefox, bureau + téléphone).
+- Essai « parler à une œuvre » (2026-12-07) : AURA sur 9 portraits peints de `tableaux_tests/` (local), versions brute et cadrée sur le visage,
+  voix féminine 12080 et masculine 1406 -> `essais/tableaux/` (page `comparer.html`).
+- Consignes par œuvre : `personnage/commun.md` + `personnage/oeuvres/<oeuvre>.md`, assemblées par `outils/personnage/assembler.py`
+  (buste inchangé) ; série de questions hors sujet commune : `personnage/hors_sujet.md`.
 
 ## Recettes (pour reprendre)
 
@@ -18,6 +22,11 @@ Cocher au fur et à mesure.
 - Conversation en direct dans la page : sur la machine, Unmute et le relais en marche (relais : `cd ~/statues/relais && nohup uv run --with "sphn==0.2.*" --with websockets --with numpy python relais.py > relais.log 2>&1 &`) ; sur ce PC : `ssh -N -L 8765:localhost:8765 root@51.159.143.186`, `python -m http.server 8000` à la racine, http://localhost:8000/site/ , choisir le buste, bouton « Parler ». Test : `uv run --system-certs --with playwright python outils/tests/tester_direct.py DOSSIER essais/etape3/micro_test.wav`.
 - MoshiRAG sur la même machine : `bash ~/statues/moshirag_lancer.sh` (arrête Unmute), puis `bash ~/statues/moshirag_arreter.sh` (relance Unmute).
 
+- Changer la consigne d'une œuvre : modifier `personnage/oeuvres/<oeuvre>.md` (ou `personnage/commun.md` pour toutes),
+  puis `python outils/personnage/assembler.py` (ne jamais modifier `personnage/instructions.md` ni `personnage/consignes/` à la main).
+  Questions : `OEUVRE=buste_reliquaire SERIE=hors_sujet python outils/llm/questions_pieges.py gemma4:e4b` (SERIE : pieges, hors_sujet, tout).
+- Tableaux : `PYTHONIOENCODING=utf-8 python outils/tableaux/tester_aura.py [NOM ...]` (environ 2 min par vidéo), puis ouvrir
+  http://localhost:8000/essais/tableaux/comparer.html (serveur à la racine) ; test : `uv run --system-certs --with playwright python outils/tests/tester_comparer.py DOSSIER`.
 - Changer une réponse : modifier `contenu/reponses.md`, supprimer `essais/parler/<id>/voix.wav`, `video.mp4` et
   `site/projection/<id>.*`, puis `PYTHONIOENCODING=utf-8 python outils/chaine/produire.py <id>` (environ 4 min par réponse ;
   carte graphique libre : arrêter ComfyUI, décharger Ollama).
@@ -54,6 +63,16 @@ Cocher au fur et à mesure.
 - [ ] Si une H100 est disponible : AURA en direct à la place des vidéos muettes (README AURA : temps réel sur H100).
 - [ ] Plus tard : polychromie fixe cuite depuis plusieurs vues ; hébergement (Space Hugging Face ?).
 - [ ] **Zoé** : supprimer les dossiers vides `C:\essais\decor` et `C:\essais` ; la branche locale `sauvegarde-avant-nettoyage` peut être supprimée (ne pas la pousser).
+
+### « Parler à une œuvre » (2026-12-07)
+
+- [ ] Finir la production des 18 vidéos de tableaux, tester `comparer.html` (Chromium + Firefox), noter dans le carnet.
+- [ ] **Zoé** : regarder `essais/tableaux/comparer.html` (bouche, yeux, déformations ; profil de Pisanello ; yeux vides de Modigliani ; brut contre cadré).
+- [ ] Recomposition : `outils/tableaux/recomposer.py` (AURA sur le visage cadré, stabilisation, retour dans le tableau entier avec masque adouci) ; essai sur Charles VII et la Joconde.
+- [ ] Série hors sujet sur le buste (Gemma 4 E4B, 3 réponses par question), lire les réponses.
+- [ ] Deuxième œuvre complète : fiche sourcée, `personnage/oeuvres/<oeuvre>.md` (domaine, hors domaine), `personnage/pieges/<oeuvre>.md`. Candidats : Fayoum ou Petrus Christus (modèles anonymes).
+- [ ] Plus tard : variations de voix ; un personnage par œuvre dans Unmute (`maj_personnage.py` à généraliser) ; la page choisit le personnage selon l'œuvre.
+- [ ] Vérifier les identifications et la source des images de `tableaux_tests/` avant tout usage public.
 
 ## Fait (résumé ; détail dans CARNET.md)
 

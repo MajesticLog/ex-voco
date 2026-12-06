@@ -37,3 +37,7 @@ essais/ui/inspirations/
 
 # Cahier des charges de l'interface (notes de Zoé) : gardé en local
 UI.txt
+
+# Essai « parler à une œuvre » : tableaux de test (source de chaque fichier image non vérifiée) et cadrages
+tableaux_tests/
+essais/tableaux/**/*.png

@@ -170,3 +170,8 @@ Inchangées, voir `PLAN_statues.md`. Deux points à corriger dans ce plan quand 
 | 2026-12-04 | Pas de référence à « la notice » dans les réponses ; Hunt Museum mentionné une seule fois | Maladroit et répétitif (Zoé) |
 | 2026-12-04 | « Personnage de démonstration » déplacé dans l'« À propos » ; le buste y renvoie (instructions v8) | Casse l'immersion (Zoé) |
 | 2026-12-04 | README en anglais avec GIF sur GitHub | Demande de Zoé |
+| 2026-12-07 | Essai « parler à une œuvre » : AURA sur 9 portraits peints (local, hors de git), une voix féminine (cml-tts/fr 12080) et une masculine (1406) | Voir si le projet peut se généraliser (Zoé) ; variations de voix plus tard |
+| 2026-12-07 | Pour un tableau : AURA sur le visage cadré, puis recomposition dans le tableau entier (seul le visage bouge) | AURA recadre l'image entière : visage trop petit sur les grands tableaux ; même principe que la projection du buste |
+| 2026-12-07 | L'œuvre parle en tant qu'objet, jamais à la place de la personne peinte ; pour une version publique, préférer les modèles anonymes | Règle du projet ; usage responsable d'AURA (accord du sujet) |
+| 2026-12-07 | Consignes par œuvre = blocs communs (`personnage/commun.md`) + partie propre (`personnage/oeuvres/`), assemblées par script ; le buste reste tel quel (consigne v9 identique) | Limiter chaque œuvre à son domaine (Zoé) ; une seule copie des règles communes |
+| 2026-12-07 | Domaine tenu par la consigne seule, mesuré par une série de questions hors sujet commune ; pas de filtre supplémentaire pour l'instant | Un filtre ajouterait du délai à la conversation en direct |

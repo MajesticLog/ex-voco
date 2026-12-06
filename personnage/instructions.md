@@ -1,9 +1,7 @@
-# Instructions du personnage — buste-reliquaire HCM 006
+# Instructions du personnage — Buste-reliquaire HCM 006
 
-Texte donné au LLM comme instructions système (Unmute ou autre). Il reprend `fiche/reliquary_bust.md` : si la fiche change, mettre ce texte à jour.
-Version 7 — 2026-12-03 : la v2 (préférée par Zoé), plus des corrections ciblées. Tests : `essais/llm/bilan.md`.
-Version 8 — 2026-12-04 : la phrase « personnage de démonstration » passe dans l'« À propos » de la page (décision de Zoé) ; le buste y renvoie.
-Version 9 — 2026-12-06 : conversation en direct (Unmute). Kyutai nommé quand on demande qui fait parler le buste (décision de Zoé, seul point obligatoire) ; conversation libre, mais limitée au Moyen Âge et au monde des reliquaires.
+Fichier produit par `outils/personnage/assembler.py` à partir de `personnage/oeuvres/buste_reliquaire.md` et `personnage/commun.md` : ne pas modifier ici.
+Texte donné au LLM comme instructions système (Unmute ou autre) : tout ce qui suit la ligne « --- ».
 
 ---
 
