@@ -166,9 +166,13 @@ scene.add(buste);
 // Le portrait (reconstitution hypothétique, modèle Qwen-Image-Edit) n'éclaire que le visage, avec un bord doux
 // (masque tiré des points MediaPipe), et s'efface sur les surfaces que le projecteur voit de biais. Il reste
 // allumé où que soit le visiteur, comme un vrai projecteur dans un musée. Ailleurs, le buste reste tel que scanné.
-// Rendu « lumière » : la projection n'est pas soumise à l'éclairage de la chapelle, comme un vidéoprojecteur.
 const reglages = new URLSearchParams(location.search);
 const PROJECTION = reglages.get("projection") !== "0"; // ?projection=0 pour comparer sans
+// Rendu « physique » (choix de Zoé, 2026-12-06) : la lumière du projecteur s'ajoute à la couleur du bois au lieu
+// de la remplacer, et déborde un peu autour du visage, comme un vrai vidéoprojecteur. ?gain= règle sa force.
+// ?projection=decalque : ancien rendu (le portrait remplace la couleur du bois dans le masque), pour comparer.
+const PHYSIQUE = reglages.get("projection") !== "decalque";
+const GAIN = +(reglages.get("gain") ?? 4);
 const INTENSITE = +(reglages.get("intensite") ?? 0.8); // force du projecteur (?intensite= pour les essais)
 let animerVisageDirect = () => {}; // conversation en direct : remplacée plus bas, appelée à chaque image
 if (PROJECTION) {
@@ -418,7 +422,7 @@ if (PROJECTION) {
     o.material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, {
         uPortrait: image, uMasque: { value: masque }, uProj: { value: matriceProjecteur },
-        uVersProj: { value: versProjecteur }, uIntensite: { value: INTENSITE }, uProfondeur: { value: vueProjecteur.depthTexture },
+        uVersProj: { value: versProjecteur }, uIntensite: { value: INTENSITE }, uPhysique: { value: PHYSIQUE ? GAIN : 0 }, uProfondeur: { value: vueProjecteur.depthTexture },
       });
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", `#include <common>
@@ -432,7 +436,7 @@ if (PROJECTION) {
         .replace("#include <common>", `#include <common>
           uniform sampler2D uPortrait, uMasque, uProfondeur;
           uniform vec3 uVersProj;
-          uniform float uIntensite;
+          uniform float uIntensite, uPhysique;
           vec3 versLineaire(vec3 c) { // sRGB -> linéaire
             return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
           }
@@ -451,7 +455,15 @@ if (PROJECTION) {
           // Comme un vrai projecteur, la lumière faiblit un peu sur les surfaces vues de biais : le relief reste lisible.
           // (Plus fort, cela laissait voir le bois noir sur les flancs du nez : bug corrigé le 2026-12-04.)
           vec3 projete = versLineaire(texture2D(uPortrait, uvProj).rgb) * uIntensite * (0.65 + 0.35 * max(incidence, 0.0));
-          outgoingLight = mix(outgoingLight, projete, poids);
+          if (uPhysique > 0.0) {
+            // Lumière : éclaire la couleur du bois (diffuseColor), déborde à 25 % hors du masque, bords du cadre adoucis.
+            vec2 bord = smoothstep(0.0, 0.08, uvProj) * smoothstep(0.0, 0.08, 1.0 - uvProj);
+            float faisceau = dedans * face * vu * bord.x * bord.y * mix(0.25, 1.0, texture2D(uMasque, uvProj).r);
+            outgoingLight += diffuseColor.rgb * versLineaire(texture2D(uPortrait, uvProj).rgb) * uPhysique * faisceau
+                             * (0.65 + 0.35 * max(incidence, 0.0));
+          } else {
+            outgoingLight = mix(outgoingLight, projete, poids);
+          }
           #include <opaque_fragment>`);
     };
     o.material.needsUpdate = true;
