@@ -34,3 +34,6 @@ essais/**/*.webm
 
 # Images d'inspiration de l'interface (Pinterest, droits de leurs auteurs) : gardées en local
 essais/ui/inspirations/
+
+# Cahier des charges de l'interface (notes de Zoé) : gardé en local
+UI.txt

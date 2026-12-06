@@ -15,7 +15,7 @@ Cocher au fur et à mesure.
 ## Recettes (pour reprendre)
 
 - Unmute sur la L40S de Kyutai : `ssh -N -L 8080:localhost:80 root@51.159.143.186` (ssh de Windows), puis http://localhost:8080, personnage « Buste-reliquaire », casque conseillé. Relancer : `ssh root@51.159.143.186 "cd ~/statues/unmute && docker compose up -d"`. Tests : outils/direct/ (voir CARNET.md, 2026-12-05).
-- Conversation en direct dans la page : sur la machine, Unmute et le relais en marche (relais : `cd ~/statues/relais && nohup uv run --with "sphn==0.2.*" --with websockets --with numpy python relais.py > relais.log 2>&1 &`) ; sur ce PC : `ssh -N -L 8765:localhost:8765 root@51.159.143.186`, `python -m http.server 8000` à la racine, http://localhost:8000/site/ , bouton « Parler au buste ». Test : `uv run --system-certs --with playwright python outils/tests/tester_direct.py DOSSIER essais/etape3/micro_test.wav`.
+- Conversation en direct dans la page : sur la machine, Unmute et le relais en marche (relais : `cd ~/statues/relais && nohup uv run --with "sphn==0.2.*" --with websockets --with numpy python relais.py > relais.log 2>&1 &`) ; sur ce PC : `ssh -N -L 8765:localhost:8765 root@51.159.143.186`, `python -m http.server 8000` à la racine, http://localhost:8000/site/ , choisir le buste, bouton « Parler ». Test : `uv run --system-certs --with playwright python outils/tests/tester_direct.py DOSSIER essais/etape3/micro_test.wav`.
 - MoshiRAG sur la même machine : `bash ~/statues/moshirag_lancer.sh` (arrête Unmute), puis `bash ~/statues/moshirag_arreter.sh` (relance Unmute).
 
 - Changer une réponse : modifier `contenu/reponses.md`, supprimer `essais/parler/<id>/voix.wav`, `video.mp4` et
@@ -47,7 +47,10 @@ Cocher au fur et à mesure.
 - [ ] Consigne v9 (`personnage/instructions.md`) à valider : à « qui te fait parler », nommer Kyutai (voix, oreilles, visage AURA) ; « un buste n'a jamais eu de bras » ; pas de plaisanterie avec des comparaisons d'âge.
 - [ ] Décider : MoshiRAG pour les questions générales sur le Moyen Âge ? (anglais seulement, voix Moshika, erreurs sur l'objet lui-même) ; sinon Unmute seul avec une consigne élargie.
 - [x] Étape 3 suite : conversation en direct dans la page (relais, bouton « Parler au buste », visage = vidéos AURA muettes selon le volume) (2026-12-06).
-- [ ] **Zoé** : tester « Parler au buste » au micro (recette ci-dessus) : voix, interruption, visage, sous-titres.
+- [x] Zoé a testé la conversation en direct au micro : « marche très bien » (2026-12-06).
+- [x] Interface d'après la maquette (accueil, chargement, scène « Parler », À propos, langue) dans site/index.html ; guide pour tester sans Zoé : docs/TESTER.md (2026-12-06).
+- [ ] Fiche : recopier la phrase du Hunt Museum sur les restes de polychromie, avec sa source (« À propos » le dit déjà, d'après Zoé).
+- [ ] Choix final des polices (pour l'instant Pirata One et Cormorant Garamond).
 - [ ] Si une H100 est disponible : AURA en direct à la place des vidéos muettes (README AURA : temps réel sur H100).
 - [ ] Plus tard : polychromie fixe cuite depuis plusieurs vues ; hébergement (Space Hugging Face ?).
 - [ ] **Zoé** : supprimer les dossiers vides `C:\essais\decor` et `C:\essais` ; la branche locale `sauvegarde-avant-nettoyage` peut être supprimée (ne pas la pousser).

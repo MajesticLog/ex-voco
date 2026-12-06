@@ -5,8 +5,8 @@ Il faut : Unmute et le relais en marche sur la machine de la carte graphique, et
 - Chromium : micro simulé par un fichier (MICRO.wav : silence, une question, puis une autre qui coupe la réponse).
   Vérifie : connexion, salutation jouée, visage animé (vidéo AURA muette), réponse, interruption, fin.
 - Firefox : micro simulé par un son de test (pas de parole). Vérifie : connexion, salutation, visage animé, fin.
-- Les deux : au départ, seuls « English » et « Parler au buste » ; relais injoignable -> message et les quatre
-  questions enregistrées en secours.
+- Les deux : accueil -> clic sur le buste -> scène, sans réponses enregistrées au départ ; relais injoignable ->
+  message et les quatre réponses enregistrées en secours.
 Relève les erreurs de console.
 
     uv run --system-certs --with playwright python outils/tests/tester_direct.py SORTIE_DOSSIER MICRO.wav
@@ -65,9 +65,13 @@ with sync_playwright() as pw:
             page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
             ok, notes = True, []
             try:
+                assert page.is_visible("#accueil") and not page.is_visible("#parler"), "accueil absent au départ"
+                page.click("#buste")
+                page.wait_for_selector("#parler", state="visible", timeout=10000)
                 depart = page.evaluate("document.querySelectorAll('#questions button').length")
-                assert depart == 2, f"{depart} boutons au départ au lieu de 2"
-                page.click("#questions .direct")
+                assert depart == 0, f"{depart} réponses enregistrées au départ au lieu de 0"
+                notes.append("accueil -> scène")
+                page.click("#parler")
                 page.wait_for_function(f"({compter})('pret') > 0", timeout=20000, polling=100)
                 notes.append("connecté")
                 # Salutation : la voix arrive, le visage s'anime (vidéo AURA muette en boucle).
@@ -83,28 +87,29 @@ with sync_playwright() as pw:
                     page.wait_for_function(f"({compter})('interrompue') > 0 && ({compter})('fin_reponse') > 1",
                                            timeout=60000, polling=100)
                     notes.append(f"réponse et interruption ({len(page.evaluate('window.__direct.journal'))} événements)")
-                sous_titre = page.inner_text("#direct .texte")
+                sous_titre = page.inner_text("#etat-direct")
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_fin.png"))
-                page.click("#questions .direct")  # « Terminer la conversation »
+                page.click("#parler")  # « Arrêter »
                 page.wait_for_timeout(500)
                 boutons = page.evaluate("document.querySelectorAll('#questions button').length")
                 actif = page.evaluate("window.__direct.actif")
-                ok = boutons == 2 and not actif
+                ok = boutons == 0 and not actif and page.inner_text("#parler") == "Parler"
                 notes.append(f"terminé, {boutons} boutons")
                 # Secours : relais injoignable -> réponses enregistrées.
-                page.goto(f"{HOTE}/site/index.html?relais={INJOIGNABLE}")
+                page.goto(f"{HOTE}/site/index.html?ecran=scene&relais={INJOIGNABLE}")
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
-                page.click("#questions .direct")
-                page.wait_for_function("document.querySelectorAll('#questions button').length === 6", timeout=10000, polling=100)
-                message = page.inner_text("#direct .etat")
+                page.click("#parler")
+                page.wait_for_function("document.querySelectorAll('#questions button').length === 4", timeout=10000, polling=100)
+                message = page.inner_text("#etat-direct")
                 ok = ok and "indisponible" in message
-                notes.append(f"secours : « {message[:40]}… », 6 boutons")
-                print(f"{nom:8} {fmt:9} {' ; '.join(notes)} ; sous-titre « {sous_titre[:70]} » ; erreurs console : {len(erreurs)}")
+                notes.append(f"secours : « {message[:40]}… », 4 réponses")
+                erreurs[:] = [e for e in erreurs if "localhost:8799" not in e]  # échec attendu du relais absent
+                print(f"{nom:8} {fmt:9} {' ; '.join(notes)} ; état « {sous_titre} » ; erreurs console : {len(erreurs)}")
             except Exception as e:
                 ok = False
                 print(f"{nom:8} {fmt:9} ÉCHEC après {notes} : {str(e).splitlines()[0]} ; "
                       f"journal {page.evaluate('window.__direct.journal.map((e) => e[1])')}")
-            erreurs = [e for e in erreurs if "localhost:8799" not in e]
+            erreurs[:] = [e for e in erreurs if "localhost:8799" not in e]
             for e in erreurs:
                 print("   ERREUR :", e)
             echecs += (not ok) + len(erreurs)

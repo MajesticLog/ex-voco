@@ -3,41 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ex-voco — le buste-reliquaire</title>
+<title>Ex-Voco — le buste-reliquaire</title>
 <!--
+  Ex-Voco : des œuvres médiévales retrouvent un visage et une voix. Une seule œuvre pour l'instant.
+  Interface (d'après la maquette essais/ui/exvoco.html, choix de Zoé du 2026-12-06) : accueil (choix de l'œuvre),
+  chargement, scène avec un seul bouton « Parler », volets « À propos » et langue. Papier clair, encre brune,
+  rouge, filets ocre ; liseré en barres décalées autour de l'écran.
   Étape 2.2 : le buste à sa taille réelle (30,5 cm) sur un socle, dans l'abside de la chapelle de
   Santa Fe de Montfred (photogrammétrie de medieval.cat, CC BY 4.0, découpée et allégée : voir outils/decor/),
-  dans la pénombre (la vidéo projetée sur le visage se verra mieux).
-  Le visiteur tourne doucement autour du visage, dans une zone bornée (±45°, de 0,8 à 2,5 m).
+  dans la pénombre. Le visiteur tourne doucement autour du visage, dans une zone bornée (±45°, de 0,8 à 2,5 m).
   Unités : mètres. Le pied du socle est à l'origine ; le visiteur est côté +Z.
-  Étape 2.5 : le visiteur pose une des quatre questions (français ou anglais) ; le buste répond par une vidéo
-  précalculée projetée sur son visage. Paramètre d'adresse langue=en pour commencer en anglais.
-  Étape 3 : « Parler au buste » : conversation en direct au micro (Unmute, par outils/direct/relais.py ;
-  adresse du relais : relais=, par défaut ws://localhost:8765). Les questions précalculées n'apparaissent
+  Étape 3 : « Parler » : conversation en direct au micro (Unmute, par outils/direct/relais.py ;
+  adresse du relais : relais=, par défaut ws://localhost:8765). Les réponses précalculées (vidéos AURA) n'apparaissent
   qu'en secours (relais injoignable, micro refusé), ou avec questions=1.
-  Paramètres d'adresse pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
+  Paramètres d'adresse : langue=en ; ecran=scene (aller directement à la scène, pour les tests) ;
+  pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
 -->
 <style>
+  @font-face { font-family: "Pirata One"; src: url("fonts/PirataOne-Regular.ttf"); }
+  @font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-wght.ttf"); font-weight: 300 700; }
+  @font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-Italic-wght.ttf"); font-weight: 300 700; font-style: italic; }
+  :root {
+    --papier: #ebe5d5; --papier-2: #e0d8c4; --encre: #3a2520; --encre-douce: #6e5a4e;
+    --rouge: #ad4537; --ocre: #b8975a; --ocre-clair: #d9c08a;
+    --titre: "Pirata One", serif; --texte: "Cormorant Garamond", Georgia, serif;
+    --liseré: 18px;
+  }
+  @media (max-width: 600px) { :root { --liseré: 12px; } body { font-size: 17px; } }
+  * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font: 500 19px/1.45 var(--texte); color: var(--encre); }
   canvas { display: block; touch-action: none; }
-  #questions {
-    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(94vw, 760px);
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  .papier {
+    background-color: var(--papier);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 50% 40%, rgba(255, 252, 242, 0.6), transparent 70%);
   }
-  #questions[hidden] { display: none; }
-  #questions button {
-    padding: 8px 14px; font: 15px/1.2 Georgia, serif; color: #f2e6d0;
-    background: rgba(30, 22, 14, 0.75); border: 1px solid #8a6a44; border-radius: 4px; cursor: pointer;
+  .capitales { font-variant: small-caps; letter-spacing: 0.16em; font-weight: 600; }
+  .ecran { position: fixed; inset: 0; z-index: 20; }
+  #liseré { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+  .filet { border: 1px solid var(--encre); background: var(--papier); padding: 3px 12px 5px; font-size: 0.82em; }
+  .filet[aria-expanded="true"], .filet.en-cours { background: var(--encre); color: var(--papier); }
+  #coin { position: fixed; top: calc(var(--liseré) + 16px); right: calc(var(--liseré) + 16px); z-index: 29; display: flex; gap: 8px; }
+  #menu-langues { position: absolute; top: 34px; right: 0; background: var(--papier); border: 1px solid var(--encre);
+                  padding: 4px 0; display: none; min-width: 130px; }
+  #menu-langues.ouvert { display: block; }
+  #menu-langues button { display: block; width: 100%; text-align: left; padding: 4px 14px 5px 26px; position: relative; }
+  #menu-langues button[aria-current="true"]::before { content: ""; position: absolute; left: 11px; top: 50%; width: 6px; height: 6px;
+                                                       background: var(--rouge); transform: translateY(-50%) rotate(45deg); }
+
+  /* Accueil */
+  #accueil { overflow-y: auto; text-align: center; padding: calc(var(--liseré) + 44px) 22px calc(var(--liseré) + 24px); }
+  #accueil h1 { margin: 0; font: 400 clamp(60px, 8vw, 92px)/0.95 var(--titre); }
+  .devise { margin: 10px auto 0; max-width: 26em; font-style: italic; color: var(--encre-douce); }
+  .losanges { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 16px 0; }
+  .losanges i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--ocre); }
+  .losanges i.plein { width: 13px; height: 13px; background: var(--encre); border: 0; position: relative; }
+  .losanges i.plein::after { content: ""; position: absolute; inset: 4px; background: var(--ocre-clair); transform: rotate(45deg) scale(0.7); }
+  .losanges .trait { width: 60px; height: 1px; background: var(--ocre); transform: none; border: 0; }
+  .question { margin: 0 0 12px; color: var(--rouge); font-size: 0.85em; }
+  .medaillon { display: block; margin: 0 auto; text-align: center; }
+  .medaillon svg { display: block; margin: 0 auto; overflow: visible; }
+  .medaillon .nom { display: block; margin-top: 8px; font-size: 0.9em; }
+  .medaillon .info { display: block; font-style: italic; color: var(--encre-douce); font-size: 0.9em; line-height: 1.2; }
+  #buste svg { width: 190px; height: 190px; }
+  #buste:hover .contour, #buste:focus-visible .contour { stroke: var(--rouge); }
+  .a-venir { display: grid; grid-template-columns: repeat(3, 120px); justify-content: center; align-items: start; gap: 18px; margin-top: 18px; }
+  .a-venir svg { width: 80px; height: 80px; }
+  .a-venir .nom { font-size: 0.8em; }
+  .pied { margin: 20px auto 0; max-width: 46em; font-size: 0.8em; color: var(--encre-douce); }
+  @media (max-width: 600px) {
+    #buste svg { width: 180px; height: 180px; }
+    .a-venir { grid-template-columns: repeat(3, 96px); gap: 10px; }
+    .a-venir svg { width: 78px; height: 78px; }
   }
-  #questions button.en-cours { background: rgba(110, 80, 45, 0.9); }
-  #questions .langue { color: #c8b494; border-style: dashed; }
-  #questions .direct { border-color: #c9a46a; color: #fff3dc; }
-  #questions .direct.en-cours { background: rgba(120, 40, 30, 0.85); }
-  #direct {
-    position: fixed; left: 50%; bottom: 68px; transform: translateX(-50%); width: min(94vw, 680px);
-    margin: 0; text-align: center; font: 16px/1.35 Georgia, serif; color: #f2e6d0; text-shadow: 0 1px 3px #000;
+
+  /* Chargement */
+  #chargement { display: grid; place-items: center; text-align: center; }
+  #chargement svg.cadre { width: 170px; height: 170px; display: block; margin: 0 auto; }
+  #chargement p { margin: 16px 0 0; font: 400 34px/1.1 var(--titre); }
+  #chargement .losanges i.plein { animation: allume 1.8s infinite; background: var(--papier-2); }
+  #chargement .losanges i.plein:nth-of-type(2) { animation-delay: 0.3s; } #chargement .losanges i.plein:nth-of-type(3) { animation-delay: 0.6s; }
+  #chargement .losanges i.plein:nth-of-type(4) { animation-delay: 0.9s; } #chargement .losanges i.plein:nth-of-type(5) { animation-delay: 1.2s; }
+  @keyframes allume { 30%, 60% { background: var(--encre); } }
+
+  /* Scène : retour, état de la conversation, un seul bouton ; réponses enregistrées en secours */
+  #retour { position: fixed; top: calc(var(--liseré) + 16px); left: calc(var(--liseré) + 16px); z-index: 25; }
+  #bas { position: fixed; left: 50%; bottom: calc(var(--liseré) + 24px); transform: translateX(-50%); z-index: 25;
+         text-align: center; width: min(90vw, 760px); }
+  #questions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
+  #etat-direct { margin: 0 0 12px; color: var(--papier); font-style: italic; text-shadow: 0 1px 4px #000; }
+  #parler { background: var(--papier); border: 1px solid var(--encre); outline: 1px solid var(--papier); outline-offset: 3px;
+            padding: 6px 30px 8px; font-size: 1.05em; }
+  #parler::before, #parler::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 12px 2px;
+                                      background: var(--rouge); transform: rotate(45deg); }
+  #parler.en-cours { color: var(--rouge); }
+
+  /* À propos */
+  #apropos { position: fixed; z-index: 28; top: var(--liseré); right: var(--liseré); bottom: var(--liseré);
+             width: min(430px, 100vw); border-left: 1px solid var(--encre); padding: 66px 32px 30px; overflow-y: auto;
+             transform: translateX(110%); transition: transform 0.35s; }
+  #apropos.ouvert { transform: none; }
+  @media (max-width: 600px) {
+    #apropos { top: auto; left: var(--liseré); width: auto; height: 76%; border-left: 0; border-top: 1px solid var(--encre); transform: translateY(110%); }
   }
-  #direct .etat { display: block; font-size: 13px; color: #c8b494; font-style: italic; }
+  #apropos h2 { font: 400 40px/1 var(--titre); margin: 0; }
+  #apropos h3 { margin: 22px 0 6px; color: var(--rouge); font-size: 0.82em; }
+  #apropos p, #apropos li { margin: 0 0 6px; font-size: 0.95em; }
+  #apropos ul { padding-left: 1.1em; margin: 0; }
+  #apropos li::marker { content: "◆  "; color: var(--ocre); font-size: 0.6em; }
+  #apropos .note { font-size: 0.85em; color: var(--encre-douce); font-style: italic; }
+  #apropos a { color: var(--rouge); }
+  .avertissement { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--ocre); font-style: italic; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -47,8 +128,195 @@
 </script>
 </head>
 <body>
-<nav id="questions" hidden aria-label="Questions au buste"></nav>
-<p id="direct" hidden aria-live="polite"><span class="etat"></span><span class="texte"></span></p>
+<svg id="liseré" aria-hidden="true"></svg>
+
+<div id="coin">
+  <button class="filet capitales" id="b-apropos" aria-expanded="false" aria-controls="apropos" data-t="apropos">À propos</button>
+  <div style="position: relative">
+    <button class="filet capitales" id="b-langue" aria-expanded="false" aria-controls="menu-langues">FR</button>
+    <div id="menu-langues">
+      <button data-l="fr" aria-current="true">Français</button>
+      <button data-l="en" aria-current="false" lang="en">English</button>
+    </div>
+  </div>
+</div>
+
+<section id="accueil" class="ecran papier">
+  <h1>Ex-Voco</h1>
+  <p class="devise" data-t="devise">Des œuvres du Moyen Âge prennent la parole. Choisissez-en une et parlez-lui : elle vous répond.</p>
+  <div class="losanges" aria-hidden="true"><i class="trait"></i><i></i><i class="plein"></i><i></i><i class="trait"></i></div>
+  <p class="question capitales" data-t="question">À qui voulez-vous parler ?</p>
+  <button class="medaillon" id="buste">
+    <svg data-lobes="4" data-image="images/vignette_buste.jpg" aria-hidden="true"></svg>
+    <span class="nom capitales" data-t="buste">Le buste-reliquaire</span>
+    <span class="info" data-t="buste-info">bois, XV<sup>e</sup> siècle</span>
+  </button>
+  <div class="a-venir">
+    <div class="medaillon"><svg data-lobes="3" aria-hidden="true"></svg><span class="nom capitales" data-t="o2">Œuvre 2</span><span class="info" data-t="bientot">bientôt</span></div>
+    <div class="medaillon"><svg data-lobes="3" aria-hidden="true"></svg><span class="nom capitales" data-t="o3">Œuvre 3</span><span class="info" data-t="bientot">bientôt</span></div>
+    <div class="medaillon"><svg data-lobes="3" aria-hidden="true"></svg><span class="nom capitales" data-t="o4">Œuvre 4</span><span class="info" data-t="bientot">bientôt</span></div>
+  </div>
+  <p class="pied" data-t="pied">Visage peint : reconstitution hypothétique · contenu historique, pas un conseil médical ·
+    voix, écoute et visages animés : modèles de Kyutai · projet personnel</p>
+</section>
+
+<section id="chargement" class="ecran papier" hidden>
+  <div>
+    <svg class="cadre" data-lobes="4" data-image="images/vignette_buste.jpg" aria-hidden="true"></svg>
+    <p data-t="eveil">Le buste s'éveille…</p>
+    <div class="losanges" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i><i class="plein"></i><i class="plein"></i></div>
+  </div>
+</section>
+
+<div id="commandes" hidden>
+  <button class="filet capitales" id="retour" data-t="retour">‹ Œuvres</button>
+  <div id="bas">
+    <nav id="questions" hidden aria-label="Réponses enregistrées"></nav>
+    <p id="etat-direct" hidden aria-live="polite"></p>
+    <button id="parler" class="capitales">Parler</button>
+  </div>
+</div>
+
+<aside id="apropos" class="papier" aria-label="À propos">
+  <h2 data-t="apropos">À propos</h2>
+  <p class="note">Ex-Voco : des œuvres médiévales retrouvent un visage et une voix.</p>
+  <h3 class="capitales">Le buste-reliquaire</h3>
+  <ul>
+    <li>Buste-reliquaire d'un clerc tonsuré, en bois sculpté ; il reste des traces de sa polychromie (peinture).</li>
+    <li>XV<sup>e</sup> siècle. Hauteur 30,5 cm.</li>
+    <li>Un cristal de roche est serti dans la tête : une relique aurait été visible dessous.</li>
+    <li>Lieu de fabrication et sculpteur inconnus.</li>
+    <li>Hunt Museum, Limerick (Irlande), n° HCM 006 ; collection de John et Gertrude Hunt au plus tard en 1936.</li>
+  </ul>
+  <p class="note">Source : <a href="https://www.huntmuseum.com/explore/item/63f7d4e7-5d07-3c62-8311-da797236184b/">notice du Hunt Museum</a>.</p>
+  <h3 class="capitales">Ce qui est reconstitué</h3>
+  <p>Le visage peint projeté sur le bois est une reconstitution hypothétique, générée par un modèle d'image
+     (Qwen-Image-Edit) qui n'est pas de Kyutai. Ce que dit le buste vient de sa notice ; il précise quand on ne sait pas.</p>
+  <h3 class="capitales">Les modèles de Kyutai</h3>
+  <ul>
+    <li><b>Unmute</b> : la conversation à voix haute, qu'on peut interrompre. Reconnaissance et synthèse vocales de
+        Kyutai ; les réponses sont écrites par un modèle de langage (Mistral Small 3.2), qui n'est pas de Kyutai.</li>
+    <li><b>AURA</b> : anime un portrait à partir d'une image et d'une voix. Ici, des vidéos AURA préparées à l'avance
+        animent le visage pendant qu'il parle.</li>
+    <li><b>Pocket TTS</b> : la voix des réponses enregistrées.</li>
+  </ul>
+  <p class="note">Kyutai est un laboratoire de recherche à Paris. Ex-Voco est un projet personnel, pas une démonstration
+     officielle de Kyutai. Usage non commercial (poids d'AURA sous licence CC BY-NC).</p>
+  <h3 class="capitales">Crédits</h3>
+  <ul>
+    <li>Scan 3D du buste : The Hunt Museum, CC0.</li>
+    <li>Chapelle de Santa Fe de Montfred : medieval.cat · Patrimoni 3D, CC BY 4.0 (modifiée).</li>
+    <li>Polices : Pirata One, Cormorant Garamond (SIL Open Font License).</li>
+    <li>Détail des licences : fichier CREDITS.md du projet.</li>
+  </ul>
+  <p class="avertissement">Contenu historique, pas un conseil médical.</p>
+</aside>
+
+<script>
+// --- Interface (sans la 3D) : écrans, liseré, médaillons, « À propos », langue. Partagée avec la 3D par window.ui.
+window.ui = (() => {
+  const r = new URLSearchParams(location.search);
+  const SVG = "http://www.w3.org/2000/svg";
+  const el = (p, n, a) => { const e = document.createElementNS(SVG, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  // Contour lobé (union de n cercles : 4 = quadrilobe, 3 = trilobe), centré et à la même échelle pour tous
+  // (les trilobes s'alignent). k : échelle autour du centre, pour le double filet.
+  function lobes(n, k = 1, d = 0.4, rr = 0.54) {
+    const centres = [...Array(n)].map((_, i) => { const a = (-90 + 360 * i / n) * Math.PI / 180; return [d * Math.cos(a), d * Math.sin(a)]; });
+    const pts = [];
+    for (let i = 0; i < 360; i++) {
+      const a = 2 * Math.PI * i / 360, u = [Math.cos(a), Math.sin(a)];
+      let t = 0;
+      for (const c of centres) { const b = u[0] * c[0] + u[1] * c[1], q = rr * rr - (c[0] ** 2 + c[1] ** 2) + b * b; if (q >= 0) t = Math.max(t, b + Math.sqrt(q)); }
+      pts.push([u[0] * t, u[1] * t]);
+    }
+    const e = d + rr;
+    return "M" + pts.map(([x, y]) => `${(50 + x / e * 48 * k).toFixed(2)} ${(50 + y / e * 48 * k).toFixed(2)}`).join("L") + "Z";
+  }
+  let nClip = 0;
+  document.querySelectorAll("svg[data-lobes]").forEach((s) => {
+    const n = +s.dataset.lobes, id = `lobe${nClip++}`;
+    s.setAttribute("viewBox", "0 0 100 100");
+    el(el(el(s, "defs", {}), "clipPath", { id }), "path", { d: lobes(n, 0.9) });
+    if (s.dataset.image) el(s, "image", { href: s.dataset.image, width: 100, height: 100, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" });
+    else {
+      el(s, "path", { d: lobes(n, 0.9), fill: css("--papier-2") });
+      const g = el(s, "g", { transform: "translate(50 52)", fill: css("--ocre") }); // petit fleuron
+      for (const a of [0, 90, 180, 270]) el(g, "ellipse", { cx: 0, cy: -5, rx: 2.6, ry: 5, transform: `rotate(${a})` });
+      el(g, "circle", { r: 1.8, fill: css("--rouge") });
+    }
+    el(s, "path", { d: lobes(n, 1), fill: "none", stroke: css("--ocre"), "stroke-width": 0.8, class: "contour" });
+    el(s, "path", { d: lobes(n, 0.9), fill: "none", stroke: css("--encre"), "stroke-width": 0.6 });
+  });
+
+  // Liseré : bande de papier, deux rangées de barres décalées à l'encre, filet ocre fin à l'intérieur.
+  function liseré() {
+    const s = document.getElementById("liseré"); s.replaceChildren();
+    const W = innerWidth, H = innerHeight, b = parseFloat(css("--liseré"));
+    s.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    el(s, "path", { d: `M0 0H${W}V${H}H0z M${b} ${b}V${H - b}H${W - b}V${b}z`, fill: css("--papier"), "fill-rule": "evenodd" });
+    const g = el(s, "g", { fill: css("--encre") });
+    const w = b / 4.5, h = b / 2;
+    const bande = (L, place) => { const n = Math.round(L / w), pas = L / n;
+      for (let i = 0; i < n; i++) for (let rg = 0; rg < 2; rg++) if ((i + rg) % 2 === 0) place(i * pas, rg * h, pas, h); };
+    bande(W, (x, y, l, e) => { el(g, "rect", { x, y, width: l, height: e }); el(g, "rect", { x, y: H - b + y, width: l, height: e }); });
+    bande(H - 2 * b, (y, x, l, e) => { el(g, "rect", { x, y: b + y, width: e, height: l }); el(g, "rect", { x: W - b + x, y: b + y, width: e, height: l }); });
+    el(s, "rect", { x: b + 5.5, y: b + 5.5, width: W - 2 * b - 11, height: H - 2 * b - 11, fill: "none", stroke: css("--ocre"), "stroke-width": 1 });
+  }
+  liseré();
+  addEventListener("resize", liseré);
+
+  // Textes : français dans la page ; anglais ici. Les textes de la conversation servent à la 3D (ui.t).
+  const EN = { apropos: "About", devise: "Medieval works of art speak again. Choose one and talk to it: it answers you.",
+    question: "Who would you like to talk to?", buste: "The reliquary bust", "buste-info": "wood, 15th century",
+    o2: "Work 2", o3: "Work 3", o4: "Work 4", bientot: "coming soon", eveil: "The bust is waking up…", retour: "‹ Works",
+    pied: "Painted face: hypothetical reconstruction · historical content, not medical advice · voices, listening and animated faces: Kyutai models · personal project",
+    parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
+    erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
+    indisponible: "Conversation unavailable for now. Here are some recorded answers." };
+  const FR = { parler: "Parler", arreter: "Arrêter", connexion: "Connexion…", ecoute: "L'œuvre écoute…", parle: "L'œuvre parle…",
+    erreur: "Conversation indisponible : ", micro: "micro refusé. Voici quelques réponses enregistrées.",
+    indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées." };
+  document.querySelectorAll("[data-t]").forEach((e) => (FR[e.dataset.t] = e.innerHTML));
+  let langue = r.get("langue") === "en" ? "en" : "fr";
+  const surLangue = [], surRetour = [];
+  const t = (cle) => (langue === "en" ? EN : FR)[cle];
+  const bL = document.getElementById("b-langue"), menuL = document.getElementById("menu-langues");
+  function traduire() {
+    document.querySelectorAll("[data-t]").forEach((e) => (e.innerHTML = t(e.dataset.t)));
+    bL.textContent = langue.toUpperCase();
+    document.documentElement.lang = langue;
+    menuL.querySelectorAll("button").forEach((x) => x.setAttribute("aria-current", x.dataset.l === langue));
+    surLangue.forEach((f) => f());
+  }
+  bL.onclick = () => bL.setAttribute("aria-expanded", menuL.classList.toggle("ouvert"));
+  menuL.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+    langue = b.dataset.l; menuL.classList.remove("ouvert"); bL.setAttribute("aria-expanded", false); traduire();
+  }));
+  const bA = document.getElementById("b-apropos"), volet = document.getElementById("apropos");
+  bA.onclick = () => bA.setAttribute("aria-expanded", volet.classList.toggle("ouvert"));
+
+  // Écrans : accueil -> (buste) -> chargement si la 3D n'est pas prête -> scène.
+  let prete = false, attend = false;
+  function montrer(nom) {
+    document.getElementById("accueil").hidden = nom !== "accueil";
+    document.getElementById("chargement").hidden = nom !== "chargement";
+    document.getElementById("commandes").hidden = nom !== "scene";
+    ui.ecran = nom;
+  }
+  document.getElementById("buste").onclick = () => { if (prete) montrer("scene"); else { attend = true; montrer("chargement"); } };
+  document.getElementById("retour").onclick = () => { surRetour.forEach((f) => f()); montrer("accueil"); };
+  const ui = {
+    get langue() { return langue; }, t, ecran: "accueil",
+    surLangue: (f) => surLangue.push(f), surRetour: (f) => surRetour.push(f),
+    scenePrete() { prete = true; if (attend) montrer("scene"); },
+  };
+  montrer(r.get("ecran") === "scene" ? "scene" : "accueil");
+  if (langue === "en") traduire();
+  return ui;
+})();
+</script>
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -199,15 +467,17 @@ if (PROJECTION) {
   const textureVideo = new THREE.VideoTexture(video);
   textureVideo.colorSpace = THREE.NoColorSpace;
   const menu = document.getElementById("questions");
-  let langue = new URLSearchParams(location.search).get("langue") === "en" ? "en" : "fr";
+  const parler = document.getElementById("parler");
+  const etatDirect = document.getElementById("etat-direct");
+  // Réponses enregistrées : seulement en secours, si la conversation en direct n'a pas pu démarrer
+  // (relais injoignable, micro refusé), ou avec ?questions=1 (tests). Jamais pendant la conversation.
   function afficherQuestions() {
     menu.replaceChildren();
-    // Questions précalculées : seulement en secours, si la conversation en direct n'a pas pu démarrer
-    // (relais injoignable, micro refusé), ou avec ?questions=1 (tests). Jamais pendant la conversation.
-    if (!direct.actif && (direct.secours || reglages.get("questions") === "1")) for (const [id, texte] of QUESTIONS[langue]) {
+    if (!direct.actif && (direct.secours || reglages.get("questions") === "1")) for (const [id, texte] of QUESTIONS[ui.langue]) {
       const b = document.createElement("button");
+      b.className = "filet";
       b.textContent = texte;
-      b.dataset.id = `${id}_${langue}`;
+      b.dataset.id = `${id}_${ui.langue}`;
       // Le son ne peut démarrer qu'après un geste du visiteur : d'où les boutons. Une autre question interrompt.
       b.addEventListener("click", () => {
         video.src = `projection/${b.dataset.id}.${EXTENSION}`;
@@ -216,18 +486,9 @@ if (PROJECTION) {
       });
       menu.appendChild(b);
     }
-    const l = document.createElement("button");
-    l.className = "langue";
-    l.textContent = langue === "fr" ? "English" : "Français";
-    l.lang = langue === "fr" ? "en" : "fr";
-    l.addEventListener("click", () => { langue = langue === "fr" ? "en" : "fr"; document.documentElement.lang = langue; afficherQuestions(); });
-    if (!direct.actif) menu.appendChild(l);
-    const parler = document.createElement("button"); // en dernier : les tests visent les questions par leur rang
-    parler.className = "direct";
-    parler.textContent = direct.actif ? TEXTES[langue].terminer : TEXTES[langue].parler;
+    menu.hidden = menu.children.length === 0;
+    parler.textContent = ui.t(direct.actif ? "arreter" : "parler");
     parler.classList.toggle("en-cours", direct.actif);
-    parler.addEventListener("click", () => (direct.actif ? terminerDirect() : commencerDirect()));
-    menu.appendChild(parler);
   }
   // --- Conversation en direct (étape 3) : le micro du visiteur part vers Unmute par le relais
   // (outils/direct/relais.py, sur la machine de la carte graphique, accès par tunnel SSH ; adresse : ?relais=).
@@ -236,18 +497,8 @@ if (PROJECTION) {
   // AURA précalculées, son coupé, tant que sa voix a du volume ; après un court silence, le portrait fixe revient.
   // Les lèvres ne suivent donc pas les mots exacts.
   const RELAIS = reglages.get("relais") ?? "ws://localhost:8765";
-  const TEXTES = {
-    fr: { parler: "Parler au buste", terminer: "Terminer la conversation", connexion: "Connexion…",
-          ecoute: "Le buste vous écoute.", parle: "Le buste parle.", erreur: "Conversation indisponible : ",
-          micro: "micro refusé", indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées." },
-    en: { parler: "Talk to the bust", terminer: "End the conversation", connexion: "Connecting…",
-          ecoute: "The bust is listening.", parle: "The bust is speaking.", erreur: "Conversation unavailable: ",
-          micro: "microphone refused", indisponible: "Conversation unavailable for now. Here are some recorded answers." },
-  };
-  const zoneDirect = document.getElementById("direct");
-  const etatDirect = zoneDirect.querySelector(".etat"), texteDirect = zoneDirect.querySelector(".texte");
   const direct = { actif: false, ws: null, ctx: null, flux: null, sources: new Set(), prochain: 0,
-                   analyseur: null, mesure: null, dernierSon: 0, nouvelleReponse: true, journal: [] };
+                   analyseur: null, mesure: null, dernierSon: 0, journal: [] };
   window.__direct = direct; // pour les tests (outils/tests/tester_direct.py)
 
   // Capte le micro, rééchantillonne à 24 kHz et envoie des paquets de 1920 échantillons (80 ms) en int16.
@@ -272,7 +523,7 @@ if (PROJECTION) {
     }
     registerProcessor("micro", Micro);`;
 
-  function etat(cle, detail = "") { zoneDirect.hidden = false; etatDirect.textContent = TEXTES[langue][cle] + detail; }
+  function etat(cle, detail = "") { etatDirect.hidden = false; etatDirect.textContent = ui.t(cle) + detail; }
   function couperVoix() { // interruption : on vide tout ce qui restait à jouer
     for (const s of direct.sources) s.stop();
     direct.sources.clear();
@@ -297,11 +548,10 @@ if (PROJECTION) {
     video.pause(); finir();
     afficherQuestions();
     etat("connexion");
-    texteDirect.textContent = "";
     try {
       direct.flux = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
-    } catch (e) { etat("erreur", TEXTES[langue].micro + ". " + TEXTES[langue].indisponible.split(". ")[1]); direct.secours = true; return terminerDirect(false); }
+    } catch (e) { etat("erreur", ui.t("micro")); direct.secours = true; return terminerDirect(false); }
     const ctx = (direct.ctx = new AudioContext());
     await ctx.resume(); // le micro est autorisé : le son peut démarrer
     await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([PROCESSEUR_MICRO], { type: "text/javascript" })));
@@ -313,7 +563,7 @@ if (PROJECTION) {
     direct.mesure = new Float32Array(direct.analyseur.fftSize);
     const ws = (direct.ws = new WebSocket(RELAIS));
     ws.binaryType = "arraybuffer";
-    ws.onopen = () => ws.send(JSON.stringify({ type: "debut", langue }));
+    ws.onopen = () => ws.send(JSON.stringify({ type: "debut", langue: ui.langue }));
     ws.onerror = () => { etat("erreur", RELAIS); };
     ws.onclose = () => {
       if (!direct.actif) return;
@@ -324,28 +574,19 @@ if (PROJECTION) {
       terminerDirect(false);
     };
     ws.onmessage = (m) => {
-      if (m.data instanceof ArrayBuffer) {
-        if (direct.nouvelleReponse) { texteDirect.textContent = ""; direct.nouvelleReponse = false; }
-        return jouer(m.data);
-      }
+      if (m.data instanceof ArrayBuffer) return jouer(m.data);
       const d = JSON.parse(m.data);
       if (d.type !== "texte" && d.type !== "ecoute") direct.journal.push([performance.now(), d.type]);
       if (d.type === "pret") {
         direct.pret = true;
         etat("ecoute");
         micro.port.onmessage = (e) => { if (ws.readyState === WebSocket.OPEN) ws.send(e.data); };
-      } else if (d.type === "texte") {
-        if (direct.nouvelleReponse) { texteDirect.textContent = ""; direct.nouvelleReponse = false; }
-        // Unmute envoie le texte mot par mot, sans espaces : on les remet (sauf devant la ponctuation).
-        const t = texteDirect.textContent;
-        texteDirect.textContent = t + (t && !/^[\s.,;:!?…)»]/.test(d.delta) ? " " : "") + d.delta;
       } else if (d.type === "interrompue") {
-        couperVoix(); direct.nouvelleReponse = true;
-      } else if (d.type === "fin_reponse") {
-        direct.nouvelleReponse = true;
+        couperVoix();
       } else if (d.type === "erreur") {
         etat("erreur", d.message);
       }
+      // « texte » (ce que dit l'œuvre) n'est pas affiché : choix de Zoé, l'état suffit.
     };
   }
   function terminerDirect(effacer = true) {
@@ -354,12 +595,14 @@ if (PROJECTION) {
     direct.flux?.getTracks().forEach((p) => p.stop());
     couperVoix();
     direct.ctx?.close();
-    Object.assign(direct, { ws: null, ctx: null, flux: null, analyseur: null, nouvelleReponse: true,
-                            pret: false, parle: false });
+    Object.assign(direct, { ws: null, ctx: null, flux: null, analyseur: null, pret: false, parle: false });
     video.loop = false; video.muted = false; video.pause(); finir();
-    if (effacer) zoneDirect.hidden = true;
+    if (effacer) etatDirect.hidden = true;
     afficherQuestions();
   }
+  parler.addEventListener("click", () => (direct.actif ? terminerDirect() : commencerDirect()));
+  ui.surLangue(afficherQuestions);
+  ui.surRetour(() => { if (direct.actif) terminerDirect(); video.pause(); finir(); });
   // Visage pendant le direct : appelé à chaque image. Volume de la voix -> vidéo AURA muette, ou portrait fixe.
   animerVisageDirect = () => {
     if (!direct.actif || !direct.analyseur) return;
@@ -371,9 +614,9 @@ if (PROJECTION) {
     if (volume > 0.015) direct.dernierSon = maintenant;
     const parle = maintenant - direct.dernierSon < 300; // tolère les petites pauses entre les mots
     if (parle && video.paused) {
-      if (!video.src.includes(`_${langue}.`)) {
-        const [id] = QUESTIONS[langue][Math.floor(Math.random() * QUESTIONS[langue].length)];
-        video.src = `projection/${id}_${langue}.${EXTENSION}`;
+      if (!video.src.includes(`_${ui.langue}.`)) {
+        const [id] = QUESTIONS[ui.langue][Math.floor(Math.random() * QUESTIONS[ui.langue].length)];
+        video.src = `projection/${id}_${ui.langue}.${EXTENSION}`;
       }
       video.muted = true; video.loop = true;
       // Une pause peut arriver avant que la lecture ait démarré (courte pause de la voix) : c'est attendu.
@@ -385,9 +628,7 @@ if (PROJECTION) {
     if (direct.pret && parle !== direct.parle) { direct.parle = parle; etat(parle ? "parle" : "ecoute"); }
   };
 
-  document.documentElement.lang = langue;
   afficherQuestions();
-  menu.hidden = false;
   video.addEventListener("playing", () => { image.value = textureVideo; });
   function finir() {
     image.value = portrait; // retour au visage fixe
@@ -511,7 +752,7 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 // Pour les tests : prêt après le premier rendu.
-requestAnimationFrame(() => requestAnimationFrame(() => { window.__pret = true; }));
+requestAnimationFrame(() => requestAnimationFrame(() => { window.__pret = true; ui.scenePrete(); }));
 </script>
 </body>
 </html>

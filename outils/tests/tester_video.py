@@ -30,7 +30,7 @@ def servir(route):
 
 
 sortie = Path(sys.argv[1])
-page_url = f"{HOTE}/{sys.argv[2] if len(sys.argv) > 2 else 'site/index.html?questions=1'}"  # questions : secours seulement
+page_url = f"{HOTE}/{sys.argv[2] if len(sys.argv) > 2 else 'site/index.html?questions=1&ecran=scene'}"  # questions : secours seulement
 sortie.mkdir(parents=True, exist_ok=True)
 echecs = 0
 with sync_playwright() as pw:
@@ -56,7 +56,7 @@ with sync_playwright() as pw:
                 page.wait_for_function("window.__video.currentTime > 3", timeout=30000, polling=100)
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_parle.png"))
                 poser("#questions button:nth-child(3)", "cristal_fr")  # interruption
-                page.click("#questions .langue")
+                page.click("#b-langue"); page.click('#menu-langues [data-l="en"]')  # menu de langue
                 texte_en = page.inner_text("#questions button:nth-child(4)")
                 poser("#questions button:nth-child(4)", "tete_en")
                 duree = page.evaluate("window.__video.duration")

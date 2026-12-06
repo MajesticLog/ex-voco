@@ -31,7 +31,7 @@ def servir(route):
 
 
 sortie = Path(sys.argv[1])
-page_url = f"{HOTE}/{sys.argv[2] if len(sys.argv) > 2 else 'site/index.html'}"
+page_url = f"{HOTE}/{sys.argv[2] if len(sys.argv) > 2 else 'site/index.html?ecran=scene'}"  # la scène, sans l'accueil
 suffixe = sys.argv[3] if len(sys.argv) > 3 else ""
 sortie.mkdir(parents=True, exist_ok=True)
 total = 0
