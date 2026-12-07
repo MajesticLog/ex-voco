@@ -23,6 +23,12 @@ Règle : le tableau ne dit que ce qui est dans la colonne « établi » ; le res
 | Marque | un cachet de cire | « Nature de marque : cachet de cire » |
 | Expositions | « Les arts en France sous Charles VII », musée de Cluny, 2024 ; « Jean Fouquet », BnF, 2003 | liste des expositions |
 
+## Observé sur l'image (la notice ne décrit pas le tableau ; observation sur KarlVII.jpg, validée par Zoé le 2026-12-07)
+
+- Le roi à mi-corps, de trois quarts, les mains jointes posées sur un coussin brodé.
+- Vêtement rouge plissé, bordé de fourrure brune au col et aux poignets ; chapeau bleu orné de motifs dorés en zigzag.
+- Deux rideaux blancs ouverts de chaque côté, sur un fond vert.
+
 ## Supposé (la notice le dit avec un point d'interrogation ou au conditionnel)
 
 - Offert par Charles VII à la Sainte-Chapelle de Bourges, **où il serait resté** jusqu'à la démolition de celle-ci en 1757 (« ? » dans la notice).
