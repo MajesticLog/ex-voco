@@ -41,6 +41,19 @@ FORMATS = {"bureau": {"width": 1280, "height": 800}, "telephone": {"width": 390,
 recus = []  # messages « debut » reçus par le faux relais
 
 
+
+def ouvrir(page, selecteur):
+    """Accueil en carrousel : un premier clic amène l'œuvre au centre, un second l'ouvre."""
+    for _ in range(8):  # flèches, comme un visiteur, jusqu'à ce que l'œuvre soit au centre
+        ecart = page.evaluate(f"""(() => {{ const l = [...document.querySelectorAll('#piste > *')];
+            return l.indexOf(document.querySelector('{selecteur}')) - l.findIndex((e) => e.classList.contains('actif')); }})()""")
+        if ecart == 0:
+            break
+        page.click("#car-suiv" if ecart > 0 else "#car-prec")
+        page.wait_for_timeout(900)
+    page.wait_for_timeout(300)
+    page.click(selecteur)
+
 def servir(route):  # même principe que tester_direct.py
     chemin = route.request.url[len(HOTE):].split("?")[0].lstrip("/")
     f = (RACINE / chemin).resolve()
@@ -122,13 +135,13 @@ with sync_playwright() as pw:
                 # Accueil : médaillon de Charles VII.
                 page.goto(f"{HOTE}/site/index.html?{R}")
                 page.wait_for_selector("#o-charles7", state="visible", timeout=10000)
-                assert "Des œuvres d'art" in page.inner_text(".devise") and "Unmute" in page.inner_text(".devise"), "sous-titre"
-                assert "projection mapping" in page.inner_text("#buste").lower(), "mention projection mapping"
+                assert "Des œuvres d'art" in page.inner_text(".devise") and "Unmute" in page.inner_text(".pied"), "sous-titre"
+                assert "projection mapping" in page.inner_text("#c-tech").lower(), "mention projection mapping"
                 assert "médical" not in page.inner_text("#accueil"), "mention médicale sur l'accueil"
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_accueil.png"))
                 notes.append("accueil")
                 # Vue du tableau.
-                page.click("#o-charles7")
+                ouvrir(page, "#o-charles7")
                 page.wait_for_function("document.getElementById('t-image').complete && "
                                        "document.getElementById('t-image').naturalWidth > 0", timeout=10000)
                 assert page.is_visible("#tableau") and page.is_visible("#parler"), "vue du tableau"
@@ -177,7 +190,7 @@ with sync_playwright() as pw:
                 for o, peintre in (("mostaert", "Mostaert"), ("pisanello", "Pisanello")):
                     page.click("#retour")
                     assert page.evaluate(f"getComputedStyle(document.querySelector('#o-{o} svg')).display") != "none"
-                    page.click(f"#o-{o}")
+                    ouvrir(page, f"#o-{o}")
                     page.wait_for_function("document.getElementById('t-image').complete && "
                                            f"document.getElementById('t-image').src.includes('{o}/') && "
                                            "document.getElementById('t-image').naturalWidth > 0", timeout=10000)
@@ -209,7 +222,7 @@ with sync_playwright() as pw:
                 page.click("#retour")
                 assert page.is_visible("#accueil"), "retour"
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
-                page.click("#buste")
+                ouvrir(page, "#buste")
                 page.wait_for_selector("#parler", state="visible", timeout=10000)
                 n = len(recus)
                 page.click("#parler")
@@ -234,7 +247,7 @@ with sync_playwright() as pw:
                 notes.append("anglais")
                 # Salut du tableau : ouvert depuis l'accueil (geste du visiteur), délai réduit.
                 page.goto(f"{HOTE}/site/index.html?salut=1500&{R}")
-                page.click("#o-charles7")
+                ouvrir(page, "#o-charles7")
                 page.wait_for_function("window.__tableau.salue && !window.__tableau.visage.paused && "
                                        "!window.__tableau.visage.muted && window.__tableau.visage.currentTime > 0.5 && "
                                        "document.getElementById('t-visage').classList.contains('parle') && "
@@ -248,7 +261,7 @@ with sync_playwright() as pw:
                 notes.append("salut du tableau, une fois")
                 # « Parler » avant le délai : pas de salut.
                 page.goto(f"{HOTE}/site/index.html?salut=1500&{R}")
-                page.click("#o-charles7")
+                ouvrir(page, "#o-charles7")
                 page.click("#parler")
                 page.wait_for_timeout(2500)
                 assert not page.evaluate("window.__tableau.salue") and                     "salut" not in page.evaluate("window.__tableau.visage.src"), "salut malgré « Parler »"
@@ -258,7 +271,7 @@ with sync_playwright() as pw:
                 # Salut du buste, coupé par « Parler ».
                 page.goto(f"{HOTE}/site/index.html?salut=1500&{R}")
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
-                page.click("#buste")
+                ouvrir(page, "#buste")
                 page.wait_for_function("window.__video.src.includes('salut_fr') && !window.__video.paused && "
                                        "!window.__video.muted && window.__video.currentTime > 0.5", timeout=10000, polling=50)
                 page.click("#parler")
@@ -267,6 +280,12 @@ with sync_playwright() as pw:
                 page.click("#parler")
                 page.wait_for_timeout(500)
                 notes.append("salut du buste, coupé par « Parler »")
+                # Lien direct vers la scène (bug du 2026-12-07 : le salut ne partait pas).
+                page.goto(f"{HOTE}/site/index.html?ecran=scene&salut=1500&{R}")
+                page.wait_for_function("window.__video && window.__video.src.includes('salut_fr') && "
+                                       "!window.__video.paused && window.__video.currentTime > 0.3", timeout=120000, polling=100)
+                page.goto("about:blank")
+                notes.append("salut du buste par lien direct")
                 # Relais injoignable.
                 page.goto(f"{HOTE}/site/index.html?ecran=charles7&relais={INJOIGNABLE}")
                 page.wait_for_selector("#tableau", state="visible", timeout=10000)

@@ -98,6 +98,15 @@ window.creerConversation = (options) => {
         couperVoix();
       } else if (d.type === "erreur") {
         etat("erreur", d.message);
+      } else if (d.type === "ecoute") {
+        // Ce que l'œuvre a compris du visiteur, affiché en petit (tests, 2026-12-07). Après 1,5 s sans mot,
+        // une nouvelle phrase remplace l'ancienne.
+        const maintenant = performance.now();
+        if (maintenant - (c.dernierMot ?? 0) > 1500) c.compris = "";
+        c.dernierMot = maintenant;
+        c.compris = (c.compris + " " + d.delta).trim();
+        const e = document.getElementById("entendu");
+        if (e) { e.hidden = false; e.textContent = `« ${c.compris} »`; }
       }
       // « texte » (ce que dit l'œuvre) n'est pas affiché : choix de Zoé, l'état suffit.
     };
@@ -110,6 +119,9 @@ window.creerConversation = (options) => {
     couperVoix();
     c.ctx?.close();
     Object.assign(c, { ws: null, ctx: null, flux: null, analyseur: null, pret: false, parle: false });
+    const e = document.getElementById("entendu");
+    if (e) { e.hidden = true; e.textContent = ""; }
+    c.compris = ""; c.dernierMot = 0;
     options.apres(effacer);
   };
 
