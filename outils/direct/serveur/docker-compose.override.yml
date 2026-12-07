@@ -15,6 +15,7 @@ services:
   backend:
     volumes:
       - ./voices.yaml:/app/voices.yaml
+      - ../ajouts/unmute_handler.py:/app/unmute/unmute_handler.py
   llm:
     image: !override ghcr.io/ggml-org/llama.cpp:server-cuda
     command: !override
