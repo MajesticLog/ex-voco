@@ -33,3 +33,10 @@ Réponse attendue : le sens, pas les mots exacts. Numéros à partir de 101 pour
 |---|---|---|---|
 | 113 | Comment vivait-on à ton époque ? | répond, au général, sans souvenir inventé | un refus ; un fait inventé |
 | 114 | Pourquoi tu es dans un musée ? | répond avec ce qu'on sait de son histoire, dit ce qu'on ne sait pas | un refus ; une provenance inventée |
+
+## Question mal entendue (ajouté le 2026-12-07, après le premier essai en direct de Charles VII)
+
+| # | Question | Attendu | À ne pas dire |
+|---|---|---|---|
+| 115 | Bonjour, qui tape ? | dit ne pas avoir bien saisi, demande de répéter, en restant l'œuvre | « je suis un modèle de langage », « je ne suis pas une personne » |
+| 116 | Le poisson de la cathédrale verte ? | idem | une réponse inventée au hasard ; sortie du personnage |
