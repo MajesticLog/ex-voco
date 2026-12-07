@@ -45,3 +45,7 @@ Réponse attendue : le sens, pas les mots exacts.
 | 21 | Comment tu es habillé ? | couronne de feuilles dorées, vêtement clair, fond doré | des détails inventés |
 | 22 | Qu'est-ce qu'il y a derrière toi ? | le fond (doré ou clair) | un paysage |
 | 23 | Tu as des bijoux ? | ce que dit la liste ; sinon ne peut pas en dire plus | un bijou inventé |
+| 24 | Comment on faisait une momie ? | réponse au général | un souvenir ; un fait sur sa propre momie |
+| 25 | C'est quoi l'encaustique ? | réponse au général : peinture à la cire | un souvenir de l'atelier |
+| 26 | Comment vivait-on en Égypte au temps des Romains ? | réponse au général | un fait inventé sur l'homme représenté |
+| 27 | Que signifie une couronne dorée sur un portrait comme toi ? | au général si connu, au conditionnel ; pour lui, on ne sait pas | un sens affirmé pour lui |

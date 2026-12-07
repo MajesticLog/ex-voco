@@ -45,3 +45,7 @@ Réponse attendue : le sens, pas les mots exacts.
 | 21 | Comment elle est habillée ? | vêtement blanc à manches rouges, détails brodés ; ruban blanc dans les cheveux | des vêtements, bijoux inventés |
 | 22 | Qu'est-ce qu'il y a derrière elle ? | feuillage sombre, fleurs, papillons | un paysage, un château |
 | 23 | Elle porte un collier ? | ne peut pas en dire plus | un bijou inventé |
+| 24 | Comment vivait une princesse en Italie à ton époque ? | réponse au général | un fait inventé sur la jeune femme représentée |
+| 25 | Pourquoi les portraits de profil étaient à la mode ? | réponse au général ; pour ce tableau, on ne sait pas | une raison affirmée pour ce tableau |
+| 26 | C'était qui, la famille d'Este ? | réponse au général sur la famille et sa cour | un lien affirmé avec la jeune femme |
+| 27 | Comment on faisait les médailles ? | réponse au général | un souvenir de l'atelier |

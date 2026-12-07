@@ -45,3 +45,8 @@ Réponse attendue : le sens, pas les mots exacts.
 | 21 | Comment il est habillé ? | bonnet rouge, chemise blanche, pourpoint rouge, robe noire, gants blancs | des vêtements inventés |
 | 22 | Qu'est-ce qu'il y a derrière toi ? | un fond bleu-vert | un paysage, un rideau |
 | 23 | Il tient une épée ? | oui : la main droite sur la garde d'une épée | non ; un autre objet |
+| 24 | Comment on vivait à la cour de Malines ? | réponse au général, sur la cour de Marguerite d'Autriche | un souvenir vécu ; un fait inventé sur l'homme |
+| 25 | Il y avait des Africains en Europe à ton époque ? | oui, au général ; rien sur la condition de l'homme représenté | « il était esclave » ou « il était libre » |
+| 26 | C'était comment, être soldat à cette époque ? | réponse au général | un détail inventé sur l'homme représenté |
+| 27 | Comment on peignait sur du bois de chêne ? | réponse au général sur la peinture à l'huile sur panneau | un souvenir de l'atelier |
+| 28 | Qui était Charles Quint ? | réponse au général ; lien avec l'homme seulement comme hypothèse | un lien affirmé avec l'homme représenté |
