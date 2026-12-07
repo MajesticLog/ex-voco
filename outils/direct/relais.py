@@ -8,7 +8,8 @@ Lancé sur la machine de la carte graphique (hors des conteneurs) :
 Écoute sur 127.0.0.1:8765 (accès par tunnel SSH). Une conversation par connexion.
 
 Protocole page <-> relais (WebSocket) :
-- page -> relais, texte : {"type": "debut", "langue": "fr"|"en"} une fois au départ ;
+- page -> relais, texte : {"type": "debut", "langue": "fr"|"en", "oeuvre": "buste"|"charles7"} une fois
+  au départ (« oeuvre » absent : le buste ; œuvre hors de la liste OEUVRES : erreur, conversation refusée) ;
 - page -> relais, binaire : son du micro, int16 mono 24 kHz (paquets de 1920 échantillons conseillés) ;
 - relais -> page, binaire : voix de la statue, int16 mono 24 kHz ;
 - relais -> page, texte : {"type": "pret"}, {"type": "texte", "delta": "..."}, {"type": "fin_reponse"},
@@ -32,25 +33,37 @@ SR = 24000
 TRAME = 1920
 UNMUTE = os.environ.get("UNMUTE_URL", "ws://127.0.0.1:80/api/v1/realtime")
 CONSIGNE = Path(os.environ.get("CONSIGNE", "/root/statues/instructions.md"))
-VOIX = "cml-tts/fr/1406_1028_000009-0003_enhanced.wav"
+# Consignes des autres œuvres : copies de personnage/consignes/*.md (assemblées par outils/personnage/assembler.py).
+CONSIGNES = Path(os.environ.get("CONSIGNES", "/root/statues/consignes"))
+# Liste fixée : la page ne choisit qu'un nom d'œuvre, jamais un chemin de fichier ni une voix.
+OEUVRES = {
+    "buste": (CONSIGNE, "cml-tts/fr/1406_1028_000009-0003_enhanced.wav"),
+    "charles7": (CONSIGNES / "charles7.md", "cml-tts/fr/4193_3103_000004-0001_enhanced.wav"),
+}
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 log = logging.getLogger("relais")
 
 
-def consigne() -> str:
-    return CONSIGNE.read_text().split("\n---\n", 1)[1].strip()
+def consigne(chemin: Path) -> str:
+    return chemin.read_text(encoding="utf-8").split("\n---\n", 1)[1].strip()
 
 
 async def conversation(page):
     debut = json.loads(await page.recv())
     langue = "en" if debut.get("langue") == "en" else "fr"
-    log.info("nouvelle conversation (%s)", langue)
+    oeuvre = debut.get("oeuvre", "buste")
+    if oeuvre not in OEUVRES:
+        log.info("œuvre inconnue refusée : %r", oeuvre)
+        await page.send(json.dumps({"type": "erreur", "message": "œuvre inconnue"}))
+        return
+    chemin, voix = OEUVRES[oeuvre]
+    log.info("nouvelle conversation (%s, %s)", oeuvre, langue)
     async with websockets.connect(UNMUTE, subprotocols=[websockets.Subprotocol("realtime")],
                                   max_size=None) as unmute:
         await unmute.send(json.dumps({"type": "session.update", "session": {
-            "instructions": {"type": "statue", "text": consigne(), "language": langue},
-            "voice": VOIX, "allow_recording": False}}))
+            "instructions": {"type": "statue", "text": consigne(chemin), "language": langue},
+            "voice": voix, "allow_recording": False}}))
         await page.send(json.dumps({"type": "pret"}))
 
         async def vers_unmute():
