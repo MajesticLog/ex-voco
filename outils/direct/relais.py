@@ -83,6 +83,17 @@ async def conversation(page):
                         await unmute.send(json.dumps({"type": "input_audio_buffer.append",
                                                       "audio": base64.b64encode(octets).decode()}))
 
+        # Journal de test (Zoé, 2026-12-07) : ce qu'Unmute a compris du visiteur (« entendu ») et ce que l'œuvre
+        # a répondu (« dit »), une ligne par tour, pour diagnostiquer les incompréhensions. Contient les phrases
+        # des testeurs : effacer relais.log après les tests.
+        entendu, dit = [], []
+
+        def noter():
+            if entendu:
+                log.info("entendu : %s", " ".join(entendu).strip()); entendu.clear()
+            if dit:
+                log.info("dit : %s", " ".join(dit).strip()); dit.clear()
+
         async def vers_page():
             lecteur = sphn.OpusStreamReader(SR)
             async for brut in unmute:
@@ -93,12 +104,19 @@ async def conversation(page):
                     if pcm.size:
                         await page.send((np.clip(pcm, -1, 1) * 32767).astype(np.int16).tobytes())
                 elif t == "response.text.delta":
+                    if entendu: noter()
+                    dit.append(m["delta"])
                     await page.send(json.dumps({"type": "texte", "delta": m["delta"]}))
                 elif t == "response.audio.done":
+                    noter()
                     await page.send(json.dumps({"type": "fin_reponse"}))
                 elif t == "unmute.interrupted_by_vad":
+                    if dit: dit.append(" [interrompue]")
+                    noter()
                     await page.send(json.dumps({"type": "interrompue"}))
                 elif t == "conversation.item.input_audio_transcription.delta":
+                    if dit: noter()
+                    entendu.append(m["delta"])
                     await page.send(json.dumps({"type": "ecoute", "delta": m["delta"]}))
                 elif t == "error":
                     await page.send(json.dumps({"type": "erreur", "message": m["error"]["message"]}))
@@ -107,6 +125,7 @@ async def conversation(page):
         _, en_cours = await asyncio.wait(taches, return_when=asyncio.FIRST_COMPLETED)
         for t in en_cours:
             t.cancel()
+        noter()
     log.info("conversation terminée")
 
 
