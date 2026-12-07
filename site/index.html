@@ -396,6 +396,24 @@ window.ui = (() => {
   const parler = document.getElementById("parler"), menu = document.getElementById("questions");
   const etatDirect = document.getElementById("etat-direct");
   let nom = null;
+  // Salut : si le visiteur n'a pas cliqué sur « Parler » 10 s après l'ouverture du tableau, l'œuvre le salue une fois
+  // (vidéo salut_LANGUE, avec sa voix ; outils/tableaux/produire_visages.py). « Parler » ou le retour l'annulent.
+  // ?salut=MS change le délai (tests). Sans geste préalable du visiteur (lien direct), le navigateur peut refuser le son :
+  // le salut est alors simplement sauté.
+  const DELAI_SALUT = Number(r.get("salut") ?? 10000);
+  let minuteurSalut = null, salue = false;
+  function annulerSalut() {
+    clearTimeout(minuteurSalut); minuteurSalut = null;
+    if (salue) { salue = false; taire(); visage.muted = true; visage.loop = true; }
+  }
+  function saluer() {
+    minuteurSalut = null;
+    if (conv.actif || ui.ecran !== "tableau" || ui.oeuvre !== nom) return;
+    salue = true;
+    visage.muted = false; visage.loop = false;
+    visage.src = `${OEUVRES[nom].dossier}salut_${ui.langue}.${EXTENSION}`;
+    visage.play().catch(() => annulerSalut()); // son refusé (pas de geste) ou vidéo absente
+  }
 
   async function ouvrir(oeuvre) {
     nom = oeuvre;
@@ -408,7 +426,9 @@ window.ui = (() => {
     img.alt = ui.t(oeuvre);
     visage.removeAttribute("src");
     etatDirect.hidden = true;
+    annulerSalut();
     ui.montrer("tableau", oeuvre);
+    minuteurSalut = setTimeout(saluer, DELAI_SALUT);
   }
   function rafraichir() {
     if (ui.ecran !== "tableau") return;
@@ -425,6 +445,7 @@ window.ui = (() => {
     etat: (cle, detail = "") => { etatDirect.hidden = false; etatDirect.textContent = ui.t(cle) + detail; },
     textes: { micro: "micro-seul", indisponible: "indisponible-seul" },
     avant: () => {
+      annulerSalut();
       // Une des vidéos, tirée au sort pour cette conversation : les lèvres bougent sans suivre les mots exacts.
       const n = 1 + Math.floor(Math.random() * OEUVRES[nom].videos);
       visage.src = `${OEUVRES[nom].dossier}parle_${n}.${EXTENSION}`;
@@ -432,10 +453,11 @@ window.ui = (() => {
     },
     apres: (effacer) => { taire(); if (effacer) etatDirect.hidden = true; rafraichir(); },
   });
-  window.__tableau = { conv, visage }; // pour les tests (outils/tests/tester_tableau.py)
+  window.__tableau = { conv, visage, get salue() { return salue; } }; // pour les tests (outils/tests/tester_tableau.py)
 
   // Visage : montré seulement une fois la lecture partie (pas d'image noire), caché dès que la voix se tait.
-  visage.addEventListener("playing", () => { if (conv.parle || conv.mesurer()) visage.classList.add("parle"); });
+  visage.addEventListener("playing", () => { if (salue || conv.parle || conv.mesurer()) visage.classList.add("parle"); });
+  visage.addEventListener("ended", () => { if (salue) annulerSalut(); });
   function boucle() {
     requestAnimationFrame(boucle);
     if (!conv.actif || ui.ecran !== "tableau") return;
@@ -452,7 +474,7 @@ window.ui = (() => {
   for (const o in OEUVRES) document.getElementById(`o-${o}`).onclick = () => ouvrir(o);
   ui.surLangue(rafraichir);
   ui.surEcran(rafraichir);
-  ui.surRetour(() => { if (conv.actif) conv.terminer(); taire(); });
+  ui.surRetour(() => { annulerSalut(); if (conv.actif) conv.terminer(); taire(); });
   if (OEUVRES[r.get("ecran")]) ouvrir(r.get("ecran"));
 })();
 </script>
@@ -647,8 +669,29 @@ if (PROJECTION) {
     },
   });
   window.__direct = direct; // pour les tests (outils/tests/tester_direct.py)
+  // Salut : 10 s après l'arrivée sur la scène, si le visiteur n'a cliqué ni sur « Parler » ni sur une question, le
+  // reliquaire le salue une fois par visite (projection/salut_LANGUE, contenu/reponses.md). ?salut=MS : délai (tests).
+  // Son refusé par le navigateur (pas de geste du visiteur) : salut sauté.
+  const DELAI_SALUT = Number(reglages.get("salut") ?? 10000);
+  let minuteurSalut = null, visite = false;
+  function annulerSalut() { clearTimeout(minuteurSalut); minuteurSalut = null; }
+  ui.surEcran(() => {
+    if (ui.ecran === "scene" && !visite) {
+      visite = true;
+      minuteurSalut = setTimeout(() => {
+        minuteurSalut = null;
+        if (direct.actif || ui.ecran !== "scene" || !video.paused) return;
+        video.muted = false; video.loop = false;
+        video.src = `projection/salut_${ui.langue}.${EXTENSION}`;
+        video.play().catch(() => finir());
+      }, DELAI_SALUT);
+    }
+  });
+  ui.surRetour(() => { annulerSalut(); visite = false; });
+  menu.addEventListener("click", annulerSalut);
   parler.addEventListener("click", () => {
     if (ui.oeuvre !== "buste") return; // le bouton sert aussi aux tableaux
+    annulerSalut();
     direct.actif ? direct.terminer() : direct.commencer();
   });
   ui.surLangue(afficherQuestions);

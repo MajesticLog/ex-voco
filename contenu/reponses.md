@@ -51,3 +51,15 @@ This quartz crystal was meant to allow a relic to be seen without opening me up.
 **I have a headache…**
 
 Oh, a headache. That is certainly not a pleasant affliction. In the past, people often turned to herbal remedies and prayers for such discomfort. You should definitely seek advice from a modern physician first. Or, if you prefer the ancient ways, perhaps you could address the pain to Saint Denis.
+
+## salut_fr
+
+**(salut, joué si le visiteur n'a pas cliqué sur « Parler » après 10 secondes ; texte validé par Zoé le 2026-12-07)**
+
+Bonjour. Je suis un reliquaire en bois du quinzième siècle. Appuyez sur Parler si vous voulez me poser une question.
+
+## salut_en
+
+**(greeting, played if the visitor has not clicked "Talk" after 10 seconds; text validated by Zoé on 2026-12-07)**
+
+Hello. I am a wooden reliquary from the fifteenth century. Press Talk if you would like to ask me a question.

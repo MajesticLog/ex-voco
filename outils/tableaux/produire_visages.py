@@ -8,7 +8,9 @@ que pour le mouvement des lèvres ; des phrases variées donnent des mouvements 
 Étapes, pour OEUVRE décrite dans OEUVRES ci-dessous :
 1. cadrage du visage sur site/tableaux/OEUVRE/tableau.jpg (outils/tableaux/cadrer.py) -> essais/tableaux/site_OEUVRE/ ;
 2. pour chaque phrase : voix Pocket TTS, vidéo AURA sur le cadrage (mêmes réglages que produire.py) ;
-3. recomposition (outils/tableaux/recomposer.py) -> site/tableaux/OEUVRE/parle_N.mp4 / .webm et visage.json.
+3. recomposition (outils/tableaux/recomposer.py) -> site/tableaux/OEUVRE/parle_N.mp4 / .webm et visage.json ;
+4. saluts (« saluts » ci-dessous) : même chaîne, avec le son remis sur le carré du visage -> salut_LANGUE.mp4 / .webm,
+   joués par la page si le visiteur n'a pas cliqué sur « Parler » après 10 secondes.
 Une étape déjà faite (fichier présent) est sautée. Bibliothèque standard seulement.
 """
 
@@ -35,6 +37,13 @@ OEUVRES = {
             ("english", "I am a portrait, painted in oil on an oak panel. Today I hang in the Louvre, in Paris, "
                         "and people look at me all day long."),
         ],
+        # Textes validés par Zoé le 2026-12-07.
+        "saluts": {
+            "fr": "Bonjour. Je suis le portrait du roi Charles sept, peint par Jean Fouquet. "
+                  "Appuyez sur Parler si vous voulez me poser une question.",
+            "en": "Hello. I am the portrait of King Charles the Seventh, painted by Jean Fouquet. "
+                  "Press Talk if you would like to ask me a question.",
+        },
     },
 }
 
@@ -56,11 +65,14 @@ if not cadre.exists():
                     *map(str, conf["cadre"] or ())], check=True, env=env, cwd=RACINE)
 voix = next(VOIX.glob(f"*/{conf['voix']}"))
 
-for n, (langue, phrase) in enumerate(conf["phrases"], 1):
-    sortie = site / f"parle_{n}.webm"
+LANGUES = {"fr": "french", "en": "english"}
+travaux = [(f"parle_{n}", langue, phrase) for n, (langue, phrase) in enumerate(conf["phrases"], 1)]
+travaux += [(f"salut_{l}", LANGUES[l], phrase) for l, phrase in conf.get("saluts", {}).items()]
+for nom, langue, phrase in travaux:
+    sortie = site / f"{nom}.webm"
     if sortie.exists():
         continue
-    dossier = travail / f"parle_{n}"
+    dossier = travail / nom
     dossier.mkdir(exist_ok=True)
     for f in ("cadre.png", "cadre.json"):
         shutil.copy(travail / f, dossier / f)
@@ -73,8 +85,13 @@ for n, (langue, phrase) in enumerate(conf["phrases"], 1):
                         str(cadre), str(wav), str(mp4), "--bf16", "--vae1"], check=True, env=env_aura, cwd=OUTILS)
     subprocess.run([*MP, str(RACINE / "outils/tableaux/recomposer.py"), str(tableau), str(dossier)],
                    check=True, env=env, cwd=RACINE)
-    for ext in ("mp4", "webm"):
-        shutil.copy(dossier / f"visage.{ext}", site / f"parle_{n}.{ext}")
+    if nom.startswith("salut"):  # le salut garde sa voix : on la remet sur le carré du visage
+        for ext, audio in (("mp4", "aac"), ("webm", "libopus")):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(dossier / f"visage.{ext}"), "-i", str(wav), "-map", "0:v",
+                            "-map", "1:a", "-c:v", "copy", "-c:a", audio, "-shortest", str(site / f"{nom}.{ext}")], check=True)
+    else:
+        for ext in ("mp4", "webm"):
+            shutil.copy(dossier / f"visage.{ext}", site / f"{nom}.{ext}")
     shutil.copy(dossier / "visage.json", site / "visage.json")
-    print(f"{oeuvre} : parle_{n} prêt", flush=True)
+    print(f"{oeuvre} : {nom} prêt", flush=True)
 print("fini")

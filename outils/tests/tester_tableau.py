@@ -9,7 +9,9 @@ Chromium et Firefox, bureau et téléphone. Vérifie :
   « Arrêter » ;
 - anglais : légende en anglais, le relais reçoit « en » ;
 - relais injoignable : message « indisponible », pas de réponses enregistrées ;
-- le buste n'a pas changé : retour, buste, « Parler » -> le relais reçoit « buste », vidéo AURA muette.
+- le buste n'a pas changé : retour, buste, « Parler » -> le relais reçoit « buste », vidéo AURA muette ;
+- salut (délai réduit par ?salut=1500) : le tableau salue avec le son, une seule fois, visage montré puis caché ;
+  « Parler » cliqué avant le délai : pas de salut ; buste : salut avec le son, coupé par « Parler ».
 Relève les erreurs de console. Captures dans SORTIE_DOSSIER.
 
     uv run --system-certs --with playwright --with websockets python outils/tests/tester_tableau.py SORTIE_DOSSIER
@@ -196,6 +198,41 @@ with sync_playwright() as pw:
                 page.click("#parler")
                 page.wait_for_timeout(500)
                 notes.append("anglais")
+                # Salut du tableau : ouvert depuis l'accueil (geste du visiteur), délai réduit.
+                page.goto(f"{HOTE}/site/index.html?salut=1500&{R}")
+                page.click("#o-charles7")
+                page.wait_for_function("window.__tableau.salue && !window.__tableau.visage.paused && "
+                                       "!window.__tableau.visage.muted && window.__tableau.visage.currentTime > 0.5 && "
+                                       "document.getElementById('t-visage').classList.contains('parle') && "
+                                       "window.__tableau.visage.src.includes('salut_fr')", timeout=10000, polling=50)
+                page.screenshot(path=str(sortie / f"{nom}_{fmt}_salut.png"))
+                page.wait_for_function("!window.__tableau.salue && window.__tableau.visage.paused && "
+                                       "!document.getElementById('t-visage').classList.contains('parle')",
+                                       timeout=20000, polling=100)
+                page.wait_for_timeout(2500)
+                assert not page.evaluate("window.__tableau.salue") and page.evaluate("window.__tableau.visage.paused"),                     "salut rejoué"
+                notes.append("salut du tableau, une fois")
+                # « Parler » avant le délai : pas de salut.
+                page.goto(f"{HOTE}/site/index.html?salut=1500&{R}")
+                page.click("#o-charles7")
+                page.click("#parler")
+                page.wait_for_timeout(2500)
+                assert not page.evaluate("window.__tableau.salue") and                     "salut" not in page.evaluate("window.__tableau.visage.src"), "salut malgré « Parler »"
+                page.click("#parler")
+                page.wait_for_timeout(500)
+                notes.append("pas de salut après « Parler »")
+                # Salut du buste, coupé par « Parler ».
+                page.goto(f"{HOTE}/site/index.html?salut=1500&{R}")
+                page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
+                page.click("#buste")
+                page.wait_for_function("window.__video.src.includes('salut_fr') && !window.__video.paused && "
+                                       "!window.__video.muted && window.__video.currentTime > 0.5", timeout=10000, polling=50)
+                page.click("#parler")
+                page.wait_for_function("window.__direct.journal.some((e) => e[1] === 'pret')", timeout=20000, polling=100)
+                assert page.evaluate("window.__video.paused || window.__video.muted"), "salut du buste pas coupé"
+                page.click("#parler")
+                page.wait_for_timeout(500)
+                notes.append("salut du buste, coupé par « Parler »")
                 # Relais injoignable.
                 page.goto(f"{HOTE}/site/index.html?ecran=charles7&relais={INJOIGNABLE}")
                 page.wait_for_selector("#tableau", state="visible", timeout=10000)
