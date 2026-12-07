@@ -38,11 +38,17 @@ def gamma(chemin, g, sortie):
 
 
 essais = []
-for nom, voix, variante, g in (("fayoum", "h", "eclairci", 0.55), ("petrus_christus", "f", "assombri", 1.9)):
-    origine = TABLEAUX / nom / "cadre.png"
-    autre = gamma(origine, g, SORTIES / f"{nom}_{variante}.png")
-    essais += [(nom, "origine", origine, voix, s) for s in (1, 2, 3)]
-    essais += [(nom, variante, autre, voix, s) for s in (42, 1, 2, 3)]
+if len(sys.argv) > 1:
+    # Option (2026-12-07) : autres graines pour un tableau, pour garder la vidéo où la tête bouge le moins.
+    #   ... aura_variantes.py NOM VOIX GRAINE [GRAINE ...]   (ex. joconde f 1 2 3)
+    nom, voix, *graines = sys.argv[1:]
+    essais = [(nom, "origine", TABLEAUX / nom / "cadre.png", voix, int(s)) for s in graines]
+else:
+    for nom, voix, variante, g in (("fayoum", "h", "eclairci", 0.55), ("petrus_christus", "f", "assombri", 1.9)):
+        origine = TABLEAUX / nom / "cadre.png"
+        autre = gamma(origine, g, SORTIES / f"{nom}_{variante}.png")
+        essais += [(nom, "origine", origine, voix, s) for s in (1, 2, 3)]
+        essais += [(nom, variante, autre, voix, s) for s in (42, 1, 2, 3)]
 
 aura = Aura("aura-1.3b", text_encoder_device="cpu", dit_dtype=torch.bfloat16, vae_decode_group=1)
 for nom, variante, image, voix, graine in essais:

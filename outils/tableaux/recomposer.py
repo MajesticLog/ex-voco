@@ -39,6 +39,13 @@ DETAIL = 5.0  # 2,0 essayé : seules les fissures les plus fines revenaient ; ra
 # l'écart-type dans l'ovale. Seuils fixes (8 et 20) essayés d'abord : la Joconde, qui bouge partout, perdait tout le détail.
 FORT_BAS, FORT_HAUT = 90, 99
 MOUV_BAS, MOUV_HAUT = 1.5, 6.0  # écart-type dans le temps (niveaux de gris 0-255) : sous BAS, tableau ; au-dessus de HAUT, vidéo
+# Zones « vidéo seule » (bug du 2026-12-07 : la Joconde montrait la bouche de Léonard au-dessus de la bouche animée) :
+# autour des lèvres (élargi, surtout vers le menton) et des yeux, ni pixels ni texture du tableau d'origine.
+LEVRES = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185]  # comme stabiliser.py
+YEUX_CONTOURS = [[33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246],
+                 [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]]
+MARGE_BOUCHE = 0.35  # marge autour des lèvres, en largeur de bouche ; vers le bas : le double
+MARGE_OEIL = 0.35  # marge autour de chaque œil, en largeur d'œil
 
 tableau, dossier = Path(sys.argv[1]), Path(sys.argv[2])
 cadre, video, stable = dossier / "cadre.png", dossier / "cadre.mp4", dossier / "stable.mp4"
@@ -93,6 +100,24 @@ fort_bas, fort_haut = np.percentile(ecart[masque > 0.5], [FORT_BAS, FORT_HAUT])
 garder_detail = (1 - np.clip((ecart - fort_bas) / (fort_haut - fort_bas), 0, 1))[..., None]
 print(f"détail du tableau retiré au-dessus d'un écart-type de {fort_bas:.1f} (entièrement à {fort_haut:.1f})")
 poids = cv2.GaussianBlur(masque * mouvement, (0, 0), c / 200)[..., None]
+
+# 3d. Zones vidéo seule : bouche (marge doublée vers le menton) et yeux.
+zones = np.zeros((c, c), np.float32)
+levres = pts[LEVRES]
+lb = levres[:, 0].max() - levres[:, 0].min()
+m = MARGE_BOUCHE * lb
+x_min, y_min = levres.min(0)
+x_max, y_max = levres.max(0)
+cv2.ellipse(zones, (int((x_min + x_max) / 2), int((y_min + y_max) / 2 + m / 2)),
+            (int((x_max - x_min) / 2 + m), int((y_max - y_min) / 2 + 1.5 * m)), 0, 0, 360, 1.0, -1)
+for contour in YEUX_CONTOURS:
+    oeil = pts[contour]
+    lo = oeil[:, 0].max() - oeil[:, 0].min()
+    (cx, cy), (ex, ey) = oeil.mean(0), (oeil.max(0) - oeil.min(0)) / 2
+    cv2.ellipse(zones, (int(cx), int(cy)), (int(ex + MARGE_OEIL * lo), int(ey + MARGE_OEIL * lo)), 0, 0, 360, 1.0, -1)
+zones = cv2.GaussianBlur(zones, (0, 0), c / 80)[..., None]
+poids = np.maximum(poids, zones)
+garder_detail = garder_detail * (1 - zones)
 cv2.imwrite(str(dossier / "masque.png"), (poids[..., 0] * 255).astype(np.uint8))
 cv2.imwrite(str(dossier / "detail.png"), (garder_detail[..., 0] * 255).astype(np.uint8))  # où la texture du tableau est gardée (blanc)
 print(f"part du cadrage prise dans la vidéo : {poids.mean() * 100:.1f} % (dans l'ovale : "
