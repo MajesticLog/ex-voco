@@ -49,6 +49,8 @@ TABLEAUX = {
     # Même portrait que « fayoum », en haute définition : photo de Sailko au Brooklyn Museum, Wikimedia Commons,
     # CC BY-SA 3.0 (choisie par Zoé le 2026-12-07). Clignera-t-il avec plus de détail sur les yeux ?
     "fayoum_hd": ("Fayoum_homme_Commons_Sailko.jpg", "h"),
+    # Femme au manteau bleu, Met 2013.438, image du Met (Open Access, CC0) via Commons (demandée par Zoé, 2026-12-07).
+    "fayoum_femme": ("Fayoum_femme_MET_DP310140.jpg", "f"),
 }
 # Cadrages à la main (x, y, côté) quand MediaPipe ne trouve pas le visage.
 CADRES_MANUELS = {"pisanello": (168, 60, 672), "theoderich": (95, 30, 600)}  # theoderich : MediaPipe ne trouve pas ce visage très sombre

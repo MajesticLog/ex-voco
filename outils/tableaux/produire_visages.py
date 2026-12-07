@@ -66,6 +66,32 @@ OEUVRES = {
                   "Press Talk if you would like to ask me a question.",
         },
     },
+    # Fayoum : vidéos muettes d'abord, avec une voix provisoire (elle ne sert qu'au mouvement des lèvres) ;
+    # voix définitive et saluts quand Zoé aura choisi (2026-12-07).
+    "fayoum_homme": {
+        "voix": "cml-tts/fr/7601_7727_000062-0001_enhanced.wav",  # provisoire
+        "cadre": None,
+        "phrases": [
+            ("french", "Je suis un portrait peint à l'encaustique sur un panneau de bois. "
+                       "On ne connaît ni mon peintre, ni le nom de l'homme que je représente."),
+            ("french", "J'ai près de mille neuf cents ans. Mon bois est abîmé sur les bords, "
+                       "mais on voit encore la couronne dorée dans ses cheveux."),
+            ("english", "I am a portrait painted in encaustic on a wooden panel. "
+                        "Today I am kept at the Brooklyn Museum, in New York."),
+        ],
+    },
+    "fayoum_femme": {
+        "voix": "cml-tts/fr/12080_11650_000047-0001_enhanced.wav",  # provisoire
+        "cadre": None,
+        "phrases": [
+            ("french", "Je suis un portrait peint à l'encaustique sur un panneau de bois, "
+                       "au temps de l'empereur Néron. On ne connaît pas le nom de la femme que je représente."),
+            ("french", "Elle porte un manteau bleu, des boucles d'oreilles et un collier dorés. "
+                       "Voulez-vous savoir où je suis conservé ?"),
+            ("english", "I am a portrait painted in encaustic on a wooden panel. "
+                        "Today I am kept at the Metropolitan Museum, in New York."),
+        ],
+    },
     "pisanello": {
         "voix": "cml-tts/fr/12205_11650_000004-0002_enhanced.wav",  # choisie par Zoé le 2026-12-07
         "cadre": None,
