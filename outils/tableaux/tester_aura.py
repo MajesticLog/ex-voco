@@ -42,9 +42,15 @@ TABLEAUX = {
     # Ajoutés par Zoé (2026-12-07) pour l'enquête sur les clignements : personnes à peau foncée.
     "mostaert": ("African_man_portrait_Mostaert.jpg", "h"),
     "theoderich": ("Meister_Theoderich_von_Prag_024.jpg", "h"),
+    # Cadrage large (2026-12-07) : visages déformés avec le cadrage serré ; la version brute n'est pas refaite.
+    "joconde_large": ("03271.jpg", "f"),
+    "bronzino_large": ("Agnolo_Bronzino_-_Maria_(di_Cosimo_I)_de'_Medici.jpg", "f"),
+    "petrus_christus_large": ("Petrus_Christus_-_Portrait_of_a_Young_Woman_-_Google_Art_Project.jpg", "f"),
 }
 # Cadrages à la main (x, y, côté) quand MediaPipe ne trouve pas le visage.
 CADRES_MANUELS = {"pisanello": (168, 60, 672), "theoderich": (95, 30, 600)}  # theoderich : MediaPipe ne trouve pas ce visage très sombre
+# Facteur de cadrage (côté du carré / hauteur du visage) quand il diffère de celui de cadrer.py (2,2).
+FACTEURS = {"joconde_large": 3.5, "bronzino_large": 3.5, "petrus_christus_large": 3.5}
 choisis = sys.argv[1:] or list(TABLEAUX)
 
 env = dict(os.environ)
@@ -70,12 +76,13 @@ for nom in choisis:
     if not cadre.exists():
         r = subprocess.run(["uv", "run", "--system-certs", "--python", "3.12", "--with", "mediapipe",
                             "--with", "opencv-python-headless", "python", str(RACINE / "outils/tableaux/cadrer.py"),
-                            str(image), str(cadre), *map(str, CADRES_MANUELS.get(nom, ()))], env=dict(env, PYTHONIOENCODING="utf-8"), cwd=RACINE)
+                            str(image), str(cadre), *map(str, CADRES_MANUELS.get(nom, ())),
+                            *(["--facteur", str(FACTEURS[nom])] if nom in FACTEURS else [])], env=dict(env, PYTHONIOENCODING="utf-8"), cwd=RACINE)
         if r.returncode != 0:
             print("   pas de cadrage : seule la version brute sera faite", flush=True)
     for version, source in (("brut", image), ("cadre", cadre)):
         mp4 = dossier / f"{version}.mp4"
-        if mp4.exists() or not source.exists():
+        if mp4.exists() or not source.exists() or (version == "brut" and nom in FACTEURS):
             continue
         t0 = time.time()
         subprocess.run(["uv", "run", "--system-certs", "--project", "aura", "python", "essai_memoire.py",
