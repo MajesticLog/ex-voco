@@ -74,11 +74,13 @@ with sync_playwright() as pw:
                 page.click("#parler")
                 page.wait_for_function(f"({compter})('pret') > 0", timeout=20000, polling=100)
                 notes.append("connecté")
-                # Salutation : la voix arrive, le visage s'anime (vidéo AURA muette en boucle).
-                page.wait_for_function("window.__direct.sources.size > 0", timeout=20000, polling=50)
-                page.wait_for_function("!window.__video.paused && window.__video.muted && window.__video.currentTime > 0.5",
+                # Première réponse : l'œuvre ne parle plus en premier (Unmute modifié, 2026-12-07) : elle répond à la
+                # parole du micro simulé (Chromium), ou relance après 10 s de silence (Firefox). Le visage s'anime.
+                page.wait_for_function("window.__direct.sources.size > 0", timeout=40000, polling=50)
+                # Réponse parfois très courte (« Je suis là. ») ou coupée : on vérifie que la vidéo muette a joué.
+                page.wait_for_function("window.__video.muted && window.__video.played.length > 0 && window.__video.currentTime > 0",
                                        timeout=10000, polling=50)
-                notes.append("salutation, visage animé")
+                notes.append("première réponse, visage animé")
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_parle.png"))
                 page.wait_for_function(f"({compter})('fin_reponse') > 0", timeout=30000, polling=100)
                 page.wait_for_function("window.__video.paused", timeout=5000, polling=50)

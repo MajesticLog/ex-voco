@@ -71,7 +71,7 @@ with wave.open(str(VOIX)) as w:
 async def conversation(page):
     debut = json.loads(await page.recv())
     recus.append(debut)
-    if debut.get("oeuvre", "buste") not in ("buste", "charles7", "mostaert", "pisanello"):
+    if debut.get("oeuvre", "buste") not in ("buste", "charles7", "mostaert", "pisanello", "fayoum_homme", "fayoum_femme"):
         await page.send(json.dumps({"type": "erreur", "message": "œuvre inconnue"}))
         return
     await page.send(json.dumps({"type": "pret"}))
@@ -174,20 +174,20 @@ with sync_playwright() as pw:
                 page.wait_for_function("document.getElementById('t-visage').classList.contains('parle') && "
                                        "!window.__tableau.visage.paused && window.__tableau.visage.currentTime > 0.5",
                                        timeout=10000, polling=50)
-                assert page.inner_text("#etat-direct") == "L'œuvre parle…", page.inner_text("#etat-direct")
+                assert not page.is_visible("#etat-direct"), f"état affiché : {page.inner_text('#etat-direct')}"  # plus d'« écoute »/« parle »
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_parle.png"))
                 notes.append("relais : charles7 fr ; visage animé")
                 page.wait_for_function(f"({compter})('fin_reponse') > 0", timeout=20000, polling=100)
                 page.wait_for_function("!document.getElementById('t-visage').classList.contains('parle') && "
                                        "window.__tableau.visage.paused", timeout=5000, polling=50)
-                assert page.inner_text("#etat-direct") == "L'œuvre écoute…"
+                assert not page.is_visible("#etat-direct"), "état affiché au silence"
                 notes.append("visage caché au silence")
                 page.click("#parler")  # « Arrêter »
                 page.wait_for_timeout(300)
                 assert not page.evaluate("window.__tableau.conv.actif") and page.inner_text("#parler") == "Parler", "arrêt"
                 notes.append("arrêt")
                 # Les autres tableaux : même vue, leur image, leur visage, leur nom envoyé au relais.
-                for o, peintre in (("mostaert", "Mostaert"), ("pisanello", "Pisanello")):
+                for o, peintre in (("mostaert", "Mostaert"), ("pisanello", "Pisanello"), ("fayoum_homme", "Brooklyn"), ("fayoum_femme", "Metropolitan")):
                     page.click("#retour")
                     assert page.evaluate(f"getComputedStyle(document.querySelector('#o-{o} svg')).display") != "none"
                     ouvrir(page, f"#o-{o}")
@@ -217,7 +217,6 @@ with sync_playwright() as pw:
                     page.click("#parler")
                     page.wait_for_timeout(500)
                     notes.append(f"{o} : visage à {ecart:.1f} px, relais « {o} », visage animé")
-                assert page.locator("#o-fayoum").evaluate("e => e.tagName") == "DIV", "Fayoum cliquable"
                 # Retour, puis le buste : inchangé.
                 page.click("#retour")
                 assert page.is_visible("#accueil"), "retour"
@@ -296,7 +295,7 @@ with sync_playwright() as pw:
                 notes.append("relais absent : message")
             except Exception as e:
                 ok = False
-                notes.append(f"ÉCHEC : {str(e).splitlines()[0]}")
+                notes.append(f"ÉCHEC : {(str(e).splitlines() or [repr(e)])[0]} ({e.__traceback__.tb_lineno})")
             erreurs[:] = [e for e in erreurs if "localhost:8799" not in e]  # échec attendu du relais absent
             absents = [a for a in absents if "favicon" not in a]
             print(f"{nom:8} {fmt:9} {' ; '.join(notes)} ; erreurs console : {len(erreurs)} ; fichiers absents : {len(absents)}")

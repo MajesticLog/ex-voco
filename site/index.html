@@ -21,7 +21,7 @@
   animé (vidéos AURA muettes recomposées sur le tableau : outils/tableaux/produire_visages.py), montré tant que la
   voix de l'œuvre a du volume. Même conversation en direct que le buste (direct.js), avec la consigne et la voix
   du tableau (le relais les choisit d'après le nom de l'œuvre).
-  Paramètres d'adresse : langue=en ; ecran=scene (aller directement à la scène, pour les tests), ecran=charles7, ecran=mostaert, ecran=pisanello (vue d'un tableau) ;
+  Paramètres d'adresse : langue=en ; ecran=scene (aller directement à la scène, pour les tests), ecran=charles7, ecran=mostaert, ecran=pisanello, ecran=fayoum_homme, ecran=fayoum_femme (vue d'un tableau) ;
   pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
 -->
 <style>
@@ -137,10 +137,14 @@
 
   /* Vue d'un tableau : le tableau entier, éclairé sur un mur sombre ; le visage animé posé dessus. */
   #tableau { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 42%, #3b322a, #15120f 72%);
-             padding: calc(var(--liseré) + 80px) calc(var(--liseré) + 40px) calc(var(--liseré) + 190px); }
+             padding: calc(var(--liseré) + 80px) calc(var(--liseré) + 40px) calc(var(--liseré) + 260px); }
   .panneau { position: relative; aspect-ratio: var(--ratio, 0.82);
-             width: min(100%, calc((100dvh - 2 * var(--liseré) - 270px) * var(--ratio, 0.82)));
+             width: min(100%, calc((100dvh - 2 * var(--liseré) - 340px) * var(--ratio, 0.82)));
              box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75); }
+  @media (max-width: 600px) { /* téléphone : la place d'avant suffit */
+    #tableau { padding-bottom: calc(var(--liseré) + 190px); }
+    .panneau { width: min(100%, calc((100dvh - 2 * var(--liseré) - 270px) * var(--ratio, 0.82))); }
+  }
   .panneau img { display: block; width: 100%; height: 100%; }
   /* Le carré du visage : invisible au repos ; bord adouci, pour que la jointure avec l'image ne se voie pas. */
   .panneau video { position: absolute; aspect-ratio: 1; opacity: 0; transition: opacity 0.12s; pointer-events: none;
@@ -155,7 +159,7 @@
                    transform: translate(-50%, -50%) rotate(45deg); }
   .cadre-trait i:nth-child(1) { left: 0; top: 0; } .cadre-trait i:nth-child(2) { left: 100%; top: 0; }
   .cadre-trait i:nth-child(3) { left: 0; top: 100%; } .cadre-trait i:nth-child(4) { left: 100%; top: 100%; }
-  .panneau figcaption { position: absolute; top: 100%; left: 0; right: 0; margin-top: 34px; text-align: center;
+  .panneau figcaption { position: absolute; top: 100%; left: 50%; width: min(max(100%, 36em), 92vw); transform: translateX(-50%); margin-top: 34px; text-align: center;
                         font-size: 0.78em; font-style: italic; color: var(--papier-2); line-height: 1.25; }
 
   /* À propos */
@@ -210,7 +214,8 @@
       <button class="medaillon" id="o-charles7" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_charles7.jpg" aria-hidden="true"></svg><span class="nom" data-t="charles7">Charles&nbsp;VII</span><span class="info" data-t="charles7-info">par Jean Fouquet, XV<sup>e</sup> siècle</span></button>
       <button class="medaillon" id="o-mostaert" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_mostaert.jpg" aria-hidden="true"></svg><span class="nom" data-t="mostaert">Un homme africain</span><span class="info" data-t="mostaert-info">par Jan Mostaert, XVI<sup>e</sup> siècle</span></button>
       <button class="medaillon" id="o-pisanello" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_pisanello.jpg" aria-hidden="true"></svg><span class="nom" data-t="pisanello">Une princesse d'Este</span><span class="info" data-t="pisanello-info">par Pisanello, XV<sup>e</sup> siècle</span></button>
-      <div class="medaillon" id="o-fayoum" data-tech="tech-tableau" data-modeles="bientot"><svg data-lobes="3" data-image="images/vignette_fayoum.jpg" aria-hidden="true"></svg><span class="nom" data-t="fayoum">Portrait du Fayoum</span><span class="info" data-t="fayoum-info">Égypte romaine</span></div>
+      <button class="medaillon" id="o-fayoum_homme" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_fayoum_homme.jpg" aria-hidden="true"></svg><span class="nom" data-t="fayoum_homme">Homme du Fayoum</span><span class="info" data-t="fayoum_homme-info">Égypte romaine, vers 110-140</span></button>
+      <button class="medaillon" id="o-fayoum_femme" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_fayoum_femme.jpg" aria-hidden="true"></svg><span class="nom" data-t="fayoum_femme">Femme du Fayoum</span><span class="info" data-t="fayoum_femme-info">Égypte romaine, 54-68</span></button>
     </div>
     <button class="fleche" id="car-suiv" data-t-label="suivante" aria-label="Œuvre suivante">›</button>
   </div>
@@ -227,7 +232,6 @@
     <span data-t="tech-tableau">Tableau animé</span>
     <span data-t="modeles-3d">Visage peint reconstitué (hypothèse), projeté sur la sculpture et animé par AURA · conversation : Unmute</span>
     <span data-t="modeles-tableau">Visage animé dans l'image par AURA · conversation : Unmute</span>
-    <span data-t="bientot">bientôt</span>
   </div>
   <p class="pied" data-t="pied">Modèles de Kyutai : AURA (visages), Unmute (conversation) · projet personnel</p>
 </section>
@@ -298,6 +302,19 @@
   </ul>
   <p class="note">Source : <a href="https://collections.louvre.fr/ark:/53355/cl010064951">notice du musée du Louvre</a>.
      Le tableau parle en tant que portrait, jamais à la place de la jeune femme.</p>
+  <h3 class="capitales">Les portraits du Fayoum</h3>
+  <ul>
+    <li>Homme du Fayoum : peintre inconnu ; encaustique sur bois, 43,8 × 19,7 cm ; entre 110 et 140 apr. J.-C. ;
+        Brooklyn Museum, New York, 40.386.</li>
+    <li>Femme du Fayoum (femme au manteau bleu) : peintre inconnu ; encaustique sur bois, 38 × 22,3 cm ; 54-68 apr. J.-C.,
+        règne de Néron ; Metropolitan Museum of Art, New York, 2013.438.</li>
+    <li>Les portraits du Fayoum, peints dans l'Égypte romaine, étaient placés sur la momie, au-dessus du visage. On ne
+        sait ni où ces deux panneaux ont été trouvés, ni le nom des personnes représentées.</li>
+  </ul>
+  <p class="note">Sources : données du Brooklyn Museum et du Metropolitan Museum (via Wikimedia Commons) ;
+     <a href="https://www.museivaticani.va/content/museivaticani/fr/collezioni/musei/museo-gregoriano-egizio/sala-ii--costumi-funerari-dellantico-egitto/ritratto-del-fayum-di-giovane-uomo.html">musées du Vatican</a> ;
+     <a href="https://www.getty.edu/publications/mummy-portraits-2/02/">Getty (APPEAR)</a>.
+     Les tableaux parlent en tant que portraits, jamais à la place des personnes représentées.</p>
   <h3 class="capitales">Ce qui est reconstitué</h3>
   <p>Le visage peint projeté sur le bois est une reconstitution hypothétique, générée par un modèle d'image
      (Qwen-Image-Edit) qui n'est pas de Kyutai. Ce que dit le buste vient de sa notice ; il précise quand on ne sait pas.</p>
@@ -324,8 +341,9 @@
     <li>Image du portrait d'un homme africain : Rijksmuseum, domaine public (via Wikimedia Commons).</li>
     <li>Image du portrait d'une princesse d'Este : Wikimedia Commons (Pisanello 016.jpg, The Yorck Project),
         reproduction d'une œuvre du domaine public.</li>
-    <li>Vignette du portrait du Fayoum : d'après une photo de Sailko (Wikimedia Commons), CC BY-SA 3.0 ; la vignette
-        est diffusée sous la même licence.</li>
+    <li>Image de l'homme du Fayoum : photo de Sailko (Wikimedia Commons), CC BY-SA 3.0 ; l'image recadrée, la vignette
+        et les vidéos qui en dérivent sont diffusées sous la même licence.</li>
+    <li>Image de la femme du Fayoum : Metropolitan Museum of Art, Open Access, CC0 (via Wikimedia Commons).</li>
     <li>Voix : voix de Kyutai (kyutai/tts-voices, jeu CML-TTS), CC BY 4.0.</li>
     <li>Chapelle de Santa Fe de Montfred : medieval.cat · Patrimoni 3D, CC BY 4.0 (modifiée).</li>
     <li>Polices : Pirata One, Cormorant Garamond (SIL Open Font License).</li>
@@ -393,13 +411,13 @@ window.ui = (() => {
   const EN = { apropos: "About", devise: "Works of art speak again. Talk to them to discover their story.",
     "tech-3d": "3D sculpture · projection mapping", "tech-tableau": "Animated painting",
     "modeles-3d": "Imagined painted face (an artist's view), projected onto the sculpture and animated by AURA · conversation: Unmute",
-    "modeles-tableau": "Face animated within the image by AURA · conversation: Unmute", "fayoum-info": "Roman Egypt",
+    "modeles-tableau": "Face animated within the image by AURA · conversation: Unmute", "fayoum_homme-info": "Roman Egypt, c. 110-140", "fayoum_femme-info": "Roman Egypt, 54-68",
     precedente: "Previous work", suivante: "Next work",
     question: "Who would you like to talk to?", buste: "Polychrome wooden reliquary", "buste-info": "15th century",
     charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century", 
     mostaert: "An African man", "mostaert-info": "by Jan Mostaert, 16th century",
     pisanello: "A princess of the House of Este", "pisanello-info": "by Pisanello, 15th century",
-    fayoum: "Fayum portrait", bientot: "coming soon", eveil: "The reliquary is waking up…", retour: "‹ Works",
+    fayoum_homme: "Man from the Fayum", fayoum_femme: "Woman from the Fayum", eveil: "The reliquary is waking up…", retour: "‹ Works",
     pied: "Kyutai models: AURA (faces), Unmute (conversation) · personal project",
     "indice-3d": "Drag to move around the bust",
     parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
@@ -408,14 +426,18 @@ window.ui = (() => {
     "micro-seul": "microphone refused.", "indisponible-seul": "Conversation unavailable for now.",
     "legende-charles7": "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
     "legende-mostaert": "Jan Jansz Mostaert, <i>Portrait of an African Man (Christophle le More?)</i>, c. 1525-1530, Rijksmuseum<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
-    "legende-pisanello": "Pisanello, <i>Portrait of a Princess of the House of Este</i>, 1425-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)" };
+    "legende-pisanello": "Pisanello, <i>Portrait of a Princess of the House of Este</i>, 1425-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
+    "legende-fayoum_homme": "Unknown painter, <i>Fayum Portrait of a Man</i>, between 110 and 140, Brooklyn Museum<br>photo: Sailko, CC BY-SA 3.0 · animated face: AURA · voice and conversation: Unmute (Kyutai)",
+    "legende-fayoum_femme": "Unknown painter, <i>Panel Painting of a Woman in a Blue Mantle</i>, 54-68, Metropolitan Museum of Art<br>animated face: AURA · voice and conversation: Unmute (Kyutai)" };
   const FR = { parler: "Parler", arreter: "Arrêter", connexion: "Connexion…", ecoute: "L'œuvre écoute…", parle: "L'œuvre parle…",
     erreur: "Conversation indisponible : ", micro: "micro refusé. Voici quelques réponses enregistrées.",
     indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées.",
     "micro-seul": "micro refusé.", "indisponible-seul": "Conversation indisponible pour le moment.",
     "legende-charles7": "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
     "legende-mostaert": "Jan Jansz Mostaert, <i>Portrait d'un homme africain (Christophle le More ?)</i>, vers 1525-1530, Rijksmuseum<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
-    "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)" };
+    "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
+    "legende-fayoum_homme": "Peintre inconnu, <i>Portrait du Fayoum, homme</i>, entre 110 et 140, Brooklyn Museum<br>photo : Sailko, CC BY-SA 3.0 · visage animé : AURA · voix et conversation : Unmute (Kyutai)",
+    "legende-fayoum_femme": "Peintre inconnu, <i>Portrait d'une femme au manteau bleu</i>, 54-68, Metropolitan Museum of Art<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)" };
   document.querySelectorAll("[data-t]").forEach((e) => (FR[e.dataset.t] = e.innerHTML));
   document.querySelectorAll("[data-t-label]").forEach((e) => (FR[e.dataset.tLabel] = e.getAttribute("aria-label")));
   let langue = r.get("langue") === "en" ? "en" : "fr";
@@ -494,7 +516,7 @@ window.ui = (() => {
   bA.onclick = () => bA.setAttribute("aria-expanded", volet.classList.toggle("ouvert"));
 
   // Écrans : accueil -> (buste) -> chargement si la 3D n'est pas prête -> scène ; accueil -> (tableau) -> tableau.
-  // ui.oeuvre : l'œuvre de l'écran affiché (« buste », « charles7 », « mostaert », « pisanello »), null sur l'accueil.
+  // ui.oeuvre : l'œuvre de l'écran affiché (« buste », « charles7 », « mostaert », « pisanello », « fayoum_homme », « fayoum_femme »), null sur l'accueil.
   let prete = false, attend = false;
   function montrer(nom, oeuvre = nom === "accueil" ? null : "buste") {
     document.getElementById("accueil").hidden = nom !== "accueil";
@@ -523,7 +545,9 @@ window.ui = (() => {
 // de l'image, et la taille de l'image (largeur, hauteur). Les vidéos parle_N sont muettes : la voix vient du direct.
 (() => {
   const OEUVRES = { charles7: { dossier: "tableaux/charles7/", videos: 3 }, mostaert: { dossier: "tableaux/mostaert/", videos: 3 },
-                    pisanello: { dossier: "tableaux/pisanello/", videos: 3 } };
+                    pisanello: { dossier: "tableaux/pisanello/", videos: 3 },
+                    fayoum_homme: { dossier: "tableaux/fayoum_homme/", videos: 3 },
+                    fayoum_femme: { dossier: "tableaux/fayoum_femme/", videos: 3 } };
   const r = new URLSearchParams(location.search);
   const RELAIS = r.get("relais") ?? "ws://localhost:8765";
   const EXTENSION = document.createElement("video").canPlayType('video/webm; codecs="vp9, opus"') ? "webm" : "mp4";
@@ -578,7 +602,7 @@ window.ui = (() => {
 
   const conv = creerConversation({
     relais: RELAIS, oeuvre: () => nom, langue: () => ui.langue,
-    etat: (cle, detail = "") => { etatDirect.hidden = false; etatDirect.textContent = ui.t(cle) + detail; },
+    etat: (cle, detail = "") => { etatDirect.hidden = !cle; etatDirect.textContent = cle ? ui.t(cle) + detail : ""; },
     textes: { micro: "micro-seul", indisponible: "indisponible-seul" },
     avant: () => {
       annulerSalut();
@@ -801,7 +825,7 @@ if (PROJECTION) {
   const etatDirect = document.getElementById("etat-direct");
   const direct = creerConversation({
     relais: RELAIS, oeuvre: () => "buste", langue: () => ui.langue,
-    etat: (cle, detail = "") => { etatDirect.hidden = false; etatDirect.textContent = ui.t(cle) + detail; },
+    etat: (cle, detail = "") => { etatDirect.hidden = !cle; etatDirect.textContent = cle ? ui.t(cle) + detail : ""; },
     textes: { micro: "micro", indisponible: "indisponible" },
     avant: () => { video.pause(); finir(); afficherQuestions(); },
     apres: (effacer) => {

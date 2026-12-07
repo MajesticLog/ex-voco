@@ -40,7 +40,9 @@ OEUVRES = {
     "buste": (CONSIGNE, "cml-tts/fr/1406_1028_000009-0003_enhanced.wav"),
     "charles7": (CONSIGNES / "charles7.md", "cml-tts/fr/4193_3103_000004-0001_enhanced.wav"),
     "mostaert": (CONSIGNES / "mostaert.md", "cml-tts/fr/9834_9697_000150-0003_enhanced.wav"),  # voix choisie par Zoé, 2026-12-07
-    "pisanello": (CONSIGNES / "pisanello.md", "cml-tts/fr/12205_11650_000004-0002_enhanced.wav"),  # idem
+    "pisanello": (CONSIGNES / "pisanello.md", "cml-tts/fr/12205_11650_000004-0002_enhanced.wav"),
+    "fayoum_homme": (CONSIGNES / "fayoum_homme.md", "cml-tts/fr/4482_3103_000063-0001_enhanced.wav"),
+    "fayoum_femme": (CONSIGNES / "fayoum_femme.md", "cml-tts/fr/7591_6742_000149-0002_enhanced.wav"),  # idem
 }
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")

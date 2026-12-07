@@ -6,7 +6,7 @@
 //
 // creerConversation({ relais, oeuvre, langue, etat, textes, avant, apres }) :
 //   relais : adresse WebSocket du relais ; oeuvre, langue : fonctions qui donnent le nom de l'œuvre et la langue ;
-//   etat(cle, detail) : affiche l'état (clé de texte de l'interface) ; textes : clés des messages de secours
+//   etat(cle, detail) : affiche l'état (clé de texte de l'interface ; null : rien à afficher) ; textes : clés des messages de secours
 //   { micro, indisponible } ; avant() : appelé au début ; apres(effacer) : appelé à la fin.
 // L'objet rendu garde l'état (actif, pret, secours, sources, journal : lus par les tests).
 window.creerConversation = (options) => {
@@ -92,7 +92,7 @@ window.creerConversation = (options) => {
       if (d.type !== "texte" && d.type !== "ecoute") c.journal.push([performance.now(), d.type]);
       if (d.type === "pret") {
         c.pret = true;
-        etat("ecoute");
+        etat(null); // prêt : plus de « Connexion… » ; « écoute » / « parle » ne sont plus affichés (choix de Zoé, 2026-12-07)
         micro.port.onmessage = (e) => { if (ws.readyState === WebSocket.OPEN) ws.send(e.data); };
       } else if (d.type === "interrompue") {
         couperVoix();
@@ -136,7 +136,7 @@ window.creerConversation = (options) => {
     const maintenant = performance.now();
     if (volume > 0.015) c.dernierSon = maintenant;
     const parle = maintenant - c.dernierSon < 300;
-    if (c.pret && parle !== c.parle) { c.parle = parle; etat(parle ? "parle" : "ecoute"); }
+    if (c.pret) c.parle = parle;
     return parle;
   };
   return c;

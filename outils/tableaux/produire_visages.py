@@ -66,10 +66,8 @@ OEUVRES = {
                   "Press Talk if you would like to ask me a question.",
         },
     },
-    # Fayoum : vidéos muettes d'abord, avec une voix provisoire (elle ne sert qu'au mouvement des lèvres) ;
-    # voix définitive et saluts quand Zoé aura choisi (2026-12-07).
     "fayoum_homme": {
-        "voix": "cml-tts/fr/7601_7727_000062-0001_enhanced.wav",  # provisoire
+        "voix": "cml-tts/fr/4482_3103_000063-0001_enhanced.wav",  # choisie par Zoé le 2026-12-07
         "cadre": None,
         "phrases": [
             ("french", "Je suis un portrait peint à l'encaustique sur un panneau de bois. "
@@ -79,9 +77,16 @@ OEUVRES = {
             ("english", "I am a portrait painted in encaustic on a wooden panel. "
                         "Today I am kept at the Brooklyn Museum, in New York."),
         ],
+        # Brouillon de Claude, sur le modèle des autres : à valider par Zoé.
+        "saluts": {
+            "fr": "Bonjour. Je suis le portrait d'un homme, peint en Égypte il y a près de mille neuf cents ans. "
+                  "Appuyez sur Parler si vous voulez me poser une question.",
+            "en": "Hello. I am the portrait of a man, painted in Egypt nearly nineteen hundred years ago. "
+                  "Press Talk if you would like to ask me a question.",
+        },
     },
     "fayoum_femme": {
-        "voix": "cml-tts/fr/12080_11650_000047-0001_enhanced.wav",  # provisoire
+        "voix": "cml-tts/fr/7591_6742_000149-0002_enhanced.wav",  # choisie par Zoé le 2026-12-07
         "cadre": None,
         "phrases": [
             ("french", "Je suis un portrait peint à l'encaustique sur un panneau de bois, "
@@ -91,6 +96,13 @@ OEUVRES = {
             ("english", "I am a portrait painted in encaustic on a wooden panel. "
                         "Today I am kept at the Metropolitan Museum, in New York."),
         ],
+        # Brouillon de Claude, sur le modèle des autres : à valider par Zoé.
+        "saluts": {
+            "fr": "Bonjour. Je suis le portrait d'une femme au manteau bleu, peint en Égypte au temps de Néron. "
+                  "Appuyez sur Parler si vous voulez me poser une question.",
+            "en": "Hello. I am the portrait of a woman in a blue mantle, painted in Egypt in the time of Nero. "
+                  "Press Talk if you would like to ask me a question.",
+        },
     },
     "pisanello": {
         "voix": "cml-tts/fr/12205_11650_000004-0002_enhanced.wav",  # choisie par Zoé le 2026-12-07
