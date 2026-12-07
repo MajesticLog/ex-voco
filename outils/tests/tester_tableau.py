@@ -9,6 +9,8 @@ Chromium et Firefox, bureau et téléphone. Vérifie :
   « Arrêter » ;
 - anglais : légende en anglais, le relais reçoit « en » ;
 - relais injoignable : message « indisponible », pas de réponses enregistrées ;
+- Mostaert et Pisanello : vignette, image, carré du visage, légende, « Parler » -> le relais reçoit le nom, visage animé ;
+- accueil : quatre portraits (Charles VII, Mostaert, Pisanello ; Fayoum « bientôt », non cliquable) ;
 - le buste n'a pas changé : retour, buste, « Parler » -> le relais reçoit « buste », vidéo AURA muette ;
 - salut (délai réduit par ?salut=1500) : le tableau salue avec le son, une seule fois, visage montré puis caché ;
   « Parler » cliqué avant le délai : pas de salut ; buste : salut avec le son, coupé par « Parler ».
@@ -56,7 +58,7 @@ with wave.open(str(VOIX)) as w:
 async def conversation(page):
     debut = json.loads(await page.recv())
     recus.append(debut)
-    if debut.get("oeuvre", "buste") not in ("buste", "charles7"):
+    if debut.get("oeuvre", "buste") not in ("buste", "charles7", "mostaert", "pisanello"):
         await page.send(json.dumps({"type": "erreur", "message": "œuvre inconnue"}))
         return
     await page.send(json.dumps({"type": "pret"}))
@@ -171,6 +173,38 @@ with sync_playwright() as pw:
                 page.wait_for_timeout(300)
                 assert not page.evaluate("window.__tableau.conv.actif") and page.inner_text("#parler") == "Parler", "arrêt"
                 notes.append("arrêt")
+                # Les autres tableaux : même vue, leur image, leur visage, leur nom envoyé au relais.
+                for o, peintre in (("mostaert", "Mostaert"), ("pisanello", "Pisanello")):
+                    page.click("#retour")
+                    assert page.evaluate(f"getComputedStyle(document.querySelector('#o-{o} svg')).display") != "none"
+                    page.click(f"#o-{o}")
+                    page.wait_for_function("document.getElementById('t-image').complete && "
+                                           f"document.getElementById('t-image').src.includes('{o}/') && "
+                                           "document.getElementById('t-image').naturalWidth > 0", timeout=10000)
+                    img = page.locator("#t-image").bounding_box()
+                    vis = page.locator("#t-visage").bounding_box()
+                    pos = json.loads((RACINE / f"site/tableaux/{o}/visage.json").read_text())
+                    ecart = max(abs(vis["x"] - img["x"] - pos["x"] / pos["largeur"] * img["width"]),
+                                abs(vis["y"] - img["y"] - pos["y"] / pos["hauteur"] * img["height"]),
+                                abs(vis["width"] - pos["cote"] / pos["largeur"] * img["width"]))
+                    assert ecart < 1.5, f"{o} : carré du visage mal placé ({ecart:.1f} px)"
+                    assert peintre in page.inner_text("#t-legende"), f"{o} : légende"
+                    n = len(recus)
+                    page.click("#parler")
+                    for _ in range(200):  # le journal garde la conversation précédente : on attend le faux relais
+                        if len(recus) > n:
+                            break
+                        page.wait_for_timeout(100)
+                    assert len(recus) > n and recus[n].get("oeuvre") == o, f"début reçu : {recus[n:]}"
+                    page.wait_for_function("document.getElementById('t-visage').classList.contains('parle') && "
+                                           f"window.__tableau.visage.src.includes('{o}/parle_') && "
+                                           "!window.__tableau.visage.paused && window.__tableau.visage.currentTime > 0.5",
+                                           timeout=10000, polling=50)
+                    page.screenshot(path=str(sortie / f"{nom}_{fmt}_{o}_parle.png"))
+                    page.click("#parler")
+                    page.wait_for_timeout(500)
+                    notes.append(f"{o} : visage à {ecart:.1f} px, relais « {o} », visage animé")
+                assert page.locator("#o-fayoum").evaluate("e => e.tagName") == "DIV", "Fayoum cliquable"
                 # Retour, puis le buste : inchangé.
                 page.click("#retour")
                 assert page.is_visible("#accueil"), "retour"

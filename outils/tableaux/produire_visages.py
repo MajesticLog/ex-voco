@@ -11,6 +11,8 @@ que pour le mouvement des lèvres ; des phrases variées donnent des mouvements 
 3. recomposition (outils/tableaux/recomposer.py) -> site/tableaux/OEUVRE/parle_N.mp4 / .webm et visage.json ;
 4. saluts (« saluts » ci-dessous) : même chaîne, avec le son remis sur le carré du visage -> salut_LANGUE.mp4 / .webm,
    joués par la page si le visiteur n'a pas cliqué sur « Parler » après 10 secondes.
+Œuvre avec « manuel » (profil que MediaPipe ne trouve pas : Pisanello) : le cadrage est une image donnée, et la
+recomposition se fait avec le placement et le masque faits à la main dans Krita (outils/tableaux/recomposer_manuel.py).
 Une étape déjà faite (fichier présent) est sautée. Bibliothèque standard seulement.
 """
 
@@ -45,6 +47,48 @@ OEUVRES = {
                   "Press Talk if you would like to ask me a question.",
         },
     },
+    "mostaert": {
+        "voix": "cml-tts/fr/9834_9697_000150-0003_enhanced.wav",  # choisie par Zoé le 2026-12-07
+        "cadre": None,
+        "phrases": [
+            ("french", "Je suis un petit portrait, peint à l'huile sur un panneau de chêne. "
+                       "Mon cadre d'origine était taillé dans la même planche que moi."),
+            ("french", "On ne sait pas qui m'a commandé, ni pourquoi. Un historien a proposé un nom, "
+                       "mais ce n'est qu'une hypothèse. Voulez-vous que je vous en parle ?"),
+            ("english", "I am a small portrait, painted in oil on an oak panel. "
+                        "Today I hang in the Rijksmuseum, in Amsterdam."),
+        ],
+        # Brouillon de Claude, sur le modèle de Charles VII : à valider par Zoé.
+        "saluts": {
+            "fr": "Bonjour. Je suis le portrait d'un homme africain, peint par Jan Mostaert. "
+                  "Appuyez sur Parler si vous voulez me poser une question.",
+            "en": "Hello. I am the portrait of an African man, painted by Jan Mostaert. "
+                  "Press Talk if you would like to ask me a question.",
+        },
+    },
+    "pisanello": {
+        "voix": "cml-tts/fr/12205_11650_000004-0002_enhanced.wav",  # choisie par Zoé le 2026-12-07
+        "cadre": None,
+        # Cadrage du premier essai (tableaux_tests/Pisanello_016.jpg, carré 168, 60, 672), sur lequel Zoé a placé
+        # l'animation dans Krita : chaque nouvelle vidéo part de la même image, le placement reste valable.
+        "manuel": {"cadre": "essais/tableaux/pisanello", "place": "tableaux_tests/Pisanello_place.png",
+                   "masque": "tableaux_tests/Pisanello_mask.png"},
+        "phrases": [
+            ("french", "Je suis peint à l'huile sur un panneau de peuplier. On m'a longtemps cru l'œuvre "
+                       "d'un autre peintre, Piero della Francesca."),
+            ("french", "On ne sait pas qui est la jeune femme que je représente. Trois noms sont proposés, "
+                       "mais aucun n'est certain. Voulez-vous les connaître ?"),
+            ("english", "I am a portrait, painted in oil on a poplar panel. "
+                        "The Louvre bought me in eighteen ninety-three."),
+        ],
+        # Brouillon de Claude, sur le modèle de Charles VII : à valider par Zoé.
+        "saluts": {
+            "fr": "Bonjour. Je suis le portrait d'une princesse de la maison d'Este, peint par Pisanello. "
+                  "Appuyez sur Parler si vous voulez me poser une question.",
+            "en": "Hello. I am the portrait of a princess of the House of Este, painted by Pisanello. "
+                  "Press Talk if you would like to ask me a question.",
+        },
+    },
 }
 
 oeuvre = sys.argv[1]
@@ -60,6 +104,10 @@ env_aura = dict(env, NO_TORCH_COMPILE="1", HF_HUB_CACHE=str(OUTILS / "hf-cache")
                 REQUESTS_CA_BUNDLE=str(OUTILS / "ca-bundle.pem"), SSL_CERT_FILE=str(OUTILS / "ca-bundle.pem"))
 
 cadre = travail / "cadre.png"
+manuel = conf.get("manuel")
+if manuel and not cadre.exists():
+    for f in ("cadre.png", "cadre.json"):
+        shutil.copy(RACINE / manuel["cadre"] / f, travail / f)
 if not cadre.exists():
     subprocess.run([*MP, str(RACINE / "outils/tableaux/cadrer.py"), str(tableau), str(cadre),
                     *map(str, conf["cadre"] or ())], check=True, env=env, cwd=RACINE)
@@ -83,8 +131,13 @@ for nom, langue, phrase in travaux:
     if not mp4.exists():
         subprocess.run(["uv", "run", "--system-certs", "--project", "aura", "python", "essai_memoire.py",
                         str(cadre), str(wav), str(mp4), "--bf16", "--vae1"], check=True, env=env_aura, cwd=OUTILS)
-    subprocess.run([*MP, str(RACINE / "outils/tableaux/recomposer.py"), str(tableau), str(dossier)],
-                   check=True, env=env, cwd=RACINE)
+    if manuel:
+        subprocess.run([*MP, str(RACINE / "outils/tableaux/recomposer_manuel.py"), str(tableau), str(mp4),
+                        str(RACINE / manuel["place"]), str(RACINE / manuel["masque"]), str(dossier)],
+                       check=True, env=env, cwd=RACINE)
+    else:
+        subprocess.run([*MP, str(RACINE / "outils/tableaux/recomposer.py"), str(tableau), str(dossier)],
+                       check=True, env=env, cwd=RACINE)
     if nom.startswith("salut"):  # le salut garde sa voix : on la remet sur le carré du visage
         for ext, audio in (("mp4", "aac"), ("webm", "libopus")):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(dossier / f"visage.{ext}"), "-i", str(wav), "-map", "0:v",

@@ -46,6 +46,9 @@ TABLEAUX = {
     "joconde_large": ("03271.jpg", "f"),
     "bronzino_large": ("Agnolo_Bronzino_-_Maria_(di_Cosimo_I)_de'_Medici.jpg", "f"),
     "petrus_christus_large": ("Petrus_Christus_-_Portrait_of_a_Young_Woman_-_Google_Art_Project.jpg", "f"),
+    # Même portrait que « fayoum », en haute définition : photo de Sailko au Brooklyn Museum, Wikimedia Commons,
+    # CC BY-SA 3.0 (choisie par Zoé le 2026-12-07). Clignera-t-il avec plus de détail sur les yeux ?
+    "fayoum_hd": ("Fayoum_homme_Commons_Sailko.jpg", "h"),
 }
 # Cadrages à la main (x, y, côté) quand MediaPipe ne trouve pas le visage.
 CADRES_MANUELS = {"pisanello": (168, 60, 672), "theoderich": (95, 30, 600)}  # theoderich : MediaPipe ne trouve pas ce visage très sombre

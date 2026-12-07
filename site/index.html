@@ -21,7 +21,7 @@
   animé (vidéos AURA muettes recomposées sur le tableau : outils/tableaux/produire_visages.py), montré tant que la
   voix de l'œuvre a du volume. Même conversation en direct que le buste (direct.js), avec la consigne et la voix
   du tableau (le relais les choisit d'après le nom de l'œuvre).
-  Paramètres d'adresse : langue=en ; ecran=scene (aller directement à la scène, pour les tests), ecran=charles7 ;
+  Paramètres d'adresse : langue=en ; ecran=scene (aller directement à la scène, pour les tests), ecran=charles7, ecran=mostaert, ecran=pisanello (vue d'un tableau) ;
   pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
 -->
 <style>
@@ -80,13 +80,13 @@
   #buste svg { width: 190px; height: 190px; }
   #buste:hover .contour, #buste:focus-visible .contour,
   .a-venir button:hover .contour, .a-venir button:focus-visible .contour { stroke: var(--rouge); }
-  .a-venir { display: grid; grid-template-columns: repeat(3, 120px); justify-content: center; align-items: start; gap: 18px; margin-top: 18px; }
+  .a-venir { display: grid; grid-template-columns: repeat(4, 120px); justify-content: center; align-items: start; gap: 18px; margin-top: 18px; }
   .a-venir svg { width: 80px; height: 80px; }
   .a-venir .nom { font-size: 0.8em; }
   .pied { margin: 20px auto 0; max-width: 46em; font-size: 0.8em; color: var(--encre-douce); }
   @media (max-width: 600px) {
     #buste svg { width: 180px; height: 180px; }
-    .a-venir { grid-template-columns: repeat(3, 96px); gap: 10px; }
+    .a-venir { grid-template-columns: repeat(2, 120px); gap: 14px 24px; }
     .a-venir svg { width: 78px; height: 78px; }
   }
 
@@ -186,8 +186,9 @@
   </button>
   <div class="a-venir">
     <button class="medaillon" id="o-charles7"><svg data-lobes="3" data-image="images/vignette_charles7.jpg" aria-hidden="true"></svg><span class="nom capitales" data-t="charles7">Charles&nbsp;VII</span><span class="info" data-t="charles7-info">par Jean Fouquet, XV<sup>e</sup> siècle</span></button>
-    <div class="medaillon"><svg data-lobes="3" aria-hidden="true"></svg><span class="nom capitales" data-t="o3">Œuvre 3</span><span class="info" data-t="bientot">bientôt</span></div>
-    <div class="medaillon"><svg data-lobes="3" aria-hidden="true"></svg><span class="nom capitales" data-t="o4">Œuvre 4</span><span class="info" data-t="bientot">bientôt</span></div>
+    <button class="medaillon" id="o-mostaert"><svg data-lobes="3" data-image="images/vignette_mostaert.jpg" aria-hidden="true"></svg><span class="nom capitales" data-t="mostaert">Un homme africain</span><span class="info" data-t="mostaert-info">par Jan Mostaert, XVI<sup>e</sup> siècle</span></button>
+    <button class="medaillon" id="o-pisanello"><svg data-lobes="3" data-image="images/vignette_pisanello.jpg" aria-hidden="true"></svg><span class="nom capitales" data-t="pisanello">Une princesse d'Este</span><span class="info" data-t="pisanello-info">par Pisanello, XV<sup>e</sup> siècle</span></button>
+    <div class="medaillon" id="o-fayoum"><svg data-lobes="3" data-image="images/vignette_fayoum.jpg" aria-hidden="true"></svg><span class="nom capitales" data-t="fayoum">Portrait du Fayoum</span><span class="info" data-t="bientot">bientôt</span></div>
   </div>
   <p class="pied" data-t="pied">Reliquaire : visage peint reconstitué (hypothèse), projeté sur la sculpture ·
     tableaux : visage animé par AURA dans l'image · conversation : Unmute · modèles de Kyutai · projet personnel</p>
@@ -239,14 +240,32 @@
   </ul>
   <p class="note">Source : <a href="https://collections.louvre.fr/ark:/53355/cl010064847">notice du musée du Louvre</a>.
      Le tableau parle en tant que portrait, jamais à la place du roi.</p>
+  <h3 class="capitales">Le portrait d'un homme africain</h3>
+  <ul>
+    <li>Portrait d'un homme africain (Christophle le More ?), par Jan Jansz Mostaert ; huile sur bois de chêne, 30,8 × 21,2 cm.</li>
+    <li>Vers 1525-1530. Le nom de l'homme n'est pas établi : « Christophle le More », archer de la garde de Charles Quint, est une hypothèse.</li>
+    <li>Rijksmuseum, Amsterdam, SK-A-4986 ; acheté en 2005 avec le soutien de la Vereniging Rembrandt.</li>
+  </ul>
+  <p class="note">Source : <a href="https://www.rijksmuseum.nl/en/collection/SK-A-4986">notice du Rijksmuseum</a>.
+     Le tableau parle en tant que portrait, jamais à la place de l'homme représenté.</p>
+  <h3 class="capitales">Le portrait d'une princesse d'Este</h3>
+  <ul>
+    <li>Portrait d'une princesse de la Maison d'Este, par Pisanello ; huile sur bois de peuplier, 43 × 30 cm.</li>
+    <li>Deuxième quart du XV<sup>e</sup> siècle. Le modèle n'est pas identifié : Marguerite de Gonzague, Ginevra d'Este
+        et Lucia d'Este sont les noms le plus souvent avancés.</li>
+    <li>Musée du Louvre, Paris, RF 766 ; acheté en 1893.</li>
+  </ul>
+  <p class="note">Source : <a href="https://collections.louvre.fr/ark:/53355/cl010064951">notice du musée du Louvre</a>.
+     Le tableau parle en tant que portrait, jamais à la place de la jeune femme.</p>
   <h3 class="capitales">Ce qui est reconstitué</h3>
   <p>Le visage peint projeté sur le bois est une reconstitution hypothétique, générée par un modèle d'image
      (Qwen-Image-Edit) qui n'est pas de Kyutai. Ce que dit le buste vient de sa notice ; il précise quand on ne sait pas.</p>
   <p>Deux traitements différents. Le reliquaire est un objet en relief : son visage peint reconstitué, puis animé,
      est projeté sur la sculpture en 3D, comme par un vidéoprojecteur (projection mapping). Un tableau est déjà une
      image : son visage est animé dans l'image elle-même.</p>
-  <p>Le visage animé du portrait de Charles VII est produit par AURA à partir de l'image du tableau : le vrai tableau,
-     au Louvre, ne bouge pas, et les mouvements des lèvres ne suivent pas les mots exacts.</p>
+  <p>Le visage animé de chaque portrait est produit par AURA à partir de l'image du tableau : les vrais tableaux ne
+     bougent pas, et les mouvements des lèvres ne suivent pas les mots exacts. AURA anime aussi un visage de profil
+     (Pisanello) : l'animation y a été replacée à la main dans le tableau.</p>
   <h3 class="capitales">Les modèles de Kyutai</h3>
   <ul>
     <li><b>Unmute</b> : la conversation à voix haute, qu'on peut interrompre. Reconnaissance et synthèse vocales de
@@ -261,6 +280,11 @@
   <ul>
     <li>Scan 3D du buste : The Hunt Museum, CC0.</li>
     <li>Image du portrait de Charles VII : Wikimedia Commons (KarlVII.jpg), reproduction d'une œuvre du domaine public.</li>
+    <li>Image du portrait d'un homme africain : Rijksmuseum, domaine public (via Wikimedia Commons).</li>
+    <li>Image du portrait d'une princesse d'Este : Wikimedia Commons (Pisanello 016.jpg, The Yorck Project),
+        reproduction d'une œuvre du domaine public.</li>
+    <li>Vignette du portrait du Fayoum : d'après une photo de Sailko (Wikimedia Commons), CC BY-SA 3.0 ; la vignette
+        est diffusée sous la même licence.</li>
     <li>Voix : voix de Kyutai (kyutai/tts-voices, jeu CML-TTS), CC BY 4.0.</li>
     <li>Chapelle de Santa Fe de Montfred : medieval.cat · Patrimoni 3D, CC BY 4.0 (modifiée).</li>
     <li>Polices : Pirata One, Cormorant Garamond (SIL Open Font License).</li>
@@ -327,18 +351,25 @@ window.ui = (() => {
   // Textes : français dans la page ; anglais ici. Les textes de la conversation servent à la 3D (ui.t).
   const EN = { apropos: "About", devise: "Works of art speak again. Choose one and talk to it: it answers naturally, follows the conversation and can be interrupted, thanks to Kyutai's Unmute.",
     question: "Who would you like to talk to?", buste: "Polychrome wooden reliquary", "buste-info": "15th century", "buste-traitement": "projection mapping",
-    charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century", o3: "Work 3", o4: "Work 4", bientot: "coming soon", eveil: "The reliquary is waking up…", retour: "‹ Works",
+    charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century", 
+    mostaert: "An African man", "mostaert-info": "by Jan Mostaert, 16th century",
+    pisanello: "A princess of the House of Este", "pisanello-info": "by Pisanello, 15th century",
+    fayoum: "Fayum portrait", bientot: "coming soon", eveil: "The reliquary is waking up…", retour: "‹ Works",
     pied: "Reliquary: reconstructed painted face (a hypothesis), projected onto the sculpture · paintings: face animated by AURA within the image · conversation: Unmute · Kyutai models · personal project",
     parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
     erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
     indisponible: "Conversation unavailable for now. Here are some recorded answers.",
     "micro-seul": "microphone refused.", "indisponible-seul": "Conversation unavailable for now.",
-    legende: "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)" };
+    "legende-charles7": "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
+    "legende-mostaert": "Jan Jansz Mostaert, <i>Portrait of an African Man (Christophle le More?)</i>, c. 1525-1530, Rijksmuseum<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
+    "legende-pisanello": "Pisanello, <i>Portrait of a Princess of the House of Este</i>, 1425-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)" };
   const FR = { parler: "Parler", arreter: "Arrêter", connexion: "Connexion…", ecoute: "L'œuvre écoute…", parle: "L'œuvre parle…",
     erreur: "Conversation indisponible : ", micro: "micro refusé. Voici quelques réponses enregistrées.",
     indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées.",
     "micro-seul": "micro refusé.", "indisponible-seul": "Conversation indisponible pour le moment.",
-    legende: "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)" };
+    "legende-charles7": "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
+    "legende-mostaert": "Jan Jansz Mostaert, <i>Portrait d'un homme africain (Christophle le More ?)</i>, vers 1525-1530, Rijksmuseum<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
+    "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)" };
   document.querySelectorAll("[data-t]").forEach((e) => (FR[e.dataset.t] = e.innerHTML));
   let langue = r.get("langue") === "en" ? "en" : "fr";
   const surLangue = [], surRetour = [], surEcran = [];
@@ -359,7 +390,7 @@ window.ui = (() => {
   bA.onclick = () => bA.setAttribute("aria-expanded", volet.classList.toggle("ouvert"));
 
   // Écrans : accueil -> (buste) -> chargement si la 3D n'est pas prête -> scène ; accueil -> (tableau) -> tableau.
-  // ui.oeuvre : l'œuvre de l'écran affiché (« buste », « charles7 »), null sur l'accueil.
+  // ui.oeuvre : l'œuvre de l'écran affiché (« buste », « charles7 », « mostaert », « pisanello »), null sur l'accueil.
   let prete = false, attend = false;
   function montrer(nom, oeuvre = nom === "accueil" ? null : "buste") {
     document.getElementById("accueil").hidden = nom !== "accueil";
@@ -387,7 +418,8 @@ window.ui = (() => {
 // visage.json (écrit par outils/tableaux/recomposer.py) donne la place du carré dans l'image : x, y, cote, en pixels
 // de l'image, et la taille de l'image (largeur, hauteur). Les vidéos parle_N sont muettes : la voix vient du direct.
 (() => {
-  const OEUVRES = { charles7: { dossier: "tableaux/charles7/", videos: 3 } };
+  const OEUVRES = { charles7: { dossier: "tableaux/charles7/", videos: 3 }, mostaert: { dossier: "tableaux/mostaert/", videos: 3 },
+                    pisanello: { dossier: "tableaux/pisanello/", videos: 3 } };
   const r = new URLSearchParams(location.search);
   const RELAIS = r.get("relais") ?? "ws://localhost:8765";
   const EXTENSION = document.createElement("video").canPlayType('video/webm; codecs="vp9, opus"') ? "webm" : "mp4";
@@ -435,7 +467,7 @@ window.ui = (() => {
     menu.replaceChildren(); menu.hidden = true; // pas de réponses enregistrées pour les tableaux
     parler.textContent = ui.t(conv.actif ? "arreter" : "parler");
     parler.classList.toggle("en-cours", conv.actif);
-    legende.innerHTML = ui.t("legende");
+    legende.innerHTML = ui.t(`legende-${nom}`);
     img.alt = ui.t(nom);
   }
   function taire() { visage.pause(); visage.classList.remove("parle"); }
