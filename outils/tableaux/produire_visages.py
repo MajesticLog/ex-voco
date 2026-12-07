@@ -1,0 +1,80 @@
+"""Produit les visages parlants d'un tableau pour le site (conversation en direct) : vidéos muettes du seul visage.
+
+    PYTHONIOENCODING=utf-8 python outils/tableaux/produire_visages.py OEUVRE
+
+Pendant le direct, la page pose une de ces vidéos sur l'image fixe tant que la voix du tableau a du volume
+(comme le buste avec ses vidéos AURA muettes). Les vidéos sont muettes : la voix qui sert à les produire ne compte
+que pour le mouvement des lèvres ; des phrases variées donnent des mouvements variés.
+Étapes, pour OEUVRE décrite dans OEUVRES ci-dessous :
+1. cadrage du visage sur site/tableaux/OEUVRE/tableau.jpg (outils/tableaux/cadrer.py) -> essais/tableaux/site_OEUVRE/ ;
+2. pour chaque phrase : voix Pocket TTS, vidéo AURA sur le cadrage (mêmes réglages que produire.py) ;
+3. recomposition (outils/tableaux/recomposer.py) -> site/tableaux/OEUVRE/parle_N.mp4 / .webm et visage.json.
+Une étape déjà faite (fichier présent) est sautée. Bibliothèque standard seulement.
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parents[2]
+OUTILS = Path("D:/HILDEGARDE-outils")
+VOIX = OUTILS / "hf-cache/models--kyutai--tts-voices/snapshots"
+MP = ["uv", "run", "--system-certs", "--python", "3.12", "--with", "mediapipe", "--with", "opencv-python-headless", "python"]
+
+OEUVRES = {
+    "charles7": {
+        "voix": "cml-tts/fr/4193_3103_000004-0001_enhanced.wav",  # voix de Charles VII, choisie par Zoé le 2026-12-07
+        "cadre": None,  # (x, y, côté) si MediaPipe ne trouve pas le visage
+        "phrases": [
+            ("french", "Je suis un portrait peint sur un panneau de chêne, au milieu du quinzième siècle. "
+                       "On m'a longtemps cru l'œuvre d'un peintre grec inconnu."),
+            ("french", "Mon peintre, Jean Fouquet, était allé à Rome. Il y avait fait le portrait d'un pape, "
+                       "qui est aujourd'hui perdu. Voulez-vous que je vous parle de lui ?"),
+            ("english", "I am a portrait, painted in oil on an oak panel. Today I hang in the Louvre, in Paris, "
+                        "and people look at me all day long."),
+        ],
+    },
+}
+
+oeuvre = sys.argv[1]
+conf = OEUVRES[oeuvre]
+site = RACINE / "site" / "tableaux" / oeuvre
+travail = RACINE / "essais" / "tableaux" / f"site_{oeuvre}"
+travail.mkdir(parents=True, exist_ok=True)
+tableau = site / "tableau.jpg"
+env = dict(os.environ)
+env.pop("SSLKEYLOGFILE", None)
+env["PYTHONIOENCODING"] = "utf-8"
+env_aura = dict(env, NO_TORCH_COMPILE="1", HF_HUB_CACHE=str(OUTILS / "hf-cache"), HF_HUB_OFFLINE="1",
+                REQUESTS_CA_BUNDLE=str(OUTILS / "ca-bundle.pem"), SSL_CERT_FILE=str(OUTILS / "ca-bundle.pem"))
+
+cadre = travail / "cadre.png"
+if not cadre.exists():
+    subprocess.run([*MP, str(RACINE / "outils/tableaux/cadrer.py"), str(tableau), str(cadre),
+                    *map(str, conf["cadre"] or ())], check=True, env=env, cwd=RACINE)
+voix = next(VOIX.glob(f"*/{conf['voix']}"))
+
+for n, (langue, phrase) in enumerate(conf["phrases"], 1):
+    sortie = site / f"parle_{n}.webm"
+    if sortie.exists():
+        continue
+    dossier = travail / f"parle_{n}"
+    dossier.mkdir(exist_ok=True)
+    for f in ("cadre.png", "cadre.json"):
+        shutil.copy(travail / f, dossier / f)
+    wav, mp4 = dossier / "voix.wav", dossier / "cadre.mp4"
+    if not wav.exists():
+        subprocess.run(["uvx", "--system-certs", "pocket-tts", "generate", "--language", langue, "--voice", str(voix),
+                        "--text", phrase, "--output-path", str(wav)], check=True, env=env)
+    if not mp4.exists():
+        subprocess.run(["uv", "run", "--system-certs", "--project", "aura", "python", "essai_memoire.py",
+                        str(cadre), str(wav), str(mp4), "--bf16", "--vae1"], check=True, env=env_aura, cwd=OUTILS)
+    subprocess.run([*MP, str(RACINE / "outils/tableaux/recomposer.py"), str(tableau), str(dossier)],
+                   check=True, env=env, cwd=RACINE)
+    for ext in ("mp4", "webm"):
+        shutil.copy(dossier / f"visage.{ext}", site / f"parle_{n}.{ext}")
+    shutil.copy(dossier / "visage.json", site / "visage.json")
+    print(f"{oeuvre} : parle_{n} prêt", flush=True)
+print("fini")

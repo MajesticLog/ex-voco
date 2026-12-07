@@ -16,6 +16,8 @@ DOSSIER contient cadre.png et cadre.json (outils/tableaux/cadrer.py) et cadre.mp
    - masque : ovale du visage, élargi, bords adoucis ; hors du masque, le tableau d'origine.
 4. Recomposition dans le tableau entier -> recompose.mp4 et recompose.webm (hauteur limitée à HAUTEUR_MAX),
    plus masque.png (poids de la vidéo dans le cadrage, pour contrôle).
+5. Pour le site : visage.mp4 et visage.webm (le seul carré du visage, sans son) et visage.json (position du carré
+   et taille du tableau, en pixels de TABLEAU) : la page pose cette petite vidéo sur l'image fixe.
 Étapes 1 et 2 sautées si leur fichier existe.
 """
 
@@ -134,6 +136,14 @@ ffmpeg = subprocess.Popen(
      "-preset", "slow", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "128k", str(sortie)],
     stdin=subprocess.PIPE,
 )
+# Pour le site : le seul carré du visage, sans le son (posé par la page sur l'image fixe, à la position de visage.json).
+c2 = c // 2 * 2  # dimensions paires pour le H.264
+visage = dossier / "visage.mp4"
+ffmpeg_visage = subprocess.Popen(
+    ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{c2}x{c2}", "-r", f"{fps:g}", "-i", "-",
+     "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "slow", "-movflags", "+faststart", str(visage)],
+    stdin=subprocess.PIPE,
+)
 toile = original.copy()
 for im in images:
     corrigee = im.astype(np.float32) + correction
@@ -141,8 +151,13 @@ for im in images:
     corrigee = flou + garder_detail * detail_tableau + (1 - garder_detail) * (corrigee - flou)
     toile[y0:y0 + c, x0:x0 + c] = np.clip(poids * corrigee + (1 - poids) * morceau, 0, 255).astype(np.uint8)
     ffmpeg.stdin.write(cv2.resize(toile, (ws, hs), interpolation=cv2.INTER_AREA).tobytes())
-ffmpeg.stdin.close()
-ffmpeg.wait()
+    ffmpeg_visage.stdin.write(np.ascontiguousarray(toile[y0:y0 + c2, x0:x0 + c2]).tobytes())
+for f in (ffmpeg, ffmpeg_visage):
+    f.stdin.close()
+    f.wait()
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(sortie), "-c:v", "libvpx-vp9", "-crf", "30", "-b:v", "0",
                 "-row-mt", "1", "-c:a", "libopus", "-b:a", "96k", str(sortie.with_suffix(".webm"))], check=True)
-print(sortie, f"{ws}x{hs}")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(visage), "-an", "-c:v", "libvpx-vp9", "-crf", "30", "-b:v", "0",
+                "-row-mt", "1", str(visage.with_suffix(".webm"))], check=True)
+(dossier / "visage.json").write_text(json.dumps({"x": x0, "y": y0, "cote": c2, "largeur": w, "hauteur": h}))
+print(sortie, f"{ws}x{hs} ;", visage, f"{c2}x{c2}")
