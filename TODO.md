@@ -3,80 +3,101 @@
 Liste des actions concrètes. Le plan et les décisions sont dans `PLAN.md` ; le détail de chaque étape dans `CARNET.md` (local).
 Cocher au fur et à mesure.
 
-## Où on en est (2026-12-07)
+## Où on en est (2026-12-07, fin de session)
 
-- Page `site/index.html` : buste du Hunt Museum dans l'abside de Montfred, pénombre, navigation bornée (±45°, 0,8–2,5 m).
-- Visage polychrome (hypothétique) projeté sur le scan ; projecteur avec occultation (le cou ne reçoit pas le menton).
-- Étape 2.5 faite : 4 questions × 2 langues (fr/en), boutons dans la page, vidéos précalculées
-  `site/projection/<id>.webm|mp4` (Pocket TTS -> AURA -> stabilisation + recalage des yeux, 32 images/s).
-- Textes validés : `contenu/reponses.md` ; questions : `contenu/questions.md`.
-- Tests : `outils/tests/tester_site.py`, `tester_navigation.py`, `tester_video.py` (Chromium + Firefox, bureau + téléphone).
-- Essai « parler à une œuvre » (2026-12-07) : AURA sur 9 portraits peints de `tableaux_tests/` (local), versions brute et cadrée sur le visage,
-  voix féminine 12080 et masculine 1406 -> `essais/tableaux/` (page `comparer.html`).
-- Consignes par œuvre : `personnage/commun.md` + `personnage/oeuvres/<oeuvre>.md`, assemblées par `outils/personnage/assembler.py`
-  (buste inchangé) ; série de questions hors sujet commune : `personnage/hors_sujet.md`.
+- **Accueil** (`site/index.html`) : carrousel d'œuvres (une au centre, plus grande ; flèches d'une œuvre à la fois),
+  sous chaque œuvre sa technique (projection mapping / tableau animé) et les modèles (AURA, Unmute) ; sous-titre
+  « Des œuvres d'art prennent la parole. Parlez-leur pour découvrir leur histoire. » ; pied de page en bas.
+- **Buste-reliquaire** (3D, chapelle de Montfred) : visage projeté (yeux, nez, bouche seulement :
+  `site/projection/masque_centre.png`), indice « Faites glisser pour tourner autour du buste », 4 réponses
+  précalculées fr/en en secours.
+- **Cinq tableaux** en vue 2D : Charles VII (Fouquet), Homme africain (Mostaert), Princesse d'Este (Pisanello),
+  Homme du Fayoum, Femme du Fayoum. Visage AURA recomposé dans le tableau ; salut enregistré après 10 s sans « Parler ».
+- **Direct** (Unmute sur la L40S de Kyutai, Mistral Small 3.2) : marche pour les six œuvres.
+  - L'œuvre ne parle plus en premier ; elle relance après 10 s de silence (patch d'Unmute, `outils/direct/serveur/LISEZMOI.md`).
+  - Plus d'« L'œuvre écoute / parle » ; la phrase comprise s'affiche.
+  - Consignes : faits sur l'œuvre stricts, époque en général libre ; noms de la personne représentée variés.
+  - Le relais note « entendu » / « dit » dans `relais.log` (phrases des testeurs : à effacer après les tests).
+- **Voix anglaises : reportées** (choix de Zoé, budget de temps). En anglais, les œuvres gardent leur voix française
+  (accent français). Présélection prête si on y revient : voir « Plus tard ».
+- Tout est poussé sur GitHub (dernier commit de code : 1dc3ab3) ; reste à pousser la mise à jour des documents.
+
+## Prochaine étape : l'hébergement
+
+- [ ] Attendre la réponse sur la machine d'hébergement (machine, adresse, durée ; contacts dans notes/).
+- [ ] Plan à proposer à Zoé avant tout changement :
+  - page servie en https (le micro l'exige hors de localhost) ;
+  - relais en `wss://` derrière un proxy (plus de tunnel SSH) ;
+  - jeton d'accès dans une variable d'environnement, jamais dans le code ;
+  - limite de conversations simultanées (une carte graphique) ;
+  - effacer `relais.log` ou ne plus y noter les phrases des visiteurs (vie privée).
 
 ## Recettes (pour reprendre)
 
-- Unmute sur la L40S de Kyutai : `ssh -N -L 8080:localhost:80 root@51.159.143.186` (ssh de Windows), puis http://localhost:8080, personnage « Buste-reliquaire », casque conseillé. Relancer : `ssh root@51.159.143.186 "cd ~/statues/unmute && docker compose up -d"`. Tests : outils/direct/ (voir CARNET.md, 2026-12-05).
-- Conversation en direct dans la page (buste ou Charles VII) : sur la machine, Unmute et le relais en marche, **relais sur le port 8767** (le 8765 y est pris par un autre programme) : `cd ~/statues/relais && export PATH=$HOME/.local/bin:$PATH && nohup uv run --with "sphn==0.2.*" --with websockets --with numpy python relais.py 8767 > relais.log 2>&1 &` ; consignes des tableaux dans `~/statues/consignes/` (recopier `personnage/consignes/charles7.md` après chaque changement : le relais la relit à chaque conversation) ; sur ce PC : `ssh -N -L 8765:localhost:8767 root@51.159.143.186`, `python -m http.server 8000` à la racine, http://localhost:8000/site/ , choisir le buste ou Charles VII, bouton « Parler ». Test du tableau sans serveur : `uv run --system-certs --with playwright --with websockets python outils/tests/tester_tableau.py DOSSIER`. Test : `uv run --system-certs --with playwright python outils/tests/tester_direct.py DOSSIER essais/etape3/micro_test.wav`.
-- MoshiRAG sur la même machine : `bash ~/statues/moshirag_lancer.sh` (arrête Unmute), puis `bash ~/statues/moshirag_arreter.sh` (relance Unmute).
+- **Tunnels depuis ce PC** (à rouvrir s'ils tombent : symptôme « Conversation indisponible ») :
+  `ssh -N -o ServerAliveInterval=20 -L 8765:localhost:8767 -L 18002:localhost:8002 root@51.159.143.186`
+  (ssh de Windows : celui de Git Bash n'a pas la clé). 8765 -> relais, 18002 -> Mistral.
+- **Voir la page** : à la racine, `python -m http.server 8000`, ouvrir http://localhost:8000/site/ (`?langue=en`,
+  `?ecran=charles7`…). Unmute brut : `ssh -N -L 8080:localhost:80 root@51.159.143.186`, http://localhost:8080.
+- **Relais** (serveur, port 8767 : le 8765 y est pris) : PID par `ss -ltnp | grep 127.0.0.1:8767`, `kill`, puis
+  `cd /root/statues/relais && export PATH=$HOME/.local/bin:$PATH && (nohup uv run --with sphn==0.2.* --with websockets --with numpy python relais.py 8767 >> relais.log 2>&1 &)`.
+  Depuis PowerShell, échapper les `$` avec un accent grave. Copier `outils/direct/relais.py` par `scp` avant.
+  Journal : `ssh root@51.159.143.186 "grep -E 'entendu|dit :' /root/statues/relais/relais.log | tail -30"`.
+- **Unmute** : `ssh root@51.159.143.186 "cd ~/statues/unmute && docker compose up -d"`. Patch « ne parle pas en
+  premier » et retour en arrière : `outils/direct/serveur/LISEZMOI.md`.
+- **Nouvelle voix sur le serveur** : `uvx hf download kyutai/tts-voices --local-dir voix <wav> <wav>.1e68beda@240.safetensors`
+  dans `/root/statues`, puis `docker compose restart tts` (une voix inconnue retombe sans erreur sur la voix par défaut).
+  Essai direct du TTS : `/root/statues/tts_essai.py` (IP du conteneur tts : 172.18.0.5).
+- **Changer une consigne** : modifier `personnage/oeuvres/<oeuvre>.md` (ou `personnage/commun.md`), puis
+  `python outils/personnage/assembler.py`, puis copier `personnage/consignes/<oeuvre>.md` dans `/root/statues/consignes/`
+  (relue à chaque conversation). Ne jamais modifier `personnage/consignes/` ni `personnage/instructions.md` à la main.
+  Questions pièges avec Mistral (tunnel 18002) :
+  `OEUVRE=x SERIE=tout python outils/llm/questions_pieges.py mistral-small-3.2-24b http://127.0.0.1:18002/v1`
+  (SERIE : pieges, hors_sujet, tout).
+- **Visages d'un tableau** : `PYTHONIOENCODING=utf-8 python outils/tableaux/produire_visages.py OEUVRE` (étapes déjà
+  faites sautées ; pour refaire, supprimer `site/tableaux/OEUVRE/parle_*` ou `salut_*` et le dossier correspondant
+  dans `essais/tableaux/site_OEUVRE/`).
+- **Réponses du buste** : modifier `contenu/reponses.md`, supprimer `essais/parler/<id>/voix.wav`, `video.mp4` et
+  `site/projection/<id>.*`, puis `PYTHONIOENCODING=utf-8 python outils/chaine/produire.py <id>` (≈ 4 min par réponse ;
+  carte graphique libre).
+- **Tests** (Chromium + Firefox, bureau + téléphone) :
+  - `uv run --system-certs --with playwright --with websockets python outils/tests/tester_tableau.py DOSSIER` ;
+  - `uv run --system-certs --with playwright python outils/tests/tester_video.py DOSSIER` ;
+  - `uv run --system-certs --with playwright python outils/tests/tester_direct.py DOSSIER essais/etape3/micro_test.wav`
+    (tunnel ouvert) ; aussi `tester_site.py`, `tester_navigation.py`.
 
-- Changer la consigne d'une œuvre : modifier `personnage/oeuvres/<oeuvre>.md` (ou `personnage/commun.md` pour toutes),
-  puis `python outils/personnage/assembler.py` (ne jamais modifier `personnage/instructions.md` ni `personnage/consignes/` à la main).
-  Questions : `OEUVRE=buste_reliquaire SERIE=hors_sujet python outils/llm/questions_pieges.py gemma4:e4b` (SERIE : pieges, hors_sujet, tout).
-- Tableaux : `PYTHONIOENCODING=utf-8 python outils/tableaux/tester_aura.py [NOM ...]` (environ 2 min par vidéo), puis ouvrir
-  http://localhost:8000/essais/tableaux/comparer.html (serveur à la racine) ; test : `uv run --system-certs --with playwright python outils/tests/tester_comparer.py DOSSIER`.
-- Changer une réponse : modifier `contenu/reponses.md`, supprimer `essais/parler/<id>/voix.wav`, `video.mp4` et
-  `site/projection/<id>.*`, puis `PYTHONIOENCODING=utf-8 python outils/chaine/produire.py <id>` (environ 4 min par réponse ;
-  carte graphique libre : arrêter ComfyUI, décharger Ollama).
-- Nouveaux premiers jets de réponses : `python outils/chaine/reponses.py` (Ollama + Gemma 4 E4B), relire `essais/parler/relecture.md`.
-- Voir la page : à la racine du dépôt, `python -m http.server 8000`, ouvrir http://localhost:8000/site/ (`?langue=en`).
-- Tests : `uv run --system-certs --with playwright python outils/tests/tester_video.py essais/etape2/video`
-  (idem `tester_site.py DOSSIER site/index.html SUFFIXE`, `tester_navigation.py`).
+## À valider par Zoé
 
-## Prochaines étapes
+- [ ] Saluts des tableaux (brouillons de Claude) : Mostaert, Pisanello, Homme et Femme du Fayoum (`outils/tableaux/produire_visages.py`).
+- [ ] « Ce qu'on voit » dans `fiche/fayoum_homme.md` et `fiche/fayoum_femme.md`.
+- [ ] Écouter les deux Fayoum en direct (voix, visage) ; une conversation sur l'époque avec l'Homme africain ;
+  le silence de 10 s après « Parler ».
+- [ ] « Charles Quint » : si la mauvaise prononciation revient, lire les lignes « dit » du journal du relais.
+- [ ] « Ne comprend pas » : après les tests, lire les lignes « entendu » du journal ; essayer au casque (écho probable).
 
-- [ ] **Zoé** : regarder et écouter les 8 réponses dans la page (lèvres, yeux, voix anglaise avec la voix 1406 française).
-- [x] `personnage/instructions.md` v8 testée sur les questions d'identité (2026-12-04).
-- [ ] Instructions : siècle parfois écrit « XVe » ou « quinzee » (doit être en toutes lettres) ; « tonsured clerk » -> « tonsured cleric » en anglais. Repasser les 22 questions pièges (`outils/llm/questions_pieges.py`).
-- [ ] 2.6 Sous-titres des réponses (texte de `contenu/reponses.md`, minutage à partir de l'audio).
-- [ ] 2.7 « À propos » dans la page, mentions obligatoires :
-  - « Je suis un personnage de démonstration. Ma voix et mon visage animé sont produits par des modèles d'IA de Kyutai,
-    et mes réponses par un modèle de langage. Ce n'est pas le Hunt Museum qui me fait parler. » (retiré des réponses le 2026-12-04) ;
-  - polychromie et visage = reconstitution hypothétique ; image produite par Qwen-Image-Edit (pas Kyutai) ;
-  - « contenu historique, pas un conseil médical » ;
-  - crédits : AURA (CC BY-NC 4.0, code non commercial), Pocket TTS, voix CML-TTS 1406, Hunt Museum (CC0), Montfred (medieval.cat, CC BY 4.0), three.js, Gemma, MediaPipe ;
-  - projet personnel, pas une démo officielle de Kyutai.
-- [ ] Vérifier les licences de Qwen-Image-Edit-2511 et de la LoRA Lightning (`CREDITS.md`) ; ajouter Gemma 4 à `CREDITS.md`.
-- [ ] Défauts connus : visage un peu clair (essayer `?intensite=0.6`) ; yeux peints ouverts sur des paupières sculptées mi-closes ;
-  léger saut à la jonction des blocs d'AURA (image 141 environ).
-- [x] Étape 3 (essai de nuit, 2026-12-05) : Unmute marche sur la L40S de Kyutai (Zoé l'a testé au micro) ; AURA trop lent pour le direct (2 s par seconde de vidéo) ; MoshiRAG marche mais invente parfois et ne joue pas la statue. Détail : CARNET.md.
-- [ ] **Zoé** : écouter essais/etape3/ (unmute/presentation, changement_langue ; moshirag/*.wav ; aura/qui_fr_l40s.mp4).
-- [ ] Consigne v9 (`personnage/instructions.md`) à valider : à « qui te fait parler », nommer Kyutai (voix, oreilles, visage AURA) ; « un buste n'a jamais eu de bras » ; pas de plaisanterie avec des comparaisons d'âge.
-- [ ] Décider : MoshiRAG pour les questions générales sur le Moyen Âge ? (anglais seulement, voix Moshika, erreurs sur l'objet lui-même) ; sinon Unmute seul avec une consigne élargie.
-- [x] Étape 3 suite : conversation en direct dans la page (relais, bouton « Parler au buste », visage = vidéos AURA muettes selon le volume) (2026-12-06).
-- [x] Zoé a testé la conversation en direct au micro : « marche très bien » (2026-12-06).
-- [x] Interface d'après la maquette (accueil, chargement, scène « Parler », À propos, langue) dans site/index.html ; guide pour tester sans Zoé : docs/TESTER.md (2026-12-06).
-- [ ] Fiche : recopier la phrase du Hunt Museum sur les restes de polychromie, avec sa source (« À propos » le dit déjà, d'après Zoé).
-- [ ] Choix final des polices (pour l'instant Pirata One et Cormorant Garamond).
-- [ ] Si une H100 est disponible : AURA en direct à la place des vidéos muettes (README AURA : temps réel sur H100).
-- [ ] Plus tard : polychromie fixe cuite depuis plusieurs vues ; hébergement (Space Hugging Face ?).
-- [ ] **Zoé** : supprimer les dossiers vides `C:\essais\decor` et `C:\essais` ; la branche locale `sauvegarde-avant-nettoyage` peut être supprimée (ne pas la pousser).
+## Améliorations possibles (non urgentes)
 
-### « Parler à une œuvre » (2026-12-07)
+- [ ] Consignes : Mostaert dit encore souvent « la personne que je représente » ; la relance après silence est sèche
+  (« Je suis là. ») ; Charles se présente à la première question ; Fayoum homme « peut-être symbole de richesse ».
+- [ ] Relire les pages du Met et du Brooklyn Museum (erreurs 429 le 2026-12-07) ; compléter les fiches Fayoum.
+- [ ] Buste : siècle parfois en chiffres (« XVe ») ; « tonsured clerk » -> « tonsured cleric ».
+- [ ] Vérifier les licences de Qwen-Image-Edit-2511 et de la LoRA Lightning (`CREDITS.md`) ; ajouter Gemma 4 et Mistral à `CREDITS.md`.
+- [ ] Défauts connus du buste : visage un peu clair ; yeux peints ouverts sur des paupières mi-closes ; léger saut vers l'image 141.
+- [ ] Choix final des polices.
+- [ ] Tunnel qui se relance seul (petite boucle sur ce PC), si l'hébergement tarde.
 
-- [ ] Finir la production des 18 vidéos de tableaux, tester `comparer.html` (Chromium + Firefox), noter dans le carnet.
-- [ ] **Zoé** : regarder `essais/tableaux/comparer.html` (bouche, yeux, déformations ; profil de Pisanello ; yeux vides de Modigliani ; brut contre cadré).
-- [ ] Recomposition : `outils/tableaux/recomposer.py` (AURA sur le visage cadré, stabilisation, retour dans le tableau entier avec masque adouci) ; essai sur Charles VII et la Joconde.
-- [x] Série hors sujet sur le buste (Gemma) : tenue ; consignes récitées 1/3, « XVe » en chiffres (2026-12-07).
-- [x] Tableau pilote Charles VII : fiche, consigne v5, visages parlants, page (vue 2D), relais par œuvre, tests locaux ; serveur prêt (2026-12-07).
-- [ ] **Zoé** : essai en direct de Charles VII (recette plus haut) : voix 4193, visage posé sur le tableau, fidélité des réponses (Mistral ajoute parfois des faits : voir CARNET).
-- [ ] **Zoé** : blocs communs « consignes » (ne pas réciter ses instructions) et « ecoute » (question mal entendue) aussi pour le buste ?
-- [ ] Mistral : quelques ajouts restent (hypothèses, « sacré à Bourges ») ; piste : température plus basse dans Unmute (à vérifier dans son code), ou consigne plus courte.
-- [ ] Deuxième œuvre complète : fiche sourcée, `personnage/oeuvres/<oeuvre>.md` (domaine, hors domaine), `personnage/pieges/<oeuvre>.md`. Candidats : Fayoum ou Petrus Christus (modèles anonymes).
-- [ ] Plus tard : variations de voix ; un personnage par œuvre dans Unmute (`maj_personnage.py` à généraliser) ; la page choisit le personnage selon l'œuvre.
+## Plus tard
+
+- [ ] **Voix anglaises** (reporté le 2026-12-07, budget de temps de Zoé). Présélection faite, VCTK (CC BY 4.0, accent
+  britannique, empreinte pour Unmute disponible), la plus proche en hauteur de chaque voix française : buste p227,
+  Charles VII p254, Homme africain p232, Homme du Fayoum p243, Princesse p229, Femme du Fayoum p231.
+  Échantillons : `essais/voix_en/` (page `ecouter.html`). Travail : le relais choisit la voix selon la langue
+  (3e élément dans OEUVRES), voix sur le serveur + `restart tts`, refaire `parle_3` et `salut_en` des tableaux
+  (`voix_en` dans `produire_visages.py`) et les 5 réponses `_en` du buste (`produire.py`), crédits VCTK.
+- [ ] AURA en direct à la place des vidéos muettes si une H100 est disponible.
+- [ ] Polychromie fixe cuite depuis plusieurs vues.
 - [ ] Vérifier les identifications et la source des images de `tableaux_tests/` avant tout usage public.
+- [ ] **Zoé** : supprimer `C:\essais\decor` et `C:\essais` (vides) ; la branche locale `sauvegarde-avant-nettoyage` peut être supprimée.
 
 ## Fait (résumé ; détail dans CARNET.md)
 
@@ -86,3 +107,8 @@ Cocher au fur et à mesure.
 - [x] Étape 2.1–2.2 : salle, décor Montfred découpé et recuit, pénombre, navigation (2026-12-03)
 - [x] Projection : portrait guidé par la géométrie, masque, vidéo AURA stabilisée, bugs nez/yeux, 32 images/s (2026-12-04)
 - [x] Étape 2.5 : 4 questions fr/en précalculées, boutons, README anglais avec GIF (2026-12-04)
+- [x] Étape 3 : Unmute sur la L40S de Kyutai ; conversation en direct dans la page, relais (2026-12-05 / 06)
+- [x] Interface d'après la maquette ; guide `docs/TESTER.md` (2026-12-06)
+- [x] Tableaux : Charles VII (pilote), Mostaert, Pisanello, Homme et Femme du Fayoum ; consignes par œuvre,
+  questions pièges, Mistral Small 3.2 (2026-12-07)
+- [x] Carrousel, projection du visage seul, indice 3D, Unmute qui attend le visiteur, consignes « époque libre » (2026-12-07)

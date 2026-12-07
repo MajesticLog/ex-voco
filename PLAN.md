@@ -12,12 +12,12 @@ Légende : ⬜ pas commencé · 🟨 en cours · ✅ fait · ⛔ bloqué
 |---|---|---|---|
 | A. Préparation | Choisir la statue, vérifier les licences, mettre en place git et le carnet | ✅ | Une statue choisie, licence vérifiée (CC0/CC BY, pas de NoAI), git initialisé |
 | 0. Test AURA | Savoir si AURA donne un visage crédible à partir d'un portrait de statue | ✅ | Au moins un des trois portraits donne une vidéo crédible |
-| 1. Conversation fidèle | Vérifier que la statue reste fidèle à sa fiche (texte seul, puis Unmute) | 🟨 texte seul fait ; Unmute à faire | Aucune invention sur les questions pièges ; sources correctes sur la majorité |
-| 2. Musée précalculé | Salle three.js, révélation, vidéo AURA sur le visage, sous-titres | 🟨 2.1–2.5 faits ; 2.6 sous-titres, 2.7 « À propos » à faire | Fonctionne sur Chromium et Firefox, sans erreur console |
-| 3. Conversation en direct | Unmute branché dans la page, interruption visible | ⬜ | Interruption fonctionnelle, source affichée pour chaque réponse |
-| 4. Finitions | « À propos », tests multi-appareils, vidéo de présentation | ⬜ | Crédits et licences complets |
+| 1. Conversation fidèle | Vérifier que la statue reste fidèle à sa fiche (texte seul, puis Unmute) | ✅ questions pièges par œuvre (Mistral Small 3.2) ; Unmute testé au micro | Aucune invention sur les questions pièges ; sources correctes sur la majorité |
+| 2. Musée précalculé | Salle three.js, révélation, vidéo AURA sur le visage, sous-titres | 🟨 2.1–2.5 et 2.7 « À propos » faits ; cinq tableaux ajoutés ; 2.6 sous-titres non faits (la phrase comprise s'affiche) | Fonctionne sur Chromium et Firefox, sans erreur console |
+| 3. Conversation en direct | Unmute branché dans la page, interruption visible | ✅ sur la L40S de Kyutai, par tunnel SSH ; six œuvres | Interruption fonctionnelle, source affichée pour chaque réponse |
+| 4. Finitions | « À propos », tests multi-appareils, hébergement, vidéo de présentation | 🟨 prochaine étape : hébergement | Crédits et licences complets |
 
-On suit l'ordre. Où on en est et prochaines actions : `TODO.md` (mis à jour le 2026-12-04).
+On suit l'ordre. Où on en est et prochaines actions : `TODO.md` (mis à jour le 2026-12-07).
 
 ---
 
@@ -180,3 +180,11 @@ Inchangées, voir `PLAN_statues.md`. Deux points à corriger dans ce plan quand 
 | 2026-12-07 | Joconde, Bronzino (visages déformés par AURA) : piste « bouche et yeux seuls » plus tard | Choix de Zoé |
 | 2026-12-07 | Sous-titre « Des œuvres d'art prennent la parole » ; avertissement médical dans « À propos » seulement (plus sur l'accueil) | Choix de Zoé : plusieurs périodes ; on ne parle pas à une œuvre pour des conseils de santé |
 | 2026-12-07 | Tableaux : vue 2D, carré du visage posé sur l'image, code du direct commun au buste et aux tableaux (site/direct.js) ; le relais choisit consigne et voix dans une liste fixée | Une seule conversation à maintenir ; la page ne désigne ni fichier ni voix sur le serveur |
+| 2026-12-07 | Accueil en carrousel (une œuvre au centre, plus grande), technique et modèles (AURA, Unmute) sous chaque œuvre | Place pour expliquer chaque œuvre (Zoé) |
+| 2026-12-07 | Projection du buste : visage seul (yeux, nez, bouche), plus les oreilles ni le menton | Choix de Zoé |
+| 2026-12-07 | Homme et Femme du Fayoum (Brooklyn, Met) ajoutés ; dates des musées (110-140 ; 54-68), pas les dates trouvées en ligne (58, 61) | Les notices des musées font foi ; voix 4482 et 7591 choisies par Zoé |
+| 2026-12-07 | Plus d'« L'œuvre écoute / parle » ; la phrase comprise s'affiche | Chevauchait la légende ; pas nécessaire (Zoé) |
+| 2026-12-07 | L'œuvre ne parle pas en premier ; relance après 10 s de silence (patch d'Unmute, réversible) | Elle coupait la parole au visiteur (Zoé) |
+| 2026-12-07 | Consignes : faits sur l'œuvre stricts, époque en général libre ; noms de la personne représentée variés | Les tableaux refusaient de parler de leur époque ; « la personne que je représente » trop répété (Zoé) |
+| 2026-12-07 | Voix anglaises reportées : en anglais, les œuvres gardent leur voix française | Budget de temps personnel de Zoé ; présélection VCTK gardée dans TODO.md |
+| 2026-12-07 | Prochaine étape : hébergement | Choix de Zoé |

@@ -15,11 +15,14 @@ python -m http.server 8000
 
 Open <http://localhost:8000/site/>.
 
-1. The home page lists the works. Click **the reliquary bust** (the other works are placeholders, "coming soon").
+1. The home page shows the works in a carousel: the reliquary bust (3D, projection mapping) and five painted
+   portraits (Fouquet's Charles VII, Mostaert's African man, Pisanello's princess, a man and a woman from the Fayum).
+   Use the arrows or click a neighbour to bring it to the centre, then click the centre one to open it.
 2. In the chapel, drag to walk around the bust (±45°) and scroll to move closer.
 3. Click **Talk**. Without the live server, the page says the conversation is unavailable and shows four
    recorded answers instead: click one to hear it and see the projected face speak (precomputed AURA video).
-4. **FR / EN** (top right) switches the language; **About** has the object record, what is reconstructed,
+   A painting greets the visitor with a short recorded video if **Talk** is not clicked within 10 seconds.
+4. **FR / EN** (top right) switches the language (the works speak English with their French voice, hence a French accent); **About** has the object record, what is reconstructed,
    the Kyutai models and the credits.
 
 If you see "Error code: 404 — File not found", the server was started from the wrong folder: stop it (Ctrl+C),
@@ -56,21 +59,22 @@ mkdir -p ajouts voix modeles
 cp ex-voco/outils/direct/serveur/start_moshi_server_public.sh ex-voco/outils/direct/serveur/tts.toml ajouts/
 cp ex-voco/outils/direct/serveur/docker-compose.override.yml ex-voco/outils/direct/serveur/voices.yaml unmute/
 cp ex-voco/personnage/instructions.md instructions.md
-# Paintings' instructions (the relay picks them by the work's name; voice 4193 is the portrait of Charles VII's)
+# Paintings' instructions (the relay picks instructions and voice by the work's name, from a fixed list in relais.py)
 # Note: the TTS only knows the voices present when it started; after adding a voice, run
 # `docker compose restart tts` (an unknown voice silently falls back to the default voice).
-mkdir -p consignes && cp ex-voco/personnage/consignes/charles7.md consignes/
+mkdir -p consignes && cp ex-voco/personnage/consignes/*.md consignes/
 
 # Language model (Apache 2.0, about 16 GB)
 uvx hf download unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF \
     Mistral-Small-3.2-24B-Instruct-2506-Q5_K_M.gguf --local-dir modeles
 
-# Voices (kyutai/tts-voices, CC BY 4.0): the bust's voice and Unmute's default voice
-uvx hf download kyutai/tts-voices --local-dir voix \
-    cml-tts/fr/1406_1028_000009-0003_enhanced.wav \
-    "cml-tts/fr/1406_1028_000009-0003_enhanced.wav.1e68beda@240.safetensors" \
-    unmute-prod-website/default_voice.wav \
-    "unmute-prod-website/default_voice.wav.1e68beda@240.safetensors"     cml-tts/fr/4193_3103_000004-0001_enhanced.wav     "cml-tts/fr/4193_3103_000004-0001_enhanced.wav.1e68beda@240.safetensors"
+# Voices (kyutai/tts-voices, CC BY 4.0): one per work (list in relais.py) and Unmute's default voice
+for v in cml-tts/fr/1406_1028_000009-0003 cml-tts/fr/4193_3103_000004-0001 cml-tts/fr/9834_9697_000150-0003 \
+         cml-tts/fr/12205_11650_000004-0002 cml-tts/fr/4482_3103_000063-0001 cml-tts/fr/7591_6742_000149-0002; do
+  uvx hf download kyutai/tts-voices --local-dir voix "${v}_enhanced.wav" "${v}_enhanced.wav.1e68beda@240.safetensors"
+done
+uvx hf download kyutai/tts-voices --local-dir voix unmute-prod-website/default_voice.wav \
+    "unmute-prod-website/default_voice.wav.1e68beda@240.safetensors"
 
 # Add the "statue" character type to Unmute, copy the character into voices.yaml, start everything
 cd unmute
@@ -79,6 +83,10 @@ mkdir -p unmute && cp ../ex-voco/outils/direct/maj_personnage.py ../ex-voco/outi
 python3 unmute/maj_personnage.py
 docker compose up -d --build
 ```
+
+Optional, but closer to the demo: by default Unmute's bot speaks first and nudges the visitor after 7 s of silence.
+`outils/direct/serveur/patch_handler.py` makes the work wait for the visitor and nudge only after 10 s; see
+`outils/direct/serveur/LISEZMOI.md` (in French) for the commands and how to undo it.
 
 The first start is long (images, model downloads, and the speech server is compiled): count 20 to 40 minutes.
 It is ready when `curl -s localhost/api/v1/health` answers. Unmute only listens on the machine itself
@@ -96,10 +104,10 @@ nohup uv run --with "sphn==0.2.*" --with websockets --with numpy python relais.p
 1. Open an SSH tunnel to the relay and leave it running:
    `ssh -N -L 8765:localhost:8765 user@gpu-machine`
 2. Serve the page from the repository root: `python -m http.server 8000`
-3. Open <http://localhost:8000/site/>, click the bust (or the portrait of Charles VII), then **Talk**, and allow the microphone.
+3. Open <http://localhost:8000/site/>, open the bust or a painting, then **Talk**, and allow the microphone.
    Use headphones: the browser cancels echo, but the bust may still hear itself through speakers.
-4. Speak in French or English (choose the language with **FR / EN** before clicking **Talk**). "The work is
-   listening…" / "The work is speaking…" shows the state; speak over it to interrupt; **Stop** ends the conversation.
+4. Speak in French or English (choose the language with **FR / EN** before clicking **Talk**).
+   The words the work understood are shown on screen; speak over it to interrupt; **Stop** ends the conversation.
 
 The microphone only works on `localhost` or over HTTPS: do not open the page through the computer's IP address.
 To use a relay at another address, add `?relais=ws://host:port` (or `wss://` if the page is served over HTTPS).
