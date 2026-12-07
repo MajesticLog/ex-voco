@@ -57,6 +57,8 @@ cp ex-voco/outils/direct/serveur/start_moshi_server_public.sh ex-voco/outils/dir
 cp ex-voco/outils/direct/serveur/docker-compose.override.yml ex-voco/outils/direct/serveur/voices.yaml unmute/
 cp ex-voco/personnage/instructions.md instructions.md
 # Paintings' instructions (the relay picks them by the work's name; voice 4193 is the portrait of Charles VII's)
+# Note: the TTS only knows the voices present when it started; after adding a voice, run
+# `docker compose restart tts` (an unknown voice silently falls back to the default voice).
 mkdir -p consignes && cp ex-voco/personnage/consignes/charles7.md consignes/
 
 # Language model (Apache 2.0, about 16 GB)

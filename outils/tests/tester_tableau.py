@@ -118,7 +118,8 @@ with sync_playwright() as pw:
                 # Accueil : médaillon de Charles VII.
                 page.goto(f"{HOTE}/site/index.html?{R}")
                 page.wait_for_selector("#o-charles7", state="visible", timeout=10000)
-                assert "Des œuvres d'art" in page.inner_text(".devise"), "sous-titre"
+                assert "Des œuvres d'art" in page.inner_text(".devise") and "Unmute" in page.inner_text(".devise"), "sous-titre"
+                assert "projection mapping" in page.inner_text("#buste").lower(), "mention projection mapping"
                 assert "médical" not in page.inner_text("#accueil"), "mention médicale sur l'accueil"
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_accueil.png"))
                 notes.append("accueil")
@@ -136,7 +137,16 @@ with sync_playwright() as pw:
                 assert ecart < 1.5, f"carré du visage mal placé ({ecart:.1f} px)"
                 assert img["y"] + img["height"] < page.locator("#etat-direct, #parler").last.bounding_box()["y"], \
                     "le tableau passe sous le bouton"
-                assert "Fouquet" in page.inner_text("#t-legende"), "légende"
+                assert "Fouquet" in page.inner_text("#t-legende") and "Unmute" in page.inner_text("#t-legende"), "légende"
+                # Mise en page : cadre au trait sous les boutons du haut et dans l'écran ; légende au-dessus de l'état.
+                cadre = page.locator(".cadre-trait").bounding_box()
+                leg = page.locator("#t-legende").bounding_box()
+                haut = max(page.locator("#retour").bounding_box()["y"] + page.locator("#retour").bounding_box()["height"],
+                           page.locator("#coin").bounding_box()["y"] + page.locator("#coin").bounding_box()["height"])
+                assert cadre["y"] > haut, f"cadre sous les boutons du haut ({cadre['y']:.0f} <= {haut:.0f})"
+                assert cadre["x"] > 0 and cadre["x"] + cadre["width"] < taille["width"], "cadre hors de l'écran"
+                assert leg["y"] > cadre["y"] + cadre["height"], "légende dans le cadre"
+                assert leg["y"] + leg["height"] + 30 < page.locator("#parler").bounding_box()["y"], "légende sur l'état ou le bouton"
                 notes.append(f"tableau {img['width']:.0f}×{img['height']:.0f}, visage à {ecart:.1f} px")
                 # Conversation.
                 n = len(recus)

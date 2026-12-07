@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ex-Voco — le buste-reliquaire</title>
+<title>Ex-Voco</title>
 <!--
-  Ex-Voco : des œuvres d'art retrouvent un visage et une voix : le buste-reliquaire (3D) et des tableaux (2D).
+  Ex-Voco : des œuvres d'art retrouvent un visage et une voix : le reliquaire en bois polychrome (3D, visage projeté : projection mapping)
+  et des tableaux (2D, visage animé dans l'image).
   Interface (d'après la maquette essais/ui/exvoco.html, choix de Zoé du 2026-12-06) : accueil (choix de l'œuvre),
   chargement, scène avec un seul bouton « Parler », volets « À propos » et langue. Papier clair, encre brune,
   rouge, filets ocre ; liseré en barres décalées autour de l'écran.
@@ -74,6 +75,8 @@
   .medaillon svg { display: block; margin: 0 auto; overflow: visible; }
   .medaillon .nom { display: block; margin-top: 8px; font-size: 0.9em; }
   .medaillon .info { display: block; font-style: italic; color: var(--encre-douce); font-size: 0.9em; line-height: 1.2; }
+  .medaillon .traitement { display: block; margin-top: 3px; color: var(--rouge); font-size: 0.72em; line-height: 1.15;
+                           font-variant: small-caps; letter-spacing: 0.06em; }
   #buste svg { width: 190px; height: 190px; }
   #buste:hover .contour, #buste:focus-visible .contour,
   .a-venir button:hover .contour, .a-venir button:focus-visible .contour { stroke: var(--rouge); }
@@ -110,9 +113,9 @@
 
   /* Vue d'un tableau : le tableau entier, éclairé sur un mur sombre ; le visage animé posé dessus. */
   #tableau { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 42%, #3b322a, #15120f 72%);
-             padding: calc(var(--liseré) + 62px) calc(var(--liseré) + 16px) calc(var(--liseré) + 165px); }
+             padding: calc(var(--liseré) + 80px) calc(var(--liseré) + 40px) calc(var(--liseré) + 190px); }
   .panneau { position: relative; aspect-ratio: var(--ratio, 0.82);
-             width: min(100%, calc((100dvh - 2 * var(--liseré) - 227px) * var(--ratio, 0.82)));
+             width: min(100%, calc((100dvh - 2 * var(--liseré) - 270px) * var(--ratio, 0.82)));
              box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75); }
   .panneau img { display: block; width: 100%; height: 100%; }
   /* Le carré du visage : invisible au repos ; bord adouci, pour que la jointure avec l'image ne se voie pas. */
@@ -121,7 +124,14 @@
     mask-image: var(--fondu), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
     mask-composite: intersect; }
   .panneau video.parle { opacity: 1; }
-  .panneau figcaption { position: absolute; top: 100%; left: 0; right: 0; margin-top: 8px; text-align: center;
+  /* Cadre dessiné au trait, à l'encre ocre de la page : deux filets et un losange à chaque coin. */
+  .cadre-trait { position: absolute; inset: -24px; border: 1px solid var(--ocre); pointer-events: none; }
+  .cadre-trait::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(217, 192, 138, 0.45); }
+  .cadre-trait i { position: absolute; width: 9px; height: 9px; background: #15120f; border: 1px solid var(--ocre);
+                   transform: translate(-50%, -50%) rotate(45deg); }
+  .cadre-trait i:nth-child(1) { left: 0; top: 0; } .cadre-trait i:nth-child(2) { left: 100%; top: 0; }
+  .cadre-trait i:nth-child(3) { left: 0; top: 100%; } .cadre-trait i:nth-child(4) { left: 100%; top: 100%; }
+  .panneau figcaption { position: absolute; top: 100%; left: 0; right: 0; margin-top: 34px; text-align: center;
                         font-size: 0.78em; font-style: italic; color: var(--papier-2); line-height: 1.25; }
 
   /* À propos */
@@ -164,33 +174,36 @@
 
 <section id="accueil" class="ecran papier">
   <h1>Ex-Voco</h1>
-  <p class="devise" data-t="devise">Des œuvres d'art prennent la parole. Choisissez-en une et parlez-lui : elle vous répond.</p>
+  <p class="devise" data-t="devise">Des œuvres d'art prennent la parole. Choisissez-en une et parlez-lui : elle vous répond
+    naturellement, suit la conversation et se laisse interrompre, grâce à Unmute de Kyutai.</p>
   <div class="losanges" aria-hidden="true"><i class="trait"></i><i></i><i class="plein"></i><i></i><i class="trait"></i></div>
   <p class="question capitales" data-t="question">À qui voulez-vous parler ?</p>
   <button class="medaillon" id="buste">
     <svg data-lobes="4" data-image="images/vignette_buste.jpg" aria-hidden="true"></svg>
-    <span class="nom capitales" data-t="buste">Le buste-reliquaire</span>
-    <span class="info" data-t="buste-info">bois, XV<sup>e</sup> siècle</span>
+    <span class="nom capitales" data-t="buste">Reliquaire en bois polychrome</span>
+    <span class="info" data-t="buste-info">XV<sup>e</sup> siècle</span>
+    <span class="traitement" data-t="buste-traitement">visage projeté sur la sculpture (projection mapping)</span>
   </button>
   <div class="a-venir">
-    <button class="medaillon" id="o-charles7"><svg data-lobes="3" data-image="images/vignette_charles7.jpg" aria-hidden="true"></svg><span class="nom capitales" data-t="charles7">Charles&nbsp;VII</span><span class="info" data-t="charles7-info">par Jean Fouquet, XV<sup>e</sup> siècle</span></button>
+    <button class="medaillon" id="o-charles7"><svg data-lobes="3" data-image="images/vignette_charles7.jpg" aria-hidden="true"></svg><span class="nom capitales" data-t="charles7">Charles&nbsp;VII</span><span class="info" data-t="charles7-info">par Jean Fouquet, XV<sup>e</sup> siècle</span><span class="traitement" data-t="charles7-traitement">visage animé dans le tableau</span></button>
     <div class="medaillon"><svg data-lobes="3" aria-hidden="true"></svg><span class="nom capitales" data-t="o3">Œuvre 3</span><span class="info" data-t="bientot">bientôt</span></div>
     <div class="medaillon"><svg data-lobes="3" aria-hidden="true"></svg><span class="nom capitales" data-t="o4">Œuvre 4</span><span class="info" data-t="bientot">bientôt</span></div>
   </div>
-  <p class="pied" data-t="pied">Visage peint du buste : reconstitution hypothétique ·
-    voix, écoute et visages animés : modèles de Kyutai · projet personnel</p>
+  <p class="pied" data-t="pied">Reliquaire : visage peint reconstitué (hypothèse), projeté sur la sculpture ·
+    tableaux : visage animé par AURA dans l'image · conversation : Unmute · modèles de Kyutai · projet personnel</p>
 </section>
 
 <section id="chargement" class="ecran papier" hidden>
   <div>
     <svg class="cadre" data-lobes="4" data-image="images/vignette_buste.jpg" aria-hidden="true"></svg>
-    <p data-t="eveil">Le buste s'éveille…</p>
+    <p data-t="eveil">Le reliquaire s'éveille…</p>
     <div class="losanges" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i><i class="plein"></i><i class="plein"></i></div>
   </div>
 </section>
 
 <section id="tableau" class="ecran" hidden>
   <figure class="panneau" style="margin: 0">
+    <div class="cadre-trait" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <img id="t-image" alt="">
     <video id="t-visage" muted playsinline loop preload="auto"></video>
     <figcaption id="t-legende"></figcaption>
@@ -209,7 +222,7 @@
 <aside id="apropos" class="papier" aria-label="À propos">
   <h2 data-t="apropos">À propos</h2>
   <p class="note">Ex-Voco : des œuvres d'art retrouvent un visage et une voix.</p>
-  <h3 class="capitales">Le buste-reliquaire</h3>
+  <h3 class="capitales">Le reliquaire en bois polychrome</h3>
   <ul>
     <li>Buste-reliquaire d'un clerc tonsuré, en bois sculpté ; il reste des traces de sa polychromie (peinture).</li>
     <li>XV<sup>e</sup> siècle. Hauteur 30,5 cm.</li>
@@ -229,6 +242,9 @@
   <h3 class="capitales">Ce qui est reconstitué</h3>
   <p>Le visage peint projeté sur le bois est une reconstitution hypothétique, générée par un modèle d'image
      (Qwen-Image-Edit) qui n'est pas de Kyutai. Ce que dit le buste vient de sa notice ; il précise quand on ne sait pas.</p>
+  <p>Deux traitements différents. Le reliquaire est un objet en relief : son visage peint reconstitué, puis animé,
+     est projeté sur la sculpture en 3D, comme par un vidéoprojecteur (projection mapping). Un tableau est déjà une
+     image : son visage est animé dans l'image elle-même.</p>
   <p>Le visage animé du portrait de Charles VII est produit par AURA à partir de l'image du tableau : le vrai tableau,
      au Louvre, ne bouge pas, et les mouvements des lèvres ne suivent pas les mots exacts.</p>
   <h3 class="capitales">Les modèles de Kyutai</h3>
@@ -309,20 +325,21 @@ window.ui = (() => {
   addEventListener("resize", liseré);
 
   // Textes : français dans la page ; anglais ici. Les textes de la conversation servent à la 3D (ui.t).
-  const EN = { apropos: "About", devise: "Works of art speak again. Choose one and talk to it: it answers you.",
-    question: "Who would you like to talk to?", buste: "The reliquary bust", "buste-info": "wood, 15th century",
-    charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century", o3: "Work 3", o4: "Work 4", bientot: "coming soon", eveil: "The bust is waking up…", retour: "‹ Works",
-    pied: "Painted face of the bust: hypothetical reconstruction · voices, listening and animated faces: Kyutai models · personal project",
+  const EN = { apropos: "About", devise: "Works of art speak again. Choose one and talk to it: it answers naturally, follows the conversation and can be interrupted, thanks to Kyutai's Unmute.",
+    question: "Who would you like to talk to?", buste: "Polychrome wooden reliquary", "buste-info": "15th century", "buste-traitement": "face projected onto the sculpture (projection mapping)",
+    "charles7-traitement": "face animated within the painting",
+    charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century", o3: "Work 3", o4: "Work 4", bientot: "coming soon", eveil: "The reliquary is waking up…", retour: "‹ Works",
+    pied: "Reliquary: reconstructed painted face (a hypothesis), projected onto the sculpture · paintings: face animated by AURA within the image · conversation: Unmute · Kyutai models · personal project",
     parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
     erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
     indisponible: "Conversation unavailable for now. Here are some recorded answers.",
     "micro-seul": "microphone refused.", "indisponible-seul": "Conversation unavailable for now.",
-    legende: "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450, musée du Louvre · animated face: AURA (Kyutai)" };
+    legende: "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)" };
   const FR = { parler: "Parler", arreter: "Arrêter", connexion: "Connexion…", ecoute: "L'œuvre écoute…", parle: "L'œuvre parle…",
     erreur: "Conversation indisponible : ", micro: "micro refusé. Voici quelques réponses enregistrées.",
     indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées.",
     "micro-seul": "micro refusé.", "indisponible-seul": "Conversation indisponible pour le moment.",
-    legende: "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450, musée du Louvre · visage animé : AURA (Kyutai)" };
+    legende: "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)" };
   document.querySelectorAll("[data-t]").forEach((e) => (FR[e.dataset.t] = e.innerHTML));
   let langue = r.get("langue") === "en" ? "en" : "fr";
   const surLangue = [], surRetour = [], surEcran = [];
