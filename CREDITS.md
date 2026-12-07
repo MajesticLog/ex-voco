@@ -52,6 +52,8 @@ Fichiers copiés depuis le dépôt de Google Fonts (github.com/google/fonts, dos
 | Pocket TTS (code) | Kyutai | https://github.com/kyutai-labs/pocket-tts | MIT |
 | Pocket TTS (poids) | Kyutai | https://huggingface.co/kyutai/pocket-tts | CC BY 4.0 |
 | Voix : `cml-tts/fr/1406_1028_000009-0003_enhanced.wav` (locuteur 1406) | Jeu de données CML-TTS, sélection et nettoyage Kyutai | https://huggingface.co/kyutai/tts-voices ; https://openslr.org/146/ | CC BY 4.0 (README du dépôt, lu le 2026-12-03) |
+| Voix du portrait de Charles VII : `cml-tts/fr/4193_3103_000004-0001_enhanced.wav` (locuteur 4193) | Jeu de données CML-TTS, sélection et nettoyage Kyutai | https://huggingface.co/kyutai/tts-voices | CC BY 4.0 (même README) |
+| Image du portrait de Charles VII par Jean Fouquet (Louvre, INV 9106) : `site/tableaux/charles7/tableau.jpg` (réduite) et vidéos du visage qui en dérivent | Wikimedia Commons, KarlVII.jpg (source Gallerix.ru) | https://commons.wikimedia.org/wiki/File:KarlVII.jpg | Public Domain Mark 1.0, PD-Art (reproduction fidèle d'une œuvre du domaine public ; directive UE 2019/790 art. 14) ; lu le 2026-12-07 ; confirmation de Zoé avant publication |
 | Qwen-Image-Edit-2511 (GGUF Q4_K_M, via ComfyUI) | Qwen (Alibaba) | _(à noter)_ | _(à vérifier, Apache 2.0 supposé)_ |
 | LoRA Qwen-Image-Edit-2511-Lightning-4steps | _(à vérifier)_ | _(à noter)_ | _(à vérifier)_ |
 | MediaPipe Face Landmarker (`face_landmarker.task`, outil de préparation, pas dans la page) | Google | https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker | Apache 2.0 |

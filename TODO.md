@@ -19,7 +19,7 @@ Cocher au fur et à mesure.
 ## Recettes (pour reprendre)
 
 - Unmute sur la L40S de Kyutai : `ssh -N -L 8080:localhost:80 root@51.159.143.186` (ssh de Windows), puis http://localhost:8080, personnage « Buste-reliquaire », casque conseillé. Relancer : `ssh root@51.159.143.186 "cd ~/statues/unmute && docker compose up -d"`. Tests : outils/direct/ (voir CARNET.md, 2026-12-05).
-- Conversation en direct dans la page : sur la machine, Unmute et le relais en marche (relais : `cd ~/statues/relais && nohup uv run --with "sphn==0.2.*" --with websockets --with numpy python relais.py > relais.log 2>&1 &`) ; sur ce PC : `ssh -N -L 8765:localhost:8765 root@51.159.143.186`, `python -m http.server 8000` à la racine, http://localhost:8000/site/ , choisir le buste, bouton « Parler ». Test : `uv run --system-certs --with playwright python outils/tests/tester_direct.py DOSSIER essais/etape3/micro_test.wav`.
+- Conversation en direct dans la page (buste ou Charles VII) : sur la machine, Unmute et le relais en marche, **relais sur le port 8767** (le 8765 y est pris par un autre programme) : `cd ~/statues/relais && export PATH=$HOME/.local/bin:$PATH && nohup uv run --with "sphn==0.2.*" --with websockets --with numpy python relais.py 8767 > relais.log 2>&1 &` ; consignes des tableaux dans `~/statues/consignes/` (recopier `personnage/consignes/charles7.md` après chaque changement : le relais la relit à chaque conversation) ; sur ce PC : `ssh -N -L 8765:localhost:8767 root@51.159.143.186`, `python -m http.server 8000` à la racine, http://localhost:8000/site/ , choisir le buste ou Charles VII, bouton « Parler ». Test du tableau sans serveur : `uv run --system-certs --with playwright --with websockets python outils/tests/tester_tableau.py DOSSIER`. Test : `uv run --system-certs --with playwright python outils/tests/tester_direct.py DOSSIER essais/etape3/micro_test.wav`.
 - MoshiRAG sur la même machine : `bash ~/statues/moshirag_lancer.sh` (arrête Unmute), puis `bash ~/statues/moshirag_arreter.sh` (relance Unmute).
 
 - Changer la consigne d'une œuvre : modifier `personnage/oeuvres/<oeuvre>.md` (ou `personnage/commun.md` pour toutes),
@@ -69,7 +69,11 @@ Cocher au fur et à mesure.
 - [ ] Finir la production des 18 vidéos de tableaux, tester `comparer.html` (Chromium + Firefox), noter dans le carnet.
 - [ ] **Zoé** : regarder `essais/tableaux/comparer.html` (bouche, yeux, déformations ; profil de Pisanello ; yeux vides de Modigliani ; brut contre cadré).
 - [ ] Recomposition : `outils/tableaux/recomposer.py` (AURA sur le visage cadré, stabilisation, retour dans le tableau entier avec masque adouci) ; essai sur Charles VII et la Joconde.
-- [ ] Série hors sujet sur le buste (Gemma 4 E4B, 3 réponses par question), lire les réponses.
+- [x] Série hors sujet sur le buste (Gemma) : tenue ; consignes récitées 1/3, « XVe » en chiffres (2026-12-07).
+- [x] Tableau pilote Charles VII : fiche, consigne v5, visages parlants, page (vue 2D), relais par œuvre, tests locaux ; serveur prêt (2026-12-07).
+- [ ] **Zoé** : essai en direct de Charles VII (recette plus haut) : voix 4193, visage posé sur le tableau, fidélité des réponses (Mistral ajoute parfois des faits : voir CARNET).
+- [ ] **Zoé** : blocs communs « consignes » (ne pas réciter ses instructions) et « ecoute » (question mal entendue) aussi pour le buste ?
+- [ ] Mistral : quelques ajouts restent (hypothèses, « sacré à Bourges ») ; piste : température plus basse dans Unmute (à vérifier dans son code), ou consigne plus courte.
 - [ ] Deuxième œuvre complète : fiche sourcée, `personnage/oeuvres/<oeuvre>.md` (domaine, hors domaine), `personnage/pieges/<oeuvre>.md`. Candidats : Fayoum ou Petrus Christus (modèles anonymes).
 - [ ] Plus tard : variations de voix ; un personnage par œuvre dans Unmute (`maj_personnage.py` à généraliser) ; la page choisit le personnage selon l'œuvre.
 - [ ] Vérifier les identifications et la source des images de `tableaux_tests/` avant tout usage public.

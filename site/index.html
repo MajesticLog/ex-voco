@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ex-Voco — le buste-reliquaire</title>
 <!--
-  Ex-Voco : des œuvres médiévales retrouvent un visage et une voix. Une seule œuvre pour l'instant.
+  Ex-Voco : des œuvres d'art retrouvent un visage et une voix : le buste-reliquaire (3D) et des tableaux (2D).
   Interface (d'après la maquette essais/ui/exvoco.html, choix de Zoé du 2026-12-06) : accueil (choix de l'œuvre),
   chargement, scène avec un seul bouton « Parler », volets « À propos » et langue. Papier clair, encre brune,
   rouge, filets ocre ; liseré en barres décalées autour de l'écran.
@@ -16,7 +16,11 @@
   Étape 3 : « Parler » : conversation en direct au micro (Unmute, par outils/direct/relais.py ;
   adresse du relais : relais=, par défaut ws://localhost:8765). Les réponses précalculées (vidéos AURA) n'apparaissent
   qu'en secours (relais injoignable, micro refusé), ou avec questions=1.
-  Paramètres d'adresse : langue=en ; ecran=scene (aller directement à la scène, pour les tests) ;
+  Tableaux (élargissement du 2026-12-07) : vue 2D simple, l'image du tableau et, par-dessus, le carré du visage
+  animé (vidéos AURA muettes recomposées sur le tableau : outils/tableaux/produire_visages.py), montré tant que la
+  voix de l'œuvre a du volume. Même conversation en direct que le buste (direct.js), avec la consigne et la voix
+  du tableau (le relais les choisit d'après le nom de l'œuvre).
+  Paramètres d'adresse : langue=en ; ecran=scene (aller directement à la scène, pour les tests), ecran=charles7 ;
   pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
 -->
 <style>
@@ -71,7 +75,8 @@
   .medaillon .nom { display: block; margin-top: 8px; font-size: 0.9em; }
   .medaillon .info { display: block; font-style: italic; color: var(--encre-douce); font-size: 0.9em; line-height: 1.2; }
   #buste svg { width: 190px; height: 190px; }
-  #buste:hover .contour, #buste:focus-visible .contour { stroke: var(--rouge); }
+  #buste:hover .contour, #buste:focus-visible .contour,
+  .a-venir button:hover .contour, .a-venir button:focus-visible .contour { stroke: var(--rouge); }
   .a-venir { display: grid; grid-template-columns: repeat(3, 120px); justify-content: center; align-items: start; gap: 18px; margin-top: 18px; }
   .a-venir svg { width: 80px; height: 80px; }
   .a-venir .nom { font-size: 0.8em; }
@@ -102,6 +107,22 @@
   #parler::before, #parler::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 12px 2px;
                                       background: var(--rouge); transform: rotate(45deg); }
   #parler.en-cours { color: var(--rouge); }
+
+  /* Vue d'un tableau : le tableau entier, éclairé sur un mur sombre ; le visage animé posé dessus. */
+  #tableau { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 42%, #3b322a, #15120f 72%);
+             padding: calc(var(--liseré) + 62px) calc(var(--liseré) + 16px) calc(var(--liseré) + 165px); }
+  .panneau { position: relative; aspect-ratio: var(--ratio, 0.82);
+             width: min(100%, calc((100dvh - 2 * var(--liseré) - 227px) * var(--ratio, 0.82)));
+             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75); }
+  .panneau img { display: block; width: 100%; height: 100%; }
+  /* Le carré du visage : invisible au repos ; bord adouci, pour que la jointure avec l'image ne se voie pas. */
+  .panneau video { position: absolute; aspect-ratio: 1; opacity: 0; transition: opacity 0.12s; pointer-events: none;
+    --fondu: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    mask-image: var(--fondu), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+    mask-composite: intersect; }
+  .panneau video.parle { opacity: 1; }
+  .panneau figcaption { position: absolute; top: 100%; left: 0; right: 0; margin-top: 8px; text-align: center;
+                        font-size: 0.78em; font-style: italic; color: var(--papier-2); line-height: 1.25; }
 
   /* À propos */
   #apropos { position: fixed; z-index: 28; top: var(--liseré); right: var(--liseré); bottom: var(--liseré);
@@ -143,7 +164,7 @@
 
 <section id="accueil" class="ecran papier">
   <h1>Ex-Voco</h1>
-  <p class="devise" data-t="devise">Des œuvres du Moyen Âge prennent la parole. Choisissez-en une et parlez-lui : elle vous répond.</p>
+  <p class="devise" data-t="devise">Des œuvres d'art prennent la parole. Choisissez-en une et parlez-lui : elle vous répond.</p>
   <div class="losanges" aria-hidden="true"><i class="trait"></i><i></i><i class="plein"></i><i></i><i class="trait"></i></div>
   <p class="question capitales" data-t="question">À qui voulez-vous parler ?</p>
   <button class="medaillon" id="buste">
@@ -152,11 +173,11 @@
     <span class="info" data-t="buste-info">bois, XV<sup>e</sup> siècle</span>
   </button>
   <div class="a-venir">
-    <div class="medaillon"><svg data-lobes="3" aria-hidden="true"></svg><span class="nom capitales" data-t="o2">Œuvre 2</span><span class="info" data-t="bientot">bientôt</span></div>
+    <button class="medaillon" id="o-charles7"><svg data-lobes="3" data-image="images/vignette_charles7.jpg" aria-hidden="true"></svg><span class="nom capitales" data-t="charles7">Charles&nbsp;VII</span><span class="info" data-t="charles7-info">par Jean Fouquet, XV<sup>e</sup> siècle</span></button>
     <div class="medaillon"><svg data-lobes="3" aria-hidden="true"></svg><span class="nom capitales" data-t="o3">Œuvre 3</span><span class="info" data-t="bientot">bientôt</span></div>
     <div class="medaillon"><svg data-lobes="3" aria-hidden="true"></svg><span class="nom capitales" data-t="o4">Œuvre 4</span><span class="info" data-t="bientot">bientôt</span></div>
   </div>
-  <p class="pied" data-t="pied">Visage peint : reconstitution hypothétique · contenu historique, pas un conseil médical ·
+  <p class="pied" data-t="pied">Visage peint du buste : reconstitution hypothétique ·
     voix, écoute et visages animés : modèles de Kyutai · projet personnel</p>
 </section>
 
@@ -166,6 +187,14 @@
     <p data-t="eveil">Le buste s'éveille…</p>
     <div class="losanges" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i><i class="plein"></i><i class="plein"></i></div>
   </div>
+</section>
+
+<section id="tableau" class="ecran" hidden>
+  <figure class="panneau" style="margin: 0">
+    <img id="t-image" alt="">
+    <video id="t-visage" muted playsinline loop preload="auto"></video>
+    <figcaption id="t-legende"></figcaption>
+  </figure>
 </section>
 
 <div id="commandes" hidden>
@@ -179,7 +208,7 @@
 
 <aside id="apropos" class="papier" aria-label="À propos">
   <h2 data-t="apropos">À propos</h2>
-  <p class="note">Ex-Voco : des œuvres médiévales retrouvent un visage et une voix.</p>
+  <p class="note">Ex-Voco : des œuvres d'art retrouvent un visage et une voix.</p>
   <h3 class="capitales">Le buste-reliquaire</h3>
   <ul>
     <li>Buste-reliquaire d'un clerc tonsuré, en bois sculpté ; il reste des traces de sa polychromie (peinture).</li>
@@ -189,9 +218,19 @@
     <li>Hunt Museum, Limerick (Irlande), n° HCM 006 ; collection de John et Gertrude Hunt au plus tard en 1936.</li>
   </ul>
   <p class="note">Source : <a href="https://www.huntmuseum.com/explore/item/63f7d4e7-5d07-3c62-8311-da797236184b/">notice du Hunt Museum</a>.</p>
+  <h3 class="capitales">Le portrait de Charles VII</h3>
+  <ul>
+    <li>Portrait de Charles VII, roi de France, par Jean Fouquet ; huile sur bois de chêne, 85,7 × 70,6 cm.</li>
+    <li>Milieu du XV<sup>e</sup> siècle (vers 1445-1450 d'après le Louvre ; la date est discutée).</li>
+    <li>Musée du Louvre, Paris, INV 9106 ; acheté en 1838 par Louis-Philippe pour Versailles.</li>
+  </ul>
+  <p class="note">Source : <a href="https://collections.louvre.fr/ark:/53355/cl010064847">notice du musée du Louvre</a>.
+     Le tableau parle en tant que portrait, jamais à la place du roi.</p>
   <h3 class="capitales">Ce qui est reconstitué</h3>
   <p>Le visage peint projeté sur le bois est une reconstitution hypothétique, générée par un modèle d'image
      (Qwen-Image-Edit) qui n'est pas de Kyutai. Ce que dit le buste vient de sa notice ; il précise quand on ne sait pas.</p>
+  <p>Le visage animé du portrait de Charles VII est produit par AURA à partir de l'image du tableau : le vrai tableau,
+     au Louvre, ne bouge pas, et les mouvements des lèvres ne suivent pas les mots exacts.</p>
   <h3 class="capitales">Les modèles de Kyutai</h3>
   <ul>
     <li><b>Unmute</b> : la conversation à voix haute, qu'on peut interrompre. Reconnaissance et synthèse vocales de
@@ -205,6 +244,8 @@
   <h3 class="capitales">Crédits</h3>
   <ul>
     <li>Scan 3D du buste : The Hunt Museum, CC0.</li>
+    <li>Image du portrait de Charles VII : Wikimedia Commons (KarlVII.jpg), reproduction d'une œuvre du domaine public.</li>
+    <li>Voix : voix de Kyutai (kyutai/tts-voices, jeu CML-TTS), CC BY 4.0.</li>
     <li>Chapelle de Santa Fe de Montfred : medieval.cat · Patrimoni 3D, CC BY 4.0 (modifiée).</li>
     <li>Polices : Pirata One, Cormorant Garamond (SIL Open Font License).</li>
     <li>Détail des licences : fichier CREDITS.md du projet.</li>
@@ -268,19 +309,23 @@ window.ui = (() => {
   addEventListener("resize", liseré);
 
   // Textes : français dans la page ; anglais ici. Les textes de la conversation servent à la 3D (ui.t).
-  const EN = { apropos: "About", devise: "Medieval works of art speak again. Choose one and talk to it: it answers you.",
+  const EN = { apropos: "About", devise: "Works of art speak again. Choose one and talk to it: it answers you.",
     question: "Who would you like to talk to?", buste: "The reliquary bust", "buste-info": "wood, 15th century",
-    o2: "Work 2", o3: "Work 3", o4: "Work 4", bientot: "coming soon", eveil: "The bust is waking up…", retour: "‹ Works",
-    pied: "Painted face: hypothetical reconstruction · historical content, not medical advice · voices, listening and animated faces: Kyutai models · personal project",
+    charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century", o3: "Work 3", o4: "Work 4", bientot: "coming soon", eveil: "The bust is waking up…", retour: "‹ Works",
+    pied: "Painted face of the bust: hypothetical reconstruction · voices, listening and animated faces: Kyutai models · personal project",
     parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
     erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
-    indisponible: "Conversation unavailable for now. Here are some recorded answers." };
+    indisponible: "Conversation unavailable for now. Here are some recorded answers.",
+    "micro-seul": "microphone refused.", "indisponible-seul": "Conversation unavailable for now.",
+    legende: "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450, musée du Louvre · animated face: AURA (Kyutai)" };
   const FR = { parler: "Parler", arreter: "Arrêter", connexion: "Connexion…", ecoute: "L'œuvre écoute…", parle: "L'œuvre parle…",
     erreur: "Conversation indisponible : ", micro: "micro refusé. Voici quelques réponses enregistrées.",
-    indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées." };
+    indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées.",
+    "micro-seul": "micro refusé.", "indisponible-seul": "Conversation indisponible pour le moment.",
+    legende: "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450, musée du Louvre · visage animé : AURA (Kyutai)" };
   document.querySelectorAll("[data-t]").forEach((e) => (FR[e.dataset.t] = e.innerHTML));
   let langue = r.get("langue") === "en" ? "en" : "fr";
-  const surLangue = [], surRetour = [];
+  const surLangue = [], surRetour = [], surEcran = [];
   const t = (cle) => (langue === "en" ? EN : FR)[cle];
   const bL = document.getElementById("b-langue"), menuL = document.getElementById("menu-langues");
   function traduire() {
@@ -297,24 +342,102 @@ window.ui = (() => {
   const bA = document.getElementById("b-apropos"), volet = document.getElementById("apropos");
   bA.onclick = () => bA.setAttribute("aria-expanded", volet.classList.toggle("ouvert"));
 
-  // Écrans : accueil -> (buste) -> chargement si la 3D n'est pas prête -> scène.
+  // Écrans : accueil -> (buste) -> chargement si la 3D n'est pas prête -> scène ; accueil -> (tableau) -> tableau.
+  // ui.oeuvre : l'œuvre de l'écran affiché (« buste », « charles7 »), null sur l'accueil.
   let prete = false, attend = false;
-  function montrer(nom) {
+  function montrer(nom, oeuvre = nom === "accueil" ? null : "buste") {
     document.getElementById("accueil").hidden = nom !== "accueil";
     document.getElementById("chargement").hidden = nom !== "chargement";
-    document.getElementById("commandes").hidden = nom !== "scene";
-    ui.ecran = nom;
+    document.getElementById("tableau").hidden = nom !== "tableau";
+    document.getElementById("commandes").hidden = nom !== "scene" && nom !== "tableau";
+    ui.ecran = nom; ui.oeuvre = oeuvre;
+    surEcran.forEach((f) => f());
   }
   document.getElementById("buste").onclick = () => { if (prete) montrer("scene"); else { attend = true; montrer("chargement"); } };
   document.getElementById("retour").onclick = () => { surRetour.forEach((f) => f()); montrer("accueil"); };
   const ui = {
-    get langue() { return langue; }, t, ecran: "accueil",
-    surLangue: (f) => surLangue.push(f), surRetour: (f) => surRetour.push(f),
+    get langue() { return langue; }, t, ecran: "accueil", oeuvre: null, montrer,
+    surLangue: (f) => surLangue.push(f), surRetour: (f) => surRetour.push(f), surEcran: (f) => surEcran.push(f),
     scenePrete() { prete = true; if (attend) montrer("scene"); },
   };
   montrer(r.get("ecran") === "scene" ? "scene" : "accueil");
   if (langue === "en") traduire();
   return ui;
+})();
+</script>
+<script src="direct.js"></script>
+<script>
+// --- Vue d'un tableau (2D) : l'image du tableau, et le carré du visage animé posé dessus pendant que l'œuvre parle.
+// visage.json (écrit par outils/tableaux/recomposer.py) donne la place du carré dans l'image : x, y, cote, en pixels
+// de l'image, et la taille de l'image (largeur, hauteur). Les vidéos parle_N sont muettes : la voix vient du direct.
+(() => {
+  const OEUVRES = { charles7: { dossier: "tableaux/charles7/", videos: 3 } };
+  const r = new URLSearchParams(location.search);
+  const RELAIS = r.get("relais") ?? "ws://localhost:8765";
+  const EXTENSION = document.createElement("video").canPlayType('video/webm; codecs="vp9, opus"') ? "webm" : "mp4";
+  const panneau = document.querySelector(".panneau"), img = document.getElementById("t-image");
+  const visage = document.getElementById("t-visage"), legende = document.getElementById("t-legende");
+  const parler = document.getElementById("parler"), menu = document.getElementById("questions");
+  const etatDirect = document.getElementById("etat-direct");
+  let nom = null;
+
+  async function ouvrir(oeuvre) {
+    nom = oeuvre;
+    const conf = OEUVRES[oeuvre];
+    const pos = await (await fetch(conf.dossier + "visage.json")).json();
+    panneau.style.setProperty("--ratio", pos.largeur / pos.hauteur);
+    Object.assign(visage.style, { left: `${100 * pos.x / pos.largeur}%`, top: `${100 * pos.y / pos.hauteur}%`,
+                                  width: `${100 * pos.cote / pos.largeur}%` });
+    img.src = conf.dossier + "tableau.jpg";
+    img.alt = ui.t(oeuvre);
+    visage.removeAttribute("src");
+    etatDirect.hidden = true;
+    ui.montrer("tableau", oeuvre);
+  }
+  function rafraichir() {
+    if (ui.ecran !== "tableau") return;
+    menu.replaceChildren(); menu.hidden = true; // pas de réponses enregistrées pour les tableaux
+    parler.textContent = ui.t(conv.actif ? "arreter" : "parler");
+    parler.classList.toggle("en-cours", conv.actif);
+    legende.innerHTML = ui.t("legende");
+    img.alt = ui.t(nom);
+  }
+  function taire() { visage.pause(); visage.classList.remove("parle"); }
+
+  const conv = creerConversation({
+    relais: RELAIS, oeuvre: () => nom, langue: () => ui.langue,
+    etat: (cle, detail = "") => { etatDirect.hidden = false; etatDirect.textContent = ui.t(cle) + detail; },
+    textes: { micro: "micro-seul", indisponible: "indisponible-seul" },
+    avant: () => {
+      // Une des vidéos, tirée au sort pour cette conversation : les lèvres bougent sans suivre les mots exacts.
+      const n = 1 + Math.floor(Math.random() * OEUVRES[nom].videos);
+      visage.src = `${OEUVRES[nom].dossier}parle_${n}.${EXTENSION}`;
+      rafraichir();
+    },
+    apres: (effacer) => { taire(); if (effacer) etatDirect.hidden = true; rafraichir(); },
+  });
+  window.__tableau = { conv, visage }; // pour les tests (outils/tests/tester_tableau.py)
+
+  // Visage : montré seulement une fois la lecture partie (pas d'image noire), caché dès que la voix se tait.
+  visage.addEventListener("playing", () => { if (conv.parle || conv.mesurer()) visage.classList.add("parle"); });
+  function boucle() {
+    requestAnimationFrame(boucle);
+    if (!conv.actif || ui.ecran !== "tableau") return;
+    const parle = conv.mesurer();
+    if (parle && visage.paused) visage.play().catch((e) => { if (e.name !== "AbortError") throw e; });
+    else if (!parle && !visage.paused) taire();
+  }
+  requestAnimationFrame(boucle);
+
+  parler.addEventListener("click", () => {
+    if (ui.ecran !== "tableau") return; // le buste gère son propre clic
+    conv.actif ? conv.terminer() : conv.commencer();
+  });
+  for (const o in OEUVRES) document.getElementById(`o-${o}`).onclick = () => ouvrir(o);
+  ui.surLangue(rafraichir);
+  ui.surEcran(rafraichir);
+  ui.surRetour(() => { if (conv.actif) conv.terminer(); taire(); });
+  if (OEUVRES[r.get("ecran")]) ouvrir(r.get("ecran"));
 })();
 </script>
 <script type="module">
@@ -468,10 +591,10 @@ if (PROJECTION) {
   textureVideo.colorSpace = THREE.NoColorSpace;
   const menu = document.getElementById("questions");
   const parler = document.getElementById("parler");
-  const etatDirect = document.getElementById("etat-direct");
   // Réponses enregistrées : seulement en secours, si la conversation en direct n'a pas pu démarrer
   // (relais injoignable, micro refusé), ou avec ?questions=1 (tests). Jamais pendant la conversation.
   function afficherQuestions() {
+    if (ui.oeuvre !== "buste") return; // vue d'un tableau : elle gère le bouton elle-même
     menu.replaceChildren();
     if (!direct.actif && (direct.secours || reglages.get("questions") === "1")) for (const [id, texte] of QUESTIONS[ui.langue]) {
       const b = document.createElement("button");
@@ -490,129 +613,35 @@ if (PROJECTION) {
     parler.textContent = ui.t(direct.actif ? "arreter" : "parler");
     parler.classList.toggle("en-cours", direct.actif);
   }
-  // --- Conversation en direct (étape 3) : le micro du visiteur part vers Unmute par le relais
-  // (outils/direct/relais.py, sur la machine de la carte graphique, accès par tunnel SSH ; adresse : ?relais=).
-  // Le relais renvoie la voix de la statue (son brut, 24 kHz) et des événements (texte, interruption…).
+  // --- Conversation en direct (étape 3) : voir direct.js (partagé avec les tableaux). Adresse du relais : ?relais=.
   // AURA est trop lent en direct sur notre carte : pendant que la statue parle, on projette une des vidéos
   // AURA précalculées, son coupé, tant que sa voix a du volume ; après un court silence, le portrait fixe revient.
   // Les lèvres ne suivent donc pas les mots exacts.
   const RELAIS = reglages.get("relais") ?? "ws://localhost:8765";
-  const direct = { actif: false, ws: null, ctx: null, flux: null, sources: new Set(), prochain: 0,
-                   analyseur: null, mesure: null, dernierSon: 0, journal: [] };
+  const etatDirect = document.getElementById("etat-direct");
+  const direct = creerConversation({
+    relais: RELAIS, oeuvre: () => "buste", langue: () => ui.langue,
+    etat: (cle, detail = "") => { etatDirect.hidden = false; etatDirect.textContent = ui.t(cle) + detail; },
+    textes: { micro: "micro", indisponible: "indisponible" },
+    avant: () => { video.pause(); finir(); afficherQuestions(); },
+    apres: (effacer) => {
+      video.loop = false; video.muted = false; video.pause(); finir();
+      if (effacer) etatDirect.hidden = true;
+      afficherQuestions();
+    },
+  });
   window.__direct = direct; // pour les tests (outils/tests/tester_direct.py)
-
-  // Capte le micro, rééchantillonne à 24 kHz et envoie des paquets de 1920 échantillons (80 ms) en int16.
-  const PROCESSEUR_MICRO = `
-    class Micro extends AudioWorkletProcessor {
-      constructor() { super(); this.pas = sampleRate / 24000; this.t = 0; this.der = 0;
-                      this.paquet = new Int16Array(1920); this.n = 0; }
-      pousser(v) { this.paquet[this.n++] = Math.max(-1, Math.min(1, v)) * 32767;
-                   if (this.n === 1920) { this.port.postMessage(this.paquet.buffer, [this.paquet.buffer]);
-                                          this.paquet = new Int16Array(1920); this.n = 0; } }
-      process(entrees) {
-        const x = entrees[0][0];
-        if (!x) return true;
-        for (; this.t < x.length - 1; this.t += this.pas) {
-          if (this.t < 0) { this.pousser(this.der + (x[0] - this.der) * (this.t + 1)); continue; }
-          const i = Math.floor(this.t), f = this.t - i;
-          this.pousser(x[i] + (x[i + 1] - x[i]) * f);
-        }
-        this.t -= x.length; this.der = x[x.length - 1];
-        return true;
-      }
-    }
-    registerProcessor("micro", Micro);`;
-
-  function etat(cle, detail = "") { etatDirect.hidden = false; etatDirect.textContent = ui.t(cle) + detail; }
-  function couperVoix() { // interruption : on vide tout ce qui restait à jouer
-    for (const s of direct.sources) s.stop();
-    direct.sources.clear();
-    direct.prochain = 0;
-  }
-  function jouer(octets) {
-    const pcm = new Int16Array(octets), ctx = direct.ctx;
-    const tampon = ctx.createBuffer(1, pcm.length, 24000);
-    const canal = tampon.getChannelData(0);
-    for (let i = 0; i < pcm.length; i++) canal[i] = pcm[i] / 32768;
-    const source = ctx.createBufferSource();
-    source.buffer = tampon;
-    source.connect(direct.analyseur);
-    direct.prochain = Math.max(direct.prochain, ctx.currentTime + 0.05);
-    source.start(direct.prochain);
-    direct.prochain += tampon.duration;
-    direct.sources.add(source);
-    source.onended = () => direct.sources.delete(source);
-  }
-  async function commencerDirect() {
-    direct.actif = true;
-    video.pause(); finir();
-    afficherQuestions();
-    etat("connexion");
-    try {
-      direct.flux = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
-    } catch (e) { etat("erreur", ui.t("micro")); direct.secours = true; return terminerDirect(false); }
-    const ctx = (direct.ctx = new AudioContext());
-    await ctx.resume(); // le micro est autorisé : le son peut démarrer
-    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([PROCESSEUR_MICRO], { type: "text/javascript" })));
-    const micro = new AudioWorkletNode(ctx, "micro");
-    ctx.createMediaStreamSource(direct.flux).connect(micro);
-    direct.analyseur = ctx.createAnalyser();
-    direct.analyseur.fftSize = 1024;
-    direct.analyseur.connect(ctx.destination);
-    direct.mesure = new Float32Array(direct.analyseur.fftSize);
-    const ws = (direct.ws = new WebSocket(RELAIS));
-    ws.binaryType = "arraybuffer";
-    ws.onopen = () => ws.send(JSON.stringify({ type: "debut", langue: ui.langue }));
-    ws.onerror = () => { etat("erreur", RELAIS); };
-    ws.onclose = () => {
-      if (!direct.actif) return;
-      if (!direct.pret) { // la conversation n'a jamais commencé : on propose les réponses enregistrées
-        direct.secours = true;
-        etat("indisponible");
-      }
-      terminerDirect(false);
-    };
-    ws.onmessage = (m) => {
-      if (m.data instanceof ArrayBuffer) return jouer(m.data);
-      const d = JSON.parse(m.data);
-      if (d.type !== "texte" && d.type !== "ecoute") direct.journal.push([performance.now(), d.type]);
-      if (d.type === "pret") {
-        direct.pret = true;
-        etat("ecoute");
-        micro.port.onmessage = (e) => { if (ws.readyState === WebSocket.OPEN) ws.send(e.data); };
-      } else if (d.type === "interrompue") {
-        couperVoix();
-      } else if (d.type === "erreur") {
-        etat("erreur", d.message);
-      }
-      // « texte » (ce que dit l'œuvre) n'est pas affiché : choix de Zoé, l'état suffit.
-    };
-  }
-  function terminerDirect(effacer = true) {
-    direct.actif = false;
-    direct.ws?.close();
-    direct.flux?.getTracks().forEach((p) => p.stop());
-    couperVoix();
-    direct.ctx?.close();
-    Object.assign(direct, { ws: null, ctx: null, flux: null, analyseur: null, pret: false, parle: false });
-    video.loop = false; video.muted = false; video.pause(); finir();
-    if (effacer) etatDirect.hidden = true;
-    afficherQuestions();
-  }
-  parler.addEventListener("click", () => (direct.actif ? terminerDirect() : commencerDirect()));
+  parler.addEventListener("click", () => {
+    if (ui.oeuvre !== "buste") return; // le bouton sert aussi aux tableaux
+    direct.actif ? direct.terminer() : direct.commencer();
+  });
   ui.surLangue(afficherQuestions);
-  ui.surRetour(() => { if (direct.actif) terminerDirect(); video.pause(); finir(); });
+  ui.surEcran(afficherQuestions);
+  ui.surRetour(() => { if (direct.actif) direct.terminer(); video.pause(); finir(); });
   // Visage pendant le direct : appelé à chaque image. Volume de la voix -> vidéo AURA muette, ou portrait fixe.
   animerVisageDirect = () => {
     if (!direct.actif || !direct.analyseur) return;
-    direct.analyseur.getFloatTimeDomainData(direct.mesure);
-    let somme = 0;
-    for (const v of direct.mesure) somme += v * v;
-    const volume = Math.sqrt(somme / direct.mesure.length);
-    const maintenant = performance.now();
-    if (volume > 0.015) direct.dernierSon = maintenant;
-    const parle = maintenant - direct.dernierSon < 300; // tolère les petites pauses entre les mots
+    const parle = direct.mesurer();
     if (parle && video.paused) {
       if (!video.src.includes(`_${ui.langue}.`)) {
         const [id] = QUESTIONS[ui.langue][Math.floor(Math.random() * QUESTIONS[ui.langue].length)];
@@ -625,7 +654,6 @@ if (PROJECTION) {
       video.pause();
       image.value = portrait;
     }
-    if (direct.pret && parle !== direct.parle) { direct.parle = parle; etat(parle ? "parle" : "ecoute"); }
   };
 
   afficherQuestions();
@@ -747,6 +775,7 @@ controles.update();
 window.__controles = controles; // pour les tests de navigation (outils/tests/tester_navigation.py)
 
 renderer.setAnimationLoop(() => {
+  if (ui.ecran === "tableau") return; // la vue d'un tableau couvre la scène : rien à dessiner
   controles.update();
   animerVisageDirect();
   renderer.render(scene, camera);

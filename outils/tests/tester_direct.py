@@ -1,7 +1,7 @@
 """Teste la conversation en direct de la page (« Parler au buste ») avec Playwright, bureau et téléphone.
 
 Il faut : Unmute et le relais en marche sur la machine de la carte graphique, et le tunnel
-    ssh -N -L 8765:localhost:8765 root@51.159.143.186
+    ssh -N -L 8765:localhost:8767 root@51.159.143.186   (relais sur le port 8767 de la L40S depuis le 2026-12-07)
 - Chromium : micro simulé par un fichier (MICRO.wav : silence, une question, puis une autre qui coupe la réponse).
   Vérifie : connexion, salutation jouée, visage animé (vidéo AURA muette), réponse, interruption, fin.
 - Firefox : micro simulé par un son de test (pas de parole). Vérifie : connexion, salutation, visage animé, fin.

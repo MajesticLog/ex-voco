@@ -1,12 +1,15 @@
 """Teste le relais comme le ferait la page : son brut en temps réel, puis interruption.
 
-    uv run --with sphn==0.2.* --with websockets --with numpy python tester_relais.py Q1.wav Q2.wav [fr|en]
+    uv run --with sphn==0.2.* --with websockets --with numpy python tester_relais.py Q1.wav Q2.wav [fr|en] [OEUVRE]
+OEUVRE : « buste » par défaut, ou « charles7 » (le relais choisit la consigne et la voix).
+Adresse du relais : variable RELAIS (ws://127.0.0.1:8765 par défaut ; sur la L40S, ws://127.0.0.1:8767).
 Q1 est posée, puis Q2 coupe la réponse 2 s après son début. Écrit statue.wav (voix reçue) et
 affiche les événements avec leur heure.
 """
 
 import asyncio
 import json
+import os
 import sys
 import time
 
@@ -22,14 +25,14 @@ def lire(chemin):
     return (np.clip(a[0], -1, 1) * 32767).astype(np.int16)
 
 
-async def main(q1, q2, langue):
+async def main(q1, q2, langue, oeuvre):
     t0 = time.monotonic()
     t = lambda: round(time.monotonic() - t0, 2)
     recu, evts = [], []
     etat = {"parle": None, "derniere": None}
     a_envoyer = asyncio.Queue()
-    async with websockets.connect("ws://127.0.0.1:8765", max_size=None) as ws:
-        await ws.send(json.dumps({"type": "debut", "langue": langue}))
+    async with websockets.connect(os.environ.get("RELAIS", "ws://127.0.0.1:8765"), max_size=None) as ws:
+        await ws.send(json.dumps({"type": "debut", "langue": langue, "oeuvre": oeuvre}))
 
         async def emettre():
             n, courant = 0, np.zeros(0, np.int16)
@@ -79,4 +82,5 @@ async def main(q1, q2, langue):
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "fr"))
+    asyncio.run(main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "fr",
+                     sys.argv[4] if len(sys.argv) > 4 else "buste"))

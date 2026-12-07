@@ -1,0 +1,209 @@
+"""Teste la vue d'un tableau (Charles VII) et la conversation en direct, avec un faux relais local, Playwright.
+
+Sans carte graphique ni serveur : le faux relais (dans ce script) répond comme outils/direct/relais.py
+(« pret », puis une voix enregistrée en temps réel, puis « fin_reponse ») et note l'œuvre et la langue demandées.
+Chromium et Firefox, bureau et téléphone. Vérifie :
+- accueil : le médaillon de Charles VII et sa vignette ;
+- vue du tableau : image chargée, carré du visage à sa place (visage.json), légende ;
+- « Parler » : le relais reçoit « charles7 » ; la voix joue ; le visage animé apparaît, puis disparaît au silence ;
+  « Arrêter » ;
+- anglais : légende en anglais, le relais reçoit « en » ;
+- relais injoignable : message « indisponible », pas de réponses enregistrées ;
+- le buste n'a pas changé : retour, buste, « Parler » -> le relais reçoit « buste », vidéo AURA muette.
+Relève les erreurs de console. Captures dans SORTIE_DOSSIER.
+
+    uv run --system-certs --with playwright --with websockets python outils/tests/tester_tableau.py SORTIE_DOSSIER
+
+Code de sortie 1 en cas d'échec ou d'erreurs de console.
+"""
+
+import asyncio
+import json
+import mimetypes
+import sys
+import threading
+import time
+import wave
+from pathlib import Path
+
+import websockets
+from playwright.sync_api import sync_playwright
+
+RACINE = Path(__file__).resolve().parents[2]
+HOTE = "http://localhost:8123"
+PORT_RELAIS, INJOIGNABLE = 8797, "ws://localhost:8799"
+VOIX = RACINE / "essais/tableaux/site_charles7/parle_1/voix.wav"  # 24 kHz, mono, int16 (Pocket TTS)
+FORMATS = {"bureau": {"width": 1280, "height": 800}, "telephone": {"width": 390, "height": 844}}
+recus = []  # messages « debut » reçus par le faux relais
+
+
+def servir(route):  # même principe que tester_direct.py
+    chemin = route.request.url[len(HOTE):].split("?")[0].lstrip("/")
+    f = (RACINE / chemin).resolve()
+    if RACINE not in f.parents or not f.is_file():
+        route.fulfill(status=404)
+        return
+    route.fulfill(status=200, body=f.read_bytes(), content_type=mimetypes.guess_type(f.name)[0] or "application/octet-stream")
+
+
+# --- Faux relais : une réponse (voix enregistrée, 8 s) au début de la conversation.
+with wave.open(str(VOIX)) as w:
+    PCM = w.readframes(w.getnframes())
+
+
+async def conversation(page):
+    debut = json.loads(await page.recv())
+    recus.append(debut)
+    if debut.get("oeuvre", "buste") not in ("buste", "charles7"):
+        await page.send(json.dumps({"type": "erreur", "message": "œuvre inconnue"}))
+        return
+    await page.send(json.dumps({"type": "pret"}))
+
+    async def ecouter():  # le son du micro : ignoré
+        async for _ in page:
+            pass
+
+    async def parler():
+        await asyncio.sleep(0.5)
+        for i in range(0, len(PCM), 3840):  # 1920 échantillons int16, en temps réel
+            await page.send(PCM[i:i + 3840])
+            await asyncio.sleep(0.08)
+        await page.send(json.dumps({"type": "fin_reponse"}))
+        await asyncio.Future()
+
+    taches = [asyncio.create_task(ecouter()), asyncio.create_task(parler())]
+    await asyncio.wait(taches, return_when=asyncio.FIRST_COMPLETED)
+    for t in taches:
+        t.cancel()
+
+
+def relais():
+    async def principal():
+        async with websockets.serve(conversation, "127.0.0.1", PORT_RELAIS, max_size=None):
+            await asyncio.Future()
+    asyncio.run(principal())
+
+
+threading.Thread(target=relais, daemon=True).start()
+time.sleep(1)
+
+sortie = Path(sys.argv[1])
+sortie.mkdir(parents=True, exist_ok=True)
+silence = sortie / "silence.wav"
+with wave.open(str(silence), "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000); w.writeframes(bytes(48000 * 2 * 20))
+R = f"relais=ws://localhost:{PORT_RELAIS}"
+compter = "(t) => window.__tableau.conv.journal.filter((e) => e[1] === t).length"
+echecs = 0
+with sync_playwright() as pw:
+    for nom in ("chromium", "firefox"):
+        if nom == "chromium":
+            nav = pw.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
+                                           f"--use-file-for-fake-audio-capture={silence}",
+                                           "--autoplay-policy=no-user-gesture-required",
+                                           "--disable-features=LocalNetworkAccessChecks"])
+        else:
+            nav = pw.firefox.launch(firefox_user_prefs={"media.navigator.streams.fake": True,
+                                                        "media.navigator.permission.disabled": True,
+                                                        "media.autoplay.default": 0})
+        for fmt, taille in FORMATS.items():
+            page = nav.new_page(viewport=taille)
+            page.route(f"{HOTE}/**", servir)
+            erreurs, absents = [], []
+            page.on("console", lambda m: erreurs.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda e: erreurs.append(str(e)))
+            page.on("response", lambda r: absents.append(r.url) if r.status >= 400 else None)
+            ok, notes = True, []
+            try:
+                # Accueil : médaillon de Charles VII.
+                page.goto(f"{HOTE}/site/index.html?{R}")
+                page.wait_for_selector("#o-charles7", state="visible", timeout=10000)
+                assert "Des œuvres d'art" in page.inner_text(".devise"), "sous-titre"
+                assert "médical" not in page.inner_text("#accueil"), "mention médicale sur l'accueil"
+                page.screenshot(path=str(sortie / f"{nom}_{fmt}_accueil.png"))
+                notes.append("accueil")
+                # Vue du tableau.
+                page.click("#o-charles7")
+                page.wait_for_function("document.getElementById('t-image').complete && "
+                                       "document.getElementById('t-image').naturalWidth > 0", timeout=10000)
+                assert page.is_visible("#tableau") and page.is_visible("#parler"), "vue du tableau"
+                img = page.locator("#t-image").bounding_box()
+                vis = page.locator("#t-visage").bounding_box()
+                pos = json.loads((RACINE / "site/tableaux/charles7/visage.json").read_text())
+                ecart = max(abs(vis["x"] - img["x"] - pos["x"] / pos["largeur"] * img["width"]),
+                            abs(vis["y"] - img["y"] - pos["y"] / pos["hauteur"] * img["height"]),
+                            abs(vis["width"] - pos["cote"] / pos["largeur"] * img["width"]), abs(vis["height"] - vis["width"]))
+                assert ecart < 1.5, f"carré du visage mal placé ({ecart:.1f} px)"
+                assert img["y"] + img["height"] < page.locator("#etat-direct, #parler").last.bounding_box()["y"], \
+                    "le tableau passe sous le bouton"
+                assert "Fouquet" in page.inner_text("#t-legende"), "légende"
+                notes.append(f"tableau {img['width']:.0f}×{img['height']:.0f}, visage à {ecart:.1f} px")
+                # Conversation.
+                n = len(recus)
+                page.click("#parler")
+                page.wait_for_function(f"({compter})('pret') > 0", timeout=20000, polling=100)
+                assert recus[n].get("oeuvre") == "charles7" and recus[n].get("langue") == "fr", f"début reçu : {recus[n]}"
+                page.wait_for_function("window.__tableau.conv.sources.size > 0", timeout=10000, polling=50)
+                page.wait_for_function("document.getElementById('t-visage').classList.contains('parle') && "
+                                       "!window.__tableau.visage.paused && window.__tableau.visage.currentTime > 0.5",
+                                       timeout=10000, polling=50)
+                assert page.inner_text("#etat-direct") == "L'œuvre parle…", page.inner_text("#etat-direct")
+                page.screenshot(path=str(sortie / f"{nom}_{fmt}_parle.png"))
+                notes.append("relais : charles7 fr ; visage animé")
+                page.wait_for_function(f"({compter})('fin_reponse') > 0", timeout=20000, polling=100)
+                page.wait_for_function("!document.getElementById('t-visage').classList.contains('parle') && "
+                                       "window.__tableau.visage.paused", timeout=5000, polling=50)
+                assert page.inner_text("#etat-direct") == "L'œuvre écoute…"
+                notes.append("visage caché au silence")
+                page.click("#parler")  # « Arrêter »
+                page.wait_for_timeout(300)
+                assert not page.evaluate("window.__tableau.conv.actif") and page.inner_text("#parler") == "Parler", "arrêt"
+                notes.append("arrêt")
+                # Retour, puis le buste : inchangé.
+                page.click("#retour")
+                assert page.is_visible("#accueil"), "retour"
+                page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
+                page.click("#buste")
+                page.wait_for_selector("#parler", state="visible", timeout=10000)
+                n = len(recus)
+                page.click("#parler")
+                page.wait_for_function("window.__direct.journal.some((e) => e[1] === 'pret')", timeout=20000, polling=100)
+                assert recus[n].get("oeuvre") == "buste", f"début reçu : {recus[n]}"
+                page.wait_for_function("!window.__video.paused && window.__video.muted && window.__video.currentTime > 0.5",
+                                       timeout=10000, polling=50)
+                page.screenshot(path=str(sortie / f"{nom}_{fmt}_buste.png"))
+                page.click("#parler")
+                page.wait_for_timeout(500)  # laisser la conversation se fermer avant de changer de page
+                notes.append("buste : relais « buste », visage animé")
+                # Anglais.
+                n = len(recus)
+                page.goto(f"{HOTE}/site/index.html?langue=en&ecran=charles7&{R}")
+                page.wait_for_selector("#tableau", state="visible", timeout=10000)
+                assert "King of France" in page.inner_text("#t-legende") and page.inner_text("#parler") == "Talk", "anglais"
+                page.click("#parler")
+                page.wait_for_function(f"({compter})('pret') > 0", timeout=20000, polling=100)
+                assert recus[n].get("langue") == "en" and recus[n].get("oeuvre") == "charles7", f"début reçu : {recus[n]}"
+                page.click("#parler")
+                page.wait_for_timeout(500)
+                notes.append("anglais")
+                # Relais injoignable.
+                page.goto(f"{HOTE}/site/index.html?ecran=charles7&relais={INJOIGNABLE}")
+                page.wait_for_selector("#tableau", state="visible", timeout=10000)
+                page.click("#parler")
+                page.wait_for_function("document.getElementById('etat-direct').textContent.includes('indisponible')",
+                                       timeout=10000, polling=100)
+                assert page.is_hidden("#questions") and page.inner_text("#parler") == "Parler", "secours"
+                notes.append("relais absent : message")
+            except Exception as e:
+                ok = False
+                notes.append(f"ÉCHEC : {str(e).splitlines()[0]}")
+            erreurs[:] = [e for e in erreurs if "localhost:8799" not in e]  # échec attendu du relais absent
+            absents = [a for a in absents if "favicon" not in a]
+            print(f"{nom:8} {fmt:9} {' ; '.join(notes)} ; erreurs console : {len(erreurs)} ; fichiers absents : {len(absents)}")
+            for e in erreurs + absents:
+                print("   ERREUR :", e)
+            echecs += (not ok) + len(erreurs) + len(absents)
+            page.close()
+        nav.close()
+print(f"Échecs et erreurs : {echecs}")
+sys.exit(1 if echecs else 0)

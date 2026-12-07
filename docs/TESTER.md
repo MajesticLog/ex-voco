@@ -56,6 +56,8 @@ mkdir -p ajouts voix modeles
 cp ex-voco/outils/direct/serveur/start_moshi_server_public.sh ex-voco/outils/direct/serveur/tts.toml ajouts/
 cp ex-voco/outils/direct/serveur/docker-compose.override.yml ex-voco/outils/direct/serveur/voices.yaml unmute/
 cp ex-voco/personnage/instructions.md instructions.md
+# Paintings' instructions (the relay picks them by the work's name; voice 4193 is the portrait of Charles VII's)
+mkdir -p consignes && cp ex-voco/personnage/consignes/charles7.md consignes/
 
 # Language model (Apache 2.0, about 16 GB)
 uvx hf download unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF \
@@ -66,7 +68,7 @@ uvx hf download kyutai/tts-voices --local-dir voix \
     cml-tts/fr/1406_1028_000009-0003_enhanced.wav \
     "cml-tts/fr/1406_1028_000009-0003_enhanced.wav.1e68beda@240.safetensors" \
     unmute-prod-website/default_voice.wav \
-    "unmute-prod-website/default_voice.wav.1e68beda@240.safetensors"
+    "unmute-prod-website/default_voice.wav.1e68beda@240.safetensors"     cml-tts/fr/4193_3103_000004-0001_enhanced.wav     "cml-tts/fr/4193_3103_000004-0001_enhanced.wav.1e68beda@240.safetensors"
 
 # Add the "statue" character type to Unmute, copy the character into voices.yaml, start everything
 cd unmute
@@ -92,7 +94,7 @@ nohup uv run --with "sphn==0.2.*" --with websockets --with numpy python relais.p
 1. Open an SSH tunnel to the relay and leave it running:
    `ssh -N -L 8765:localhost:8765 user@gpu-machine`
 2. Serve the page from the repository root: `python -m http.server 8000`
-3. Open <http://localhost:8000/site/>, click the bust, then **Talk**, and allow the microphone.
+3. Open <http://localhost:8000/site/>, click the bust (or the portrait of Charles VII), then **Talk**, and allow the microphone.
    Use headphones: the browser cancels echo, but the bust may still hear itself through speakers.
 4. Speak in French or English (choose the language with **FR / EN** before clicking **Talk**). "The work is
    listening…" / "The work is speaking…" shows the state; speak over it to interrupt; **Stop** ends the conversation.
