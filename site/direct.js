@@ -1,5 +1,5 @@
 // Conversation en direct avec une œuvre, par le relais (outils/direct/relais.py, sur la machine de la carte
-// graphique, accès par tunnel SSH). Partagée par le buste (vue 3D) et les tableaux (vue 2D).
+// graphique ; en local par tunnel SSH, en ligne par Caddy en wss://). Partagée par le buste (vue 3D) et les tableaux (vue 2D).
 // Le micro du visiteur part vers Unmute par le relais ; le relais renvoie la voix de l'œuvre (son brut, 24 kHz)
 // et des événements (prêt, interruption, erreur…). Le visage n'est pas géré ici : la vue appelle mesurer() à
 // chaque image pour savoir si l'œuvre parle (volume de sa voix), et anime son visage en conséquence.
@@ -7,8 +7,18 @@
 // creerConversation({ relais, oeuvre, langue, etat, textes, avant, apres }) :
 //   relais : adresse WebSocket du relais ; oeuvre, langue : fonctions qui donnent le nom de l'œuvre et la langue ;
 //   etat(cle, detail) : affiche l'état (clé de texte de l'interface ; null : rien à afficher) ; textes : clés des messages de secours
-//   { micro, indisponible } ; avant() : appelé au début ; apres(effacer) : appelé à la fin.
+//   { micro, indisponible, occupe } ; avant() : appelé au début ; apres(effacer) : appelé à la fin.
 // L'objet rendu garde l'état (actif, pret, secours, sources, journal : lus par les tests).
+// Adresse du relais : ?relais= si donnée ; sinon le tunnel (ws://localhost:8765) quand la page est servie en local,
+// le relais en ligne sinon. La clé d'accès vient de l'adresse de la page (?cle=…) : elle n'est jamais dans le code.
+window.RELAIS_EN_LIGNE = "wss://51-159-143-186.sslip.io/relais";
+window.adresseRelais = (reglages) => {
+  const locale = ["localhost", "127.0.0.1", ""].includes(location.hostname);
+  const adresse = new URL(reglages.get("relais") ?? (locale ? "ws://localhost:8765" : window.RELAIS_EN_LIGNE));
+  if (reglages.get("cle")) adresse.searchParams.set("cle", reglages.get("cle"));
+  return adresse.href;
+};
+
 window.creerConversation = (options) => {
   // Capte le micro, rééchantillonne à 24 kHz et envoie des paquets de 1920 échantillons (80 ms) en int16.
   const PROCESSEUR_MICRO = `
@@ -77,12 +87,12 @@ window.creerConversation = (options) => {
     ws.binaryType = "arraybuffer";
     // Le relais choisit la consigne et la voix de l'œuvre d'après son nom (liste fixée côté serveur).
     ws.onopen = () => ws.send(JSON.stringify({ type: "debut", langue: options.langue(), oeuvre: options.oeuvre() }));
-    ws.onerror = () => { etat("erreur", options.relais); };
+    ws.onerror = () => { etat("erreur", ""); };
     ws.onclose = () => {
       if (!c.actif) return;
       if (!c.pret) { // la conversation n'a jamais commencé : message de secours
         c.secours = true;
-        etat(options.textes.indisponible);
+        etat(c.motif === "occupe" ? options.textes.occupe : options.textes.indisponible);
       }
       c.terminer(false);
     };
@@ -96,6 +106,8 @@ window.creerConversation = (options) => {
         micro.port.onmessage = (e) => { if (ws.readyState === WebSocket.OPEN) ws.send(e.data); };
       } else if (d.type === "interrompue") {
         couperVoix();
+      } else if (d.type === "erreur" && d.code) {
+        c.motif = d.code; // refus du relais (clé, occupé) : le message vient à la fermeture
       } else if (d.type === "erreur") {
         etat("erreur", d.message);
       } else if (d.type === "ecoute") {
@@ -118,7 +130,7 @@ window.creerConversation = (options) => {
     c.flux?.getTracks().forEach((p) => p.stop());
     couperVoix();
     c.ctx?.close();
-    Object.assign(c, { ws: null, ctx: null, flux: null, analyseur: null, pret: false, parle: false });
+    Object.assign(c, { ws: null, ctx: null, flux: null, analyseur: null, pret: false, parle: false, motif: null });
     const e = document.getElementById("entendu");
     if (e) { e.hidden = true; e.textContent = ""; }
     c.compris = ""; c.dernierMot = 0;

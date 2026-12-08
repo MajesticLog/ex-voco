@@ -15,6 +15,7 @@ Code de sortie 1 en cas d'échec ou d'erreurs de console.
 """
 
 import mimetypes
+import os
 import sys
 from pathlib import Path
 
@@ -42,6 +43,8 @@ sortie, micro = Path(sys.argv[1]), Path(sys.argv[2]).resolve()
 sortie.mkdir(parents=True, exist_ok=True)
 # Relais absent pour le secours. Le navigateur note toujours l'échec de connexion dans la console : attendu.
 INJOIGNABLE = "ws://localhost:8799"
+# Clé d'accès du relais (variable CLE_ACCES, comme sur le serveur ; vide si le relais n'en demande pas).
+CLE = os.environ.get("CLE_ACCES", "")
 compter = "(t) => window.__direct.journal.filter((e) => e[1] === t).length"
 echecs = 0
 with sync_playwright() as pw:
@@ -61,7 +64,7 @@ with sync_playwright() as pw:
             erreurs = []
             page.on("console", lambda m: erreurs.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: erreurs.append(str(e)))
-            page.goto(f"{HOTE}/site/index.html")
+            page.goto(f"{HOTE}/site/index.html?cle={CLE}")
             page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
             ok, notes = True, []
             try:

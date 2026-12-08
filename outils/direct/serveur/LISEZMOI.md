@@ -19,3 +19,18 @@ l'œuvre attend le visiteur, et ne relance qu'après 10 s. Sur la machine :
     cd /root/statues/unmute && docker compose up -d backend
 
 Retour en arrière : retirer la ligne du service backend dans docker-compose.override.yml, puis `docker compose up -d backend`.
+
+## Mise en ligne (2026-12-08)
+
+- **Traefik d'Unmute** sur `127.0.0.1:8081` (et plus 80, pris par Caddy) : `docker-compose.override.yml`.
+  Unmute brut depuis ce PC : `ssh -N -L 8080:localhost:8081 root@51.159.143.186`, puis http://localhost:8080.
+- **STT à 2 places** (`stt.toml`, `batch_size = 2`, monté par l'override) : avec 1, la 2e conversation était coupée
+  par Unmute (« Too many people are connected to service 'stt' »). Coût mesuré : environ 0,1 Go de mémoire graphique.
+- **Relais en service systemd** (`relais-statues.service`, copié dans `/etc/systemd/system/`) : redémarre seul.
+  Réglages dans `/root/statues/relais/acces.env` (droits 600, jamais dans git) :
+  `CLE_ACCES=…` (clé du lien à donner), `MAX_CONVERSATIONS=2`. `JOURNAL_PHRASES=1` seulement pour des tests.
+  Commandes : `systemctl restart relais-statues`, `journalctl -u relais-statues -n 50`.
+  Lire la clé : `grep CLE_ACCES /root/statues/relais/acces.env`.
+- **Conteneurs d'Unmute** : `docker update --restart unless-stopped` (redémarrent après une panne ou un redémarrage).
+- **Caddy** (dépôt officiel, https://caddyserver.com/docs/install#debian-ubuntu-raspbian) : https et `wss://…/relais`
+  vers le relais. Voir `Caddyfile`.

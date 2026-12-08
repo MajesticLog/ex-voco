@@ -1,0 +1,14 @@
+[Unit]
+Description=Relais page <-> Unmute (Statues parlantes / ex-voco)
+After=docker.service network-online.target
+
+[Service]
+WorkingDirectory=/root/statues/relais
+EnvironmentFile=/root/statues/relais/acces.env
+Environment=PATH=/root/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/root/.local/bin/uv run --with sphn==0.2.* --with websockets --with numpy python relais.py 8767
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

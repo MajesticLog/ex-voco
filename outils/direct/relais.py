@@ -5,7 +5,15 @@ bibliothèque. Le relais fait la conversion, la page n'a besoin d'aucune dépend
 
 Lancé sur la machine de la carte graphique (hors des conteneurs) :
     uv run --with sphn==0.2.* --with websockets --with numpy python relais.py
-Écoute sur 127.0.0.1:8765 (accès par tunnel SSH). Une conversation par connexion.
+Écoute sur 127.0.0.1:8765 ; en ligne, Caddy le rend joignable en wss://…/relais (voir outils/direct/serveur/).
+Une conversation par connexion.
+
+Accès (hébergement, 2026-12-08) :
+- clé : si la variable d'environnement CLE_ACCES est définie, la page doit la donner dans l'adresse
+  (wss://…/relais?cle=…) ; sinon la conversation est refusée ({"type": "erreur", "code": "cle"}) ;
+- au plus MAX_CONVERSATIONS conversations à la fois (2 par défaut : une seule carte graphique) ; au-delà,
+  {"type": "erreur", "code": "occupe"} ;
+- le journal ne note les phrases des visiteurs que si JOURNAL_PHRASES=1 (tests seulement).
 
 Protocole page <-> relais (WebSocket) :
 - page -> relais, texte : {"type": "debut", "langue": "fr"|"en", "oeuvre": "buste"|"charles7"} une fois
@@ -14,16 +22,18 @@ Protocole page <-> relais (WebSocket) :
 - relais -> page, binaire : voix de la statue, int16 mono 24 kHz ;
 - relais -> page, texte : {"type": "pret"}, {"type": "texte", "delta": "..."}, {"type": "fin_reponse"},
   {"type": "interrompue"}, {"type": "ecoute", "delta": "..."} (transcription du visiteur),
-  {"type": "erreur", "message": "..."}.
+  {"type": "erreur", "message": "..."} ou {"type": "erreur", "code": "cle"|"occupe"} (refus avant « pret »).
 """
 
 import asyncio
 import base64
+import hmac
 import json
 import logging
 import os
 import sys
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
 import sphn
@@ -31,7 +41,7 @@ import websockets
 
 SR = 24000
 TRAME = 1920
-UNMUTE = os.environ.get("UNMUTE_URL", "ws://127.0.0.1:80/api/v1/realtime")
+UNMUTE = os.environ.get("UNMUTE_URL", "ws://127.0.0.1:8081/api/v1/realtime")
 CONSIGNE = Path(os.environ.get("CONSIGNE", "/root/statues/instructions.md"))
 # Consignes des autres œuvres : copies de personnage/consignes/*.md (assemblées par outils/personnage/assembler.py).
 CONSIGNES = Path(os.environ.get("CONSIGNES", "/root/statues/consignes"))
@@ -45,6 +55,11 @@ OEUVRES = {
     "fayoum_femme": (CONSIGNES / "fayoum_femme.md", "cml-tts/fr/7591_6742_000149-0002_enhanced.wav"),  # idem
 }
 
+CLE_ACCES = os.environ.get("CLE_ACCES", "")
+MAX_CONVERSATIONS = int(os.environ.get("MAX_CONVERSATIONS", "2"))
+JOURNAL_PHRASES = os.environ.get("JOURNAL_PHRASES") == "1"
+en_cours = 0  # conversations ouvertes
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 log = logging.getLogger("relais")
 
@@ -53,7 +68,31 @@ def consigne(chemin: Path) -> str:
     return chemin.read_text(encoding="utf-8").split("\n---\n", 1)[1].strip()
 
 
+def cle_valide(page) -> bool:
+    if not CLE_ACCES:
+        return True
+    donnee = parse_qs(urlsplit(page.request.path).query).get("cle", [""])[0]
+    return hmac.compare_digest(donnee.encode(), CLE_ACCES.encode())
+
+
 async def conversation(page):
+    global en_cours
+    if not cle_valide(page):
+        log.info("conversation refusée : clé absente ou fausse")
+        await page.send(json.dumps({"type": "erreur", "code": "cle"}))
+        return
+    if en_cours >= MAX_CONVERSATIONS:
+        log.info("conversation refusée : déjà %d en cours", en_cours)
+        await page.send(json.dumps({"type": "erreur", "code": "occupe"}))
+        return
+    en_cours += 1
+    try:
+        await converser(page)
+    finally:
+        en_cours -= 1
+
+
+async def converser(page):
     debut = json.loads(await page.recv())
     langue = "en" if debut.get("langue") == "en" else "fr"
     oeuvre = debut.get("oeuvre", "buste")
@@ -86,11 +125,13 @@ async def conversation(page):
                                                       "audio": base64.b64encode(octets).decode()}))
 
         # Journal de test (Zoé, 2026-12-07) : ce qu'Unmute a compris du visiteur (« entendu ») et ce que l'œuvre
-        # a répondu (« dit »), une ligne par tour, pour diagnostiquer les incompréhensions. Contient les phrases
-        # des testeurs : effacer relais.log après les tests.
+        # a répondu (« dit »), une ligne par tour, pour diagnostiquer les incompréhensions. Seulement si
+        # JOURNAL_PHRASES=1 : en ligne, on ne garde pas les phrases des visiteurs (vie privée).
         entendu, dit = [], []
 
         def noter():
+            if not JOURNAL_PHRASES:
+                entendu.clear(); dit.clear(); return
             if entendu:
                 log.info("entendu : %s", " ".join(entendu).strip()); entendu.clear()
             if dit:
@@ -133,7 +174,8 @@ async def conversation(page):
 
 async def main(port: int):
     async with websockets.serve(conversation, "127.0.0.1", port, max_size=None):
-        log.info("relais prêt sur 127.0.0.1:%d -> %s", port, UNMUTE)
+        log.info("relais prêt sur 127.0.0.1:%d -> %s (clé : %s, %d conversations au plus, phrases notées : %s)",
+                 port, UNMUTE, "oui" if CLE_ACCES else "non", MAX_CONVERSATIONS, JOURNAL_PHRASES)
         await asyncio.Future()
 
 

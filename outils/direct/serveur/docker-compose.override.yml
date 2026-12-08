@@ -2,6 +2,7 @@
 services:
   stt:
     volumes:
+      - ../ajouts/stt.toml:/app/configs/stt.toml
       - ../ajouts/start_moshi_server_public.sh:/app/start_moshi_server_public.sh
   tts:
     volumes:
@@ -11,7 +12,7 @@ services:
   traefik:
     image: traefik:v3.6
     ports: !override
-      - "127.0.0.1:80:80"
+      - "127.0.0.1:8081:80"
   backend:
     volumes:
       - ./voices.yaml:/app/voices.yaml

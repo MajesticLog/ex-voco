@@ -15,7 +15,7 @@
   dans la pénombre. Le visiteur tourne doucement autour du visage, dans une zone bornée (±45°, de 0,8 à 2,5 m).
   Unités : mètres. Le pied du socle est à l'origine ; le visiteur est côté +Z.
   Étape 3 : « Parler » : conversation en direct au micro (Unmute, par outils/direct/relais.py ;
-  adresse du relais : relais=, par défaut ws://localhost:8765). Les réponses précalculées (vidéos AURA) n'apparaissent
+  adresse du relais : relais=, sinon adresseRelais() dans direct.js ; clé : cle=). Les réponses précalculées (vidéos AURA) n'apparaissent
   qu'en secours (relais injoignable, micro refusé), ou avec questions=1.
   Tableaux (élargissement du 2026-12-07) : vue 2D simple, l'image du tableau et, par-dessus, le carré du visage
   animé (vidéos AURA muettes recomposées sur le tableau : outils/tableaux/produire_visages.py), montré tant que la
@@ -424,6 +424,8 @@ window.ui = (() => {
     erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
     indisponible: "Conversation unavailable for now. Here are some recorded answers.",
     "micro-seul": "microphone refused.", "indisponible-seul": "Conversation unavailable for now.",
+    occupe: "The works are already talking with other visitors. Here are some recorded answers.",
+    "occupe-seul": "The works are already talking with other visitors. Please try again in a moment.",
     "legende-charles7": "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
     "legende-mostaert": "Jan Jansz Mostaert, <i>Portrait of an African Man (Christophle le More?)</i>, c. 1525-1530, Rijksmuseum<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
     "legende-pisanello": "Pisanello, <i>Portrait of a Princess of the House of Este</i>, 1425-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
@@ -433,6 +435,8 @@ window.ui = (() => {
     erreur: "Conversation indisponible : ", micro: "micro refusé. Voici quelques réponses enregistrées.",
     indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées.",
     "micro-seul": "micro refusé.", "indisponible-seul": "Conversation indisponible pour le moment.",
+    occupe: "Les œuvres parlent déjà avec d'autres visiteurs. Voici quelques réponses enregistrées.",
+    "occupe-seul": "Les œuvres parlent déjà avec d'autres visiteurs. Réessayez dans un moment.",
     "legende-charles7": "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
     "legende-mostaert": "Jan Jansz Mostaert, <i>Portrait d'un homme africain (Christophle le More ?)</i>, vers 1525-1530, Rijksmuseum<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
     "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
@@ -549,7 +553,7 @@ window.ui = (() => {
                     fayoum_homme: { dossier: "tableaux/fayoum_homme/", videos: 3 },
                     fayoum_femme: { dossier: "tableaux/fayoum_femme/", videos: 3 } };
   const r = new URLSearchParams(location.search);
-  const RELAIS = r.get("relais") ?? "ws://localhost:8765";
+  const RELAIS = adresseRelais(r);
   const EXTENSION = document.createElement("video").canPlayType('video/webm; codecs="vp9, opus"') ? "webm" : "mp4";
   const panneau = document.querySelector(".panneau"), img = document.getElementById("t-image");
   const visage = document.getElementById("t-visage"), legende = document.getElementById("t-legende");
@@ -603,7 +607,7 @@ window.ui = (() => {
   const conv = creerConversation({
     relais: RELAIS, oeuvre: () => nom, langue: () => ui.langue,
     etat: (cle, detail = "") => { etatDirect.hidden = !cle; etatDirect.textContent = cle ? ui.t(cle) + detail : ""; },
-    textes: { micro: "micro-seul", indisponible: "indisponible-seul" },
+    textes: { micro: "micro-seul", indisponible: "indisponible-seul", occupe: "occupe-seul" },
     avant: () => {
       annulerSalut();
       // Une des vidéos, tirée au sort pour cette conversation : les lèvres bougent sans suivre les mots exacts.
@@ -821,12 +825,12 @@ if (PROJECTION) {
   // AURA est trop lent en direct sur notre carte : pendant que la statue parle, on projette une des vidéos
   // AURA précalculées, son coupé, tant que sa voix a du volume ; après un court silence, le portrait fixe revient.
   // Les lèvres ne suivent donc pas les mots exacts.
-  const RELAIS = reglages.get("relais") ?? "ws://localhost:8765";
+  const RELAIS = adresseRelais(reglages);
   const etatDirect = document.getElementById("etat-direct");
   const direct = creerConversation({
     relais: RELAIS, oeuvre: () => "buste", langue: () => ui.langue,
     etat: (cle, detail = "") => { etatDirect.hidden = !cle; etatDirect.textContent = cle ? ui.t(cle) + detail : ""; },
-    textes: { micro: "micro", indisponible: "indisponible" },
+    textes: { micro: "micro", indisponible: "indisponible", occupe: "occupe" },
     avant: () => { video.pause(); finir(); afficherQuestions(); },
     apres: (effacer) => {
       video.loop = false; video.muted = false; video.pause(); finir();
