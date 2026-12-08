@@ -1,6 +1,6 @@
 """Produit les visages parlants d'un tableau pour le site (conversation en direct) : vidéos muettes du seul visage.
 
-    PYTHONIOENCODING=utf-8 python outils/tableaux/produire_visages.py OEUVRE
+    PYTHONIOENCODING=utf-8 python outils/tableaux/produire_visages.py OEUVRE [--reponses]
 
 Pendant le direct, la page pose une de ces vidéos sur l'image fixe tant que la voix du tableau a du volume
 (comme le buste avec ses vidéos AURA muettes). Les vidéos sont muettes : la voix qui sert à les produire ne compte
@@ -11,12 +11,16 @@ que pour le mouvement des lèvres ; des phrases variées donnent des mouvements 
 3. recomposition (outils/tableaux/recomposer.py) -> site/tableaux/OEUVRE/parle_N.mp4 / .webm et visage.json ;
 4. saluts (« saluts » ci-dessous) : même chaîne, avec le son remis sur le carré du visage -> salut_LANGUE.mp4 / .webm,
    joués par la page si le visiteur n'a pas cliqué sur « Parler » après 10 secondes.
+5. avec --reponses : réponses enregistrées de l'œuvre (contenu/reponses_tableaux.md, ## OEUVRE_QUESTION_LANGUE), même
+   chaîne avec le son -> reponse_QUESTION_LANGUE.mp4 / .webm, jouées en secours (pas de conversation en direct).
+   Option à part : les textes doivent être validés par Zoé avant production.
 Œuvre avec « manuel » (profil que MediaPipe ne trouve pas : Pisanello) : le cadrage est une image donnée, et la
 recomposition se fait avec le placement et le masque faits à la main dans Krita (outils/tableaux/recomposer_manuel.py).
 Une étape déjà faite (fichier présent) est sautée. Bibliothèque standard seulement.
 """
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -48,7 +52,8 @@ OEUVRES = {
         },
     },
     "mostaert": {
-        "voix": "cml-tts/fr/9834_9697_000150-0003_enhanced.wav",  # choisie par Zoé le 2026-12-07
+        "voix": "cml-tts/fr/9834_9697_000150-0003_enhanced.wav",
+        "voix_en": "vctk/p232_023.wav",  # anglais : accent britannique (VCTK, CC BY 4.0), demande de Zoé le 2026-12-08  # choisie par Zoé le 2026-12-07
         "cadre": None,
         "phrases": [
             ("french", "Je suis un petit portrait, peint à l'huile sur un panneau de chêne. "
@@ -67,7 +72,8 @@ OEUVRES = {
         },
     },
     "fayoum_homme": {
-        "voix": "cml-tts/fr/4482_3103_000063-0001_enhanced.wav",  # choisie par Zoé le 2026-12-07
+        "voix": "cml-tts/fr/4482_3103_000063-0001_enhanced.wav",
+        "voix_en": "vctk/p243_023.wav",  # anglais : accent britannique (VCTK, CC BY 4.0), demande de Zoé le 2026-12-08  # choisie par Zoé le 2026-12-07
         "cadre": None,
         "phrases": [
             ("french", "Je suis un portrait peint à l'encaustique sur un panneau de bois. "
@@ -86,7 +92,8 @@ OEUVRES = {
         },
     },
     "fayoum_femme": {
-        "voix": "cml-tts/fr/7591_6742_000149-0002_enhanced.wav",  # choisie par Zoé le 2026-12-07
+        "voix": "cml-tts/fr/7591_6742_000149-0002_enhanced.wav",
+        "voix_en": "vctk/p231_023.wav",  # anglais : accent britannique (VCTK, CC BY 4.0), demande de Zoé le 2026-12-08  # choisie par Zoé le 2026-12-07
         "cadre": None,
         "phrases": [
             ("french", "Je suis un portrait peint à l'encaustique sur un panneau de bois, "
@@ -105,7 +112,8 @@ OEUVRES = {
         },
     },
     "pisanello": {
-        "voix": "cml-tts/fr/12205_11650_000004-0002_enhanced.wav",  # choisie par Zoé le 2026-12-07
+        "voix": "cml-tts/fr/12205_11650_000004-0002_enhanced.wav",
+        "voix_en": "vctk/p229_023.wav",  # anglais : accent britannique (VCTK, CC BY 4.0), demande de Zoé le 2026-12-08  # choisie par Zoé le 2026-12-07
         "cadre": None,
         # Cadrage du premier essai (tableaux_tests/Pisanello_016.jpg, carré 168, 60, 672), sur lequel Zoé a placé
         # l'animation dans Krita : chaque nouvelle vidéo part de la même image, le placement reste valable.
@@ -150,10 +158,19 @@ if not cadre.exists():
     subprocess.run([*MP, str(RACINE / "outils/tableaux/cadrer.py"), str(tableau), str(cadre),
                     *map(str, conf["cadre"] or ())], check=True, env=env, cwd=RACINE)
 voix = next(VOIX.glob(f"*/{conf['voix']}"))
+# Anglais : voix britannique pour les œuvres non françaises (Zoé, 2026-12-08) ; Charles VII garde sa voix française.
+voix_en = next(VOIX.glob(f"*/{conf['voix_en']}")) if conf.get("voix_en") else voix
 
 LANGUES = {"fr": "french", "en": "english"}
 travaux = [(f"parle_{n}", langue, phrase) for n, (langue, phrase) in enumerate(conf["phrases"], 1)]
 travaux += [(f"salut_{l}", LANGUES[l], phrase) for l, phrase in conf.get("saluts", {}).items()]
+if "--reponses" in sys.argv:
+    texte = (RACINE / "contenu" / "reponses_tableaux.md").read_text(encoding="utf-8")
+    for m in re.finditer(r"^## ([a-z0-9_]+)\n\n\*\*.*?\*\*\n\n(.*?)\n(?=\n## |\Z)", texte, re.M | re.S):
+        ident, rep = m.group(1), m.group(2).strip()
+        if ident.startswith(oeuvre + "_") and ident.count("_") == oeuvre.count("_") + 2:
+            question_langue = ident[len(oeuvre) + 1:]
+            travaux.append((f"reponse_{question_langue}", LANGUES[question_langue.rsplit("_", 1)[1]], rep))
 for nom, langue, phrase in travaux:
     sortie = site / f"{nom}.webm"
     if sortie.exists():
@@ -164,7 +181,8 @@ for nom, langue, phrase in travaux:
         shutil.copy(travail / f, dossier / f)
     wav, mp4 = dossier / "voix.wav", dossier / "cadre.mp4"
     if not wav.exists():
-        subprocess.run(["uvx", "--system-certs", "pocket-tts", "generate", "--language", langue, "--voice", str(voix),
+        subprocess.run(["uvx", "--system-certs", "pocket-tts", "generate", "--language", langue,
+                        "--voice", str(voix_en if langue == "english" else voix),
                         "--text", phrase, "--output-path", str(wav)], check=True, env=env)
     if not mp4.exists():
         subprocess.run(["uv", "run", "--system-certs", "--project", "aura", "python", "essai_memoire.py",
@@ -176,7 +194,7 @@ for nom, langue, phrase in travaux:
     else:
         subprocess.run([*MP, str(RACINE / "outils/tableaux/recomposer.py"), str(tableau), str(dossier)],
                        check=True, env=env, cwd=RACINE)
-    if nom.startswith("salut"):  # le salut garde sa voix : on la remet sur le carré du visage
+    if nom.startswith(("salut", "reponse")):  # saluts et réponses gardent leur voix : on la remet sur le carré du visage
         for ext, audio in (("mp4", "aac"), ("webm", "libopus")):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(dossier / f"visage.{ext}"), "-i", str(wav), "-map", "0:v",
                             "-map", "1:a", "-c:v", "copy", "-c:a", audio, "-shortest", str(site / f"{nom}.{ext}")], check=True)

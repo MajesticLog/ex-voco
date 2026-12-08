@@ -46,13 +46,18 @@ CONSIGNE = Path(os.environ.get("CONSIGNE", "/root/statues/instructions.md"))
 # Consignes des autres œuvres : copies de personnage/consignes/*.md (assemblées par outils/personnage/assembler.py).
 CONSIGNES = Path(os.environ.get("CONSIGNES", "/root/statues/consignes"))
 # Liste fixée : la page ne choisit qu'un nom d'œuvre, jamais un chemin de fichier ni une voix.
+# (consigne, voix en français, voix en anglais). Anglais : accent britannique (VCTK, CC BY 4.0) pour les œuvres non
+# françaises ; Charles VII garde sa voix française (Zoé, 2026-12-08).
 OEUVRES = {
-    "buste": (CONSIGNE, "cml-tts/fr/1406_1028_000009-0003_enhanced.wav"),
-    "charles7": (CONSIGNES / "charles7.md", "cml-tts/fr/4193_3103_000004-0001_enhanced.wav"),
-    "mostaert": (CONSIGNES / "mostaert.md", "cml-tts/fr/9834_9697_000150-0003_enhanced.wav"),  # voix choisie par Zoé, 2026-12-07
-    "pisanello": (CONSIGNES / "pisanello.md", "cml-tts/fr/12205_11650_000004-0002_enhanced.wav"),
-    "fayoum_homme": (CONSIGNES / "fayoum_homme.md", "cml-tts/fr/4482_3103_000063-0001_enhanced.wav"),
-    "fayoum_femme": (CONSIGNES / "fayoum_femme.md", "cml-tts/fr/7591_6742_000149-0002_enhanced.wav"),  # idem
+    "buste": (CONSIGNE, "cml-tts/fr/1406_1028_000009-0003_enhanced.wav", "vctk/p227_023.wav"),
+    "charles7": (CONSIGNES / "charles7.md", "cml-tts/fr/4193_3103_000004-0001_enhanced.wav",
+                 "cml-tts/fr/4193_3103_000004-0001_enhanced.wav"),
+    "mostaert": (CONSIGNES / "mostaert.md", "cml-tts/fr/9834_9697_000150-0003_enhanced.wav",  # voix choisie par Zoé, 2026-12-07
+                 "vctk/p232_023.wav"),
+    "pisanello": (CONSIGNES / "pisanello.md", "cml-tts/fr/12205_11650_000004-0002_enhanced.wav", "vctk/p229_023.wav"),
+    "fayoum_homme": (CONSIGNES / "fayoum_homme.md", "cml-tts/fr/4482_3103_000063-0001_enhanced.wav", "vctk/p243_023.wav"),
+    "fayoum_femme": (CONSIGNES / "fayoum_femme.md", "cml-tts/fr/7591_6742_000149-0002_enhanced.wav",  # idem
+                     "vctk/p231_023.wav"),
 }
 
 CLE_ACCES = os.environ.get("CLE_ACCES", "")
@@ -100,7 +105,8 @@ async def converser(page):
         log.info("œuvre inconnue refusée : %r", oeuvre)
         await page.send(json.dumps({"type": "erreur", "message": "œuvre inconnue"}))
         return
-    chemin, voix = OEUVRES[oeuvre]
+    chemin, voix_fr, voix_en = OEUVRES[oeuvre]
+    voix = voix_en if langue == "en" else voix_fr
     log.info("nouvelle conversation (%s, %s)", oeuvre, langue)
     async with websockets.connect(UNMUTE, subprotocols=[websockets.Subprotocol("realtime")],
                                   max_size=None) as unmute:

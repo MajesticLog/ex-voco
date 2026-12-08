@@ -3,7 +3,7 @@
     python outils/chaine/produire.py [ID ...]
 
 Pour chaque réponse (toutes, ou seulement les ID donnés) :
-1. voix Pocket TTS (voix cml-tts/fr 1406, CC BY 4.0, sur le processeur) -> essais/parler/ID/voix.wav ;
+1. voix Pocket TTS (cml-tts/fr 1406 en français, vctk p227 en anglais, CC BY 4.0, sur le processeur) -> essais/parler/ID/voix.wav ;
 2. vidéo AURA sur le portrait projeté (bf16, décodage VAE image par image) -> essais/parler/ID/video.mp4 ;
 3. stabilisation sur le portrait, recalage des yeux, 32 images/s (outils/projection/stabiliser.py)
    -> site/projection/ID.mp4 et ID.webm.
@@ -33,7 +33,9 @@ env.pop("SSLKEYLOGFILE", None)
 env_aura = dict(env, NO_TORCH_COMPILE="1", HF_HUB_CACHE=str(OUTILS / "hf-cache"), HF_HUB_OFFLINE="1",
                 REQUESTS_CA_BUNDLE=str(OUTILS / "ca-bundle.pem"), SSL_CERT_FILE=str(OUTILS / "ca-bundle.pem"),
                 PYTHONIOENCODING="utf-8")
-voix = next(VOIX.glob("*/cml-tts/fr/1406_1028_000009-0003_enhanced.wav"))
+# Anglais : voix britannique VCTK p227 (CC BY 4.0 ; lieu de fabrication du buste inconnu ; Zoé, 2026-12-08).
+VOIX_LANGUE = {"fr": next(VOIX.glob("*/cml-tts/fr/1406_1028_000009-0003_enhanced.wav")),
+               "en": next(VOIX.glob("*/vctk/p227_023.wav"))}
 
 for ident in choisis:
     rep, langue = reponses[ident], ident.rsplit("_", 1)[1]
@@ -44,7 +46,7 @@ for ident in choisis:
     print(f"== {ident} : {rep[:60]}…", flush=True)
     if not wav.exists():
         t0 = time.time()
-        subprocess.run(["uvx", "--system-certs", "pocket-tts", "generate", "--language", LANGUES[langue], "--voice", str(voix),
+        subprocess.run(["uvx", "--system-certs", "pocket-tts", "generate", "--language", LANGUES[langue], "--voice", str(VOIX_LANGUE[langue]),
                         "--text", rep, "--output-path", str(wav)], check=True, env=env)
         print(f"   voix {time.time() - t0:.0f} s", flush=True)
     if not mp4.exists():
