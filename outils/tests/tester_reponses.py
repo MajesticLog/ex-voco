@@ -51,19 +51,19 @@ with sync_playwright() as pw:
             page.on("pageerror", lambda e: erreurs.append(str(e)))
             page.on("response", lambda r: absents.append(r.url) if r.status >= 400 else None)
             try:
-                page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene&salut=600000")
+                page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene")
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
                 page.click("#parler")
-                page.wait_for_function("document.querySelectorAll('#questions button').length === 4", timeout=5000)
+                page.wait_for_function("document.querySelectorAll('#questions button').length === 4", timeout=30000)
                 message = page.inner_text("#etat-direct")
                 assert "invités" in message, f"message buste : {message!r}"
                 notes.append("buste : 4 réponses")
                 for oeuvre in TABLEAUX:
-                    page.goto(f"{HOTE}/site/index.html?langue=fr&ecran={oeuvre}&salut=600000")
+                    page.goto(f"{HOTE}/site/index.html?langue=fr&ecran={oeuvre}")
                     page.wait_for_function("window.__tableau && document.getElementById('t-image').naturalWidth > 0",
                                            timeout=30000)
                     page.click("#parler")
-                    page.wait_for_function("document.querySelectorAll('#questions button').length === 2", timeout=5000)
+                    page.wait_for_function("document.querySelectorAll('#questions button').length === 2", timeout=30000)
                     assert "invités" in page.inner_text("#etat-direct"), "message tableau"
                     for ident in ("qui_fr", "fait_fr", "qui_en", "fait_en"):
                         for ext in ("mp4", "webm"):
@@ -84,10 +84,10 @@ with sync_playwright() as pw:
                                            "!window.__tableau.visage.classList.contains('parle')", timeout=60000)
                     assert page.is_hidden("#mention-aura"), "mention AURA restée après la réponse"
                     notes.append(f"{oeuvre} : 2 questions, réponse jouée et finie, mention AURA")
-                page.goto(f"{HOTE}/site/index.html?ecran=pisanello&langue=en&salut=600000")
+                page.goto(f"{HOTE}/site/index.html?ecran=pisanello&langue=en")
                 page.wait_for_function("window.__tableau && document.getElementById('t-image').naturalWidth > 0", timeout=30000)
                 page.click("#parler")
-                page.wait_for_function("document.querySelectorAll('#questions button').length === 2", timeout=5000)
+                page.wait_for_function("document.querySelectorAll('#questions button').length === 2", timeout=30000)
                 assert page.inner_text("#questions button >> nth=0") == "Who are you?"
                 assert "invited" in page.inner_text("#etat-direct")
                 notes.append("anglais")

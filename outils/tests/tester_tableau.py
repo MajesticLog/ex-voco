@@ -12,8 +12,8 @@ Chromium et Firefox, bureau et téléphone. Vérifie :
 - Mostaert et Pisanello : vignette, image, carré du visage, légende, « Parler » -> le relais reçoit le nom, visage animé ;
 - accueil : quatre portraits (Charles VII, Mostaert, Pisanello ; Fayoum « bientôt », non cliquable) ;
 - le buste n'a pas changé : retour, buste, « Parler » -> le relais reçoit « buste », vidéo AURA muette ;
-- salut (délai réduit par ?salut=1500) : le tableau salue avec le son, une seule fois, visage montré puis caché ;
-  « Parler » cliqué avant le délai : pas de salut ; buste : salut avec le son, coupé par « Parler ».
+- bonjour (2026-12-09) : rien à l'ouverture ; au premier « Parler », bonjour avec le son, puis la conversation ;
+  pas de second bonjour ; « Arrêter » pendant le bonjour coupe tout ; buste par lien direct : bonjour puis conversation.
 Relève les erreurs de console. Captures dans SORTIE_DOSSIER.
 
     uv run --system-certs --with playwright --with websockets python outils/tests/tester_tableau.py SORTIE_DOSSIER
@@ -268,47 +268,66 @@ with sync_playwright() as pw:
                 page.click("#parler")
                 page.wait_for_timeout(500)
                 notes.append("anglais par défaut")
-                # Salut du tableau : ouvert depuis l'accueil (geste du visiteur), délai réduit.
-                page.goto(f"{HOTE}/site/index.html?langue=fr&salut=1500&{R}")
+                # Bonjour au premier « Parler » (2026-12-09) : rien à l'ouverture du tableau.
+                page.goto(f"{HOTE}/site/index.html?langue=fr&{R}")
                 ouvrir(page, "#o-charles7")
+                page.wait_for_selector("#tableau", state="visible", timeout=10000)
+                page.wait_for_timeout(2500)
+                assert not page.evaluate("window.__tableau.salue") and page.evaluate("window.__tableau.visage.paused"),                     "bonjour sans « Parler »"
+                notes.append("pas de bonjour à l'ouverture")
+                # « Parler » : le bonjour, avec le son ; pas de conversation pendant ; puis la conversation s'ouvre.
+                n = len(recus)
+                page.click("#parler")
                 page.wait_for_function("window.__tableau.salue && !window.__tableau.visage.paused && "
                                        "!window.__tableau.visage.muted && window.__tableau.visage.currentTime > 0.5 && "
                                        "document.getElementById('t-visage').classList.contains('parle') && "
                                        "window.__tableau.visage.src.includes('salut_fr')", timeout=10000, polling=50)
+                assert page.inner_text("#parler") == "Arrêter", f"bouton pendant le bonjour : {page.inner_text('#parler')}"
+                assert not page.evaluate("window.__tableau.conv.actif") and len(recus) == n, "conversation ouverte pendant le bonjour"
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_salut.png"))
-                page.wait_for_function("!window.__tableau.salue && window.__tableau.visage.paused && "
-                                       "!document.getElementById('t-visage').classList.contains('parle')",
-                                       timeout=20000, polling=100)
-                page.wait_for_timeout(2500)
-                assert not page.evaluate("window.__tableau.salue") and page.evaluate("window.__tableau.visage.paused"),                     "salut rejoué"
-                notes.append("salut du tableau, une fois")
-                # « Parler » avant le délai : pas de salut.
-                page.goto(f"{HOTE}/site/index.html?langue=fr&salut=1500&{R}")
-                ouvrir(page, "#o-charles7")
+                page.wait_for_function(f"({compter})('pret') > 0 && window.__tableau.conv.actif", timeout=30000, polling=100)
+                assert len(recus) == n + 1 and not page.evaluate("window.__tableau.salue"), "conversation après le bonjour"
+                page.click("#parler")  # « Arrêter »
+                page.wait_for_timeout(500)
+                notes.append("« Parler » : bonjour puis conversation")
+                # « Parler » de nouveau : pas de second bonjour.
+                n = len(recus)
                 page.click("#parler")
-                page.wait_for_timeout(2500)
-                assert not page.evaluate("window.__tableau.salue") and                     "salut" not in page.evaluate("window.__tableau.visage.src"), "salut malgré « Parler »"
+                page.wait_for_timeout(300)
+                assert not page.evaluate("window.__tableau.salue"), "second bonjour"
+                for _ in range(100):
+                    if len(recus) > n:
+                        break
+                    page.wait_for_timeout(100)
+                assert len(recus) == n + 1, "conversation directe au second « Parler »"
                 page.click("#parler")
                 page.wait_for_timeout(500)
-                notes.append("pas de salut après « Parler »")
-                # Salut du buste, coupé par « Parler ».
-                page.goto(f"{HOTE}/site/index.html?langue=fr&salut=1500&{R}")
+                notes.append("pas de second bonjour")
+                # « Arrêter » pendant le bonjour : ni bonjour ni conversation.
+                page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=pisanello&{R}")
+                page.wait_for_selector("#tableau", state="visible", timeout=10000)
+                n = len(recus)
+                page.click("#parler")
+                page.wait_for_function("window.__tableau.salue && !window.__tableau.visage.paused", timeout=10000, polling=50)
+                page.click("#parler")
+                page.wait_for_timeout(2500)
+                assert not page.evaluate("window.__tableau.salue") and page.evaluate("window.__tableau.visage.paused")                     and not page.evaluate("window.__tableau.conv.actif") and len(recus) == n                     and page.inner_text("#parler") == "Parler", "« Arrêter » pendant le bonjour"
+                notes.append("bonjour coupé par « Arrêter »")
+                # Buste, par lien direct : « Parler » -> bonjour avec le son, puis la conversation.
+                page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene&{R}")
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
-                ouvrir(page, "#buste")
-                page.wait_for_function("window.__video.src.includes('salut_fr') && !window.__video.paused && "
-                                       "!window.__video.muted && window.__video.currentTime > 0.5", timeout=10000, polling=50)
+                n = len(recus)
                 page.click("#parler")
-                page.wait_for_function("window.__direct.journal.some((e) => e[1] === 'pret')", timeout=20000, polling=100)
-                assert page.evaluate("window.__video.paused || window.__video.muted"), "salut du buste pas coupé"
+                page.wait_for_function("window.__salutBuste() && window.__video.src.includes('salut_fr') && "
+                                       "!window.__video.paused && !window.__video.muted && window.__video.currentTime > 0.5",
+                                       timeout=10000, polling=50)
+                assert not page.evaluate("window.__direct.actif") and len(recus) == n, "buste : conversation pendant le bonjour"
+                page.wait_for_function("window.__direct.journal.some((e) => e[1] === 'pret')", timeout=30000, polling=100)
+                assert recus[n].get("oeuvre") == "buste" and not page.evaluate("window.__salutBuste()"), "buste : conversation après le bonjour"
                 page.click("#parler")
                 page.wait_for_timeout(500)
-                notes.append("salut du buste, coupé par « Parler »")
-                # Lien direct vers la scène (bug du 2026-12-07 : le salut ne partait pas).
-                page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene&salut=1500&{R}")
-                page.wait_for_function("window.__video && window.__video.src.includes('salut_fr') && "
-                                       "!window.__video.paused && window.__video.currentTime > 0.3", timeout=120000, polling=100)
                 page.goto("about:blank")
-                notes.append("salut du buste par lien direct")
+                notes.append("buste : bonjour puis conversation")
                 # Erreur d'Unmute pendant la conversation (2026-12-09) : message de la page, pas le texte d'Unmute.
                 ERREUR_UNMUTE.append(1)
                 try:
@@ -316,7 +335,7 @@ with sync_playwright() as pw:
                     page.wait_for_selector("#tableau", state="visible", timeout=10000)
                     page.click("#parler")
                     page.wait_for_function("document.getElementById('etat-direct').textContent.includes('incident')",
-                                           timeout=10000, polling=100)
+                                           timeout=30000, polling=100)
                     texte = page.inner_text("#etat-direct")
                     assert "Complain" not in texte and "Kyutai" not in texte, f"message d'erreur : {texte}"
                     page.click("#parler")  # arrêter avant de quitter (Firefox signale sinon « Navigated away »)
@@ -330,7 +349,7 @@ with sync_playwright() as pw:
                 page.wait_for_selector("#tableau", state="visible", timeout=10000)
                 page.click("#parler")
                 page.wait_for_function("document.getElementById('etat-direct').textContent.includes('indisponible')",
-                                       timeout=10000, polling=100)
+                                       timeout=30000, polling=100)
                 # Depuis le 2026-12-08, les tableaux ont des réponses enregistrées : 2 questions en secours.
                 n_questions = page.evaluate("document.querySelectorAll('#questions button').length")
                 assert n_questions == 2 and page.inner_text("#parler") == "Parler", f"secours : {n_questions} questions"

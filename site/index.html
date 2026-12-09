@@ -675,24 +675,25 @@ window.ui = (() => {
   const parler = document.getElementById("parler"), menu = document.getElementById("questions");
   const etatDirect = document.getElementById("etat-direct");
   let nom = null;
-  // Salut : si le visiteur n'a pas cliqué sur « Parler » 10 s après l'ouverture du tableau, l'œuvre le salue une fois
-  // (vidéo salut_LANGUE, avec sa voix ; outils/tableaux/produire_visages.py). « Parler » ou le retour l'annulent.
-  // ?salut=MS change le délai (tests). Sans geste préalable du visiteur (lien direct), le navigateur peut refuser le son :
-  // le salut est alors simplement sauté.
-  const DELAI_SALUT = Number(r.get("salut") ?? 800); // « Bonjour ! » dès l'arrivée (Zoé, 2026-12-08 ; avant : 10 s)
-  let minuteurSalut = null, salue = false;
+  // Salut (2026-12-09, essai de Zoé) : au premier « Parler » sur l'œuvre, elle dit d'abord bonjour (vidéo salut_LANGUE,
+  // avec sa voix ; outils/tableaux/produire_visages.py), puis la conversation s'ouvre. Le micro n'est ouvert qu'après
+  // le bonjour : ouvert pendant, il capterait la voix de l'œuvre. « Arrêter » pendant le bonjour coupe tout ; les
+  // « Parler » suivants ouvrent la conversation directement. Le clic sur « Parler » est le geste qui autorise le son.
+  let salue = false, dejaSalue = false;
   function annulerSalut() {
-    clearTimeout(minuteurSalut); minuteurSalut = null;
-    if (salue) { salue = false; taire(); visage.muted = true; visage.loop = true; }
+    if (salue) { salue = false; taire(); visage.muted = true; visage.loop = true; rafraichir(); }
+  }
+  function finSalut() { // bonjour fini (ou impossible à jouer) : la conversation s'ouvre
+    if (!salue) return; // coupé entre-temps (« Arrêter », retour)
+    annulerSalut();
+    if (ui.ecran === "tableau" && ui.oeuvre === nom) conv.commencer();
   }
   function saluer() {
-    minuteurSalut = null;
-    if (conv.actif || ui.ecran !== "tableau" || ui.oeuvre !== nom) return;
-    if (!img.complete) { minuteurSalut = setTimeout(saluer, 200); return; } // attendre l'image du tableau
-    salue = true;
+    salue = true; dejaSalue = true;
     visage.muted = false; visage.loop = false;
     visage.src = `${OEUVRES[nom].dossier}salut_${ui.langue}.${EXTENSION}`;
-    visage.play().catch(() => annulerSalut()); // son refusé (pas de geste) ou vidéo absente
+    visage.play().catch(finSalut); // son refusé ou vidéo absente : on passe directement à la conversation
+    rafraichir();
   }
 
   async function ouvrir(oeuvre) {
@@ -706,9 +707,8 @@ window.ui = (() => {
     img.alt = ui.t(oeuvre);
     visage.removeAttribute("src");
     etatDirect.hidden = true;
-    annulerSalut();
+    annulerSalut(); dejaSalue = false;
     ui.montrer("tableau", oeuvre);
-    minuteurSalut = setTimeout(saluer, DELAI_SALUT);
   }
   // Réponses enregistrées (contenu/reponses_tableaux.md) : seulement en secours (pas de clé, relais injoignable ou
   // occupé, micro refusé), ou avec ?questions=1 (tests). Vidéo reponse_QUESTION_LANGUE, avec la voix, sur le visage.
@@ -743,8 +743,8 @@ window.ui = (() => {
     if (ui.ecran !== "tableau") return;
     finirReponse();
     afficherQuestions();
-    parler.textContent = ui.t(conv.actif ? "arreter" : "parler");
-    parler.classList.toggle("en-cours", conv.actif);
+    parler.textContent = ui.t(conv.actif || salue ? "arreter" : "parler");
+    parler.classList.toggle("en-cours", conv.actif || salue);
     legende.innerHTML = ui.t(`legende-${nom}`);
     img.alt = ui.t(nom);
   }
@@ -779,7 +779,7 @@ window.ui = (() => {
     if (salue || reponse || conv.parle || conv.mesurer()) visage.classList.add("parle");
     mentionAura(salue || reponse); // bonjour ou réponse enregistrée : AURA synchronisé sur cette voix
   });
-  visage.addEventListener("ended", () => { if (salue) annulerSalut(); if (reponse) finirReponse(); });
+  visage.addEventListener("ended", () => { if (salue) finSalut(); if (reponse) finirReponse(); });
   function boucle() {
     requestAnimationFrame(boucle);
     if (!conv.actif || ui.ecran !== "tableau") return;
@@ -791,7 +791,10 @@ window.ui = (() => {
 
   parler.addEventListener("click", () => {
     if (ui.ecran !== "tableau") return; // le buste gère son propre clic
-    conv.actif ? conv.terminer() : conv.commencer();
+    if (salue) annulerSalut(); // « Arrêter » pendant le bonjour : ni bonjour ni conversation
+    else if (conv.actif) conv.terminer();
+    else if (!dejaSalue) saluer();
+    else conv.commencer();
   });
   for (const o in OEUVRES) document.getElementById(`o-${o}`).onclick = () => ouvrir(o);
   ui.surLangue(rafraichir);
@@ -962,6 +965,7 @@ if (PROJECTION) {
   textureVideo.colorSpace = THREE.NoColorSpace;
   const menu = document.getElementById("questions");
   const parler = document.getElementById("parler");
+  let salut = false, visite = false; // bonjour du reliquaire en cours ; déjà joué pendant cette visite
   // Réponses enregistrées : seulement en secours, si la conversation en direct n'a pas pu démarrer
   // (relais injoignable, micro refusé), ou avec ?questions=1 (tests). Jamais pendant la conversation.
   function afficherQuestions() {
@@ -981,8 +985,8 @@ if (PROJECTION) {
       menu.appendChild(b);
     }
     menu.hidden = menu.children.length === 0;
-    parler.textContent = ui.t(direct.actif ? "arreter" : "parler");
-    parler.classList.toggle("en-cours", direct.actif);
+    parler.textContent = ui.t(direct.actif || salut ? "arreter" : "parler");
+    parler.classList.toggle("en-cours", direct.actif || salut);
   }
   // --- Conversation en direct (étape 3) : voir direct.js (partagé avec les tableaux). Adresse du relais : ?relais=.
   // AURA est trop lent en direct sur notre carte : pendant que la statue parle, on projette une des vidéos
@@ -1003,34 +1007,34 @@ if (PROJECTION) {
     },
   });
   window.__direct = direct; // pour les tests (outils/tests/tester_direct.py)
-  // Salut : dès l'arrivée sur la scène (« Bonjour ! », 2026-12-08), si le visiteur n'a cliqué ni sur « Parler » ni sur une question, le
-  // reliquaire le salue une fois par visite (projection/salut_LANGUE, contenu/reponses.md). ?salut=MS : délai (tests).
-  // Son refusé par le navigateur (pas de geste du visiteur) : salut sauté.
-  const DELAI_SALUT = Number(reglages.get("salut") ?? 800); // « Bonjour ! » dès l'arrivée (Zoé, 2026-12-08 ; avant : 10 s)
-  let minuteurSalut = null, visite = false;
-  function annulerSalut() { clearTimeout(minuteurSalut); minuteurSalut = null; }
-  function preparerSalut() {
-    if (ui.ecran === "scene" && !visite) {
-      visite = true;
-      minuteurSalut = setTimeout(function saluer() {
-        if (!window.__pret) { minuteurSalut = setTimeout(saluer, 200); return; } // attendre le buste en 3D
-        minuteurSalut = null;
-        if (direct.actif || ui.ecran !== "scene" || !video.paused) return;
-        video.muted = false; video.loop = false;
-        video.src = `projection/salut_${ui.langue}.${EXTENSION}`;
-        video.play().catch(() => finir());
-      }, DELAI_SALUT);
-    }
+  // Salut (2026-12-09, comme les tableaux) : au premier « Parler » de la visite, le reliquaire dit bonjour
+  // (projection/salut_LANGUE, contenu/reponses.md), puis la conversation s'ouvre ; micro ouvert seulement après le
+  // bonjour. « Arrêter » pendant le bonjour coupe tout. Le clic sur « Parler » est le geste qui autorise le son.
+  function annulerSalut() {
+    if (!salut) return;
+    salut = false; video.pause(); finir(); afficherQuestions();
   }
-  ui.surEcran(preparerSalut);
-  preparerSalut(); // lien direct vers la scène (?ecran=scene) : la scène est déjà affichée
+  function finSalut() { // bonjour fini (ou impossible à jouer) : la conversation s'ouvre
+    if (!salut) return;
+    annulerSalut();
+    if (ui.ecran === "scene") direct.commencer();
+  }
+  video.addEventListener("ended", finSalut);
+  video.addEventListener("error", finSalut);
   ui.surRetour(() => { annulerSalut(); visite = false; });
-  menu.addEventListener("click", annulerSalut);
   parler.addEventListener("click", () => {
     if (ui.oeuvre !== "buste") return; // le bouton sert aussi aux tableaux
-    annulerSalut();
-    direct.actif ? direct.terminer() : direct.commencer();
+    if (salut) annulerSalut();
+    else if (direct.actif) direct.terminer();
+    else if (!visite) {
+      visite = true; salut = true;
+      video.muted = false; video.loop = false;
+      video.src = `projection/salut_${ui.langue}.${EXTENSION}`;
+      video.play().catch(finSalut); // son refusé ou vidéo absente : directement la conversation
+      afficherQuestions();
+    } else direct.commencer();
   });
+  window.__salutBuste = () => salut; // pour les tests
   ui.surLangue(afficherQuestions);
   ui.surEcran(afficherQuestions);
   ui.surRetour(() => { if (direct.actif) direct.terminer(); video.pause(); finir(); });

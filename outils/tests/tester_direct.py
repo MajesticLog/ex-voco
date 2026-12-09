@@ -75,7 +75,7 @@ with sync_playwright() as pw:
                 assert depart == 0, f"{depart} réponses enregistrées au départ au lieu de 0"
                 notes.append("accueil -> scène")
                 page.click("#parler")
-                page.wait_for_function(f"({compter})('pret') > 0", timeout=20000, polling=100)
+                page.wait_for_function(f"({compter})('pret') > 0", timeout=40000, polling=100)
                 notes.append("connecté")
                 # Première réponse : l'œuvre ne parle plus en premier (Unmute modifié, 2026-12-07) : elle répond à la
                 # parole du micro simulé (Chromium), ou relance après 10 s de silence (Firefox). Le visage s'anime.
@@ -104,7 +104,7 @@ with sync_playwright() as pw:
                 page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene&relais={INJOIGNABLE}")
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
                 page.click("#parler")
-                page.wait_for_function("document.querySelectorAll('#questions button').length === 4", timeout=10000, polling=100)
+                page.wait_for_function("document.querySelectorAll('#questions button').length === 4", timeout=40000, polling=100)
                 message = page.inner_text("#etat-direct")
                 ok = ok and "indisponible" in message
                 notes.append(f"secours : « {message[:40]}… », 4 réponses")
