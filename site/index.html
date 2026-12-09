@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ex-Voco</title>
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-<!-- Aperçu des liens partagés (Open Graph, cartes Twitter/X ; 2026-12-09). Image et adresses absolues : l'image est servie
-     par GitHub pour survivre à la fin de l'hébergement (ts.net) ; capture de l'accueil en anglais (choix de Zoé), 1200 x 630 (essais/apercu/). -->
-<meta name="description" content="Talk to works of art. Faces animated by AURA, spoken conversation you can interrupt with Unmute (Kyutai).">
+<!-- Aperçu des liens partagés (Open Graph, cartes Twitter/X ; 2026-12-09). Pas d'og:url : chaque réseau garde l'adresse partagée (ts.net
+     ou Space). Image servie par GitHub, pour survivre à la fin de l'hébergement (ts.net) ; capture de l'accueil en anglais (choix de Zoé), 1200 x 630 (essais/apercu/). -->
+<meta name="description" content="Talk to works of art. Faces animated by AURA, spoken conversation you can interrupt with Unmute. A personal project using Kyutai models.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ex-Voco">
 <meta property="og:title" content="Ex-Voco: talk to works of art">
-<meta property="og:description" content="Faces animated by AURA, spoken conversation you can interrupt with Unmute (Kyutai).">
-<meta property="og:url" content="https://ex-voco.tailabaf03.ts.net/">
+<meta property="og:description" content="Faces animated by AURA, spoken conversation you can interrupt with Unmute. A personal project using Kyutai models.">
 <meta property="og:image" content="https://raw.githubusercontent.com/MajesticLog/ex-voco/main/site/images/apercu.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -21,7 +20,7 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ex-Voco: talk to works of art">
-<meta name="twitter:description" content="Faces animated by AURA, spoken conversation you can interrupt with Unmute (Kyutai).">
+<meta name="twitter:description" content="Faces animated by AURA, spoken conversation you can interrupt with Unmute. A personal project using Kyutai models.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/MajesticLog/ex-voco/main/site/images/apercu.jpg">
 <meta name="theme-color" content="#efe7d8">
 <!--
@@ -41,7 +40,7 @@
   animé (vidéos AURA muettes recomposées sur le tableau : outils/tableaux/produire_visages.py), montré tant que la
   voix de l'œuvre a du volume. Même conversation en direct que le buste (direct.js), avec la consigne et la voix
   du tableau (le relais les choisit d'après le nom de l'œuvre).
-  Paramètres d'adresse : langue=en ; ecran=scene (aller directement à la scène, pour les tests), ecran=charles7, ecran=pisanello, ecran=fayoum_homme, ecran=fayoum_femme (vue d'un tableau) ;
+  Paramètres d'adresse : langue=fr (anglais par défaut) ; ecran=scene (aller directement à la scène, pour les tests), ecran=charles7, ecran=pisanello, ecran=fayoum_homme, ecran=fayoum_femme (vue d'un tableau) ;
   pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
 -->
 <style>
@@ -123,7 +122,9 @@
   .points { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
   .points i { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--ocre); }
   .points i.actif { background: var(--rouge); border-color: var(--rouge); }
-  .pied { margin: auto auto 0; padding-top: 24px; max-width: 46em; font-size: 0.8em; color: var(--encre-douce); }
+  /* Liens vers les pages d'explication des modèles (Kyutai), 2026-12-09 */
+  .recherche a { color: inherit; text-decoration-color: var(--ocre); text-underline-offset: 2px; }
+  .recherche a:hover { color: var(--rouge); }
   @media (max-width: 600px) {
     .fleche { width: 40px; height: 40px; font-size: 1.8em; padding: 0 0 4px; }
     .carrousel { --taille: min(62vw, 34vh); }
@@ -226,8 +227,8 @@
 
 <section id="accueil" class="ecran papier">
   <h1>Ex-Voco</h1>
-  <p class="devise" data-t="devise">Des œuvres d'art prennent la parole. Parlez-leur pour découvrir leur histoire.</p>
-  <p class="recherche" data-t="recherche">AURA (Kyutai) anime un visage à partir d'une voix seule ; Unmute (Kyutai) permet de converser à voix haute et de couper la parole à l'œuvre à tout moment.</p>
+  <p class="devise" data-t="devise">Des œuvres d'art prennent la parole.<br>Parlez-leur pour découvrir leur histoire.</p>
+  <p class="recherche" data-t="recherche"><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a> (<a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a>) anime un visage à partir d'une voix seule.<br><a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a> (<a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a>) permet de converser à voix haute et de couper la parole à l'œuvre à tout moment.</p>
   <div class="losanges" aria-hidden="true"><i class="trait"></i><i></i><i class="plein"></i><i></i><i class="trait"></i></div>
   <p class="question capitales" data-t="question">À qui voulez-vous parler ?</p>
   <!-- Carrousel : une œuvre au centre, en grand ; un clic sur une voisine la ramène au centre, un clic sur celle du
@@ -257,7 +258,6 @@
     <span data-t="modeles-3d">Visage peint reconstitué (hypothèse), projeté sur la sculpture et animé par AURA · conversation : Unmute</span>
     <span data-t="modeles-tableau">Visage animé dans l'image par AURA · conversation : Unmute</span>
   </div>
-  <p class="pied" data-t="pied">Modèles de Kyutai : AURA (visages), Unmute (conversation) · projet personnel</p>
 </section>
 
 <section id="chargement" class="ecran papier" hidden>
@@ -294,6 +294,10 @@
 <aside id="apropos" class="papier" aria-label="À propos">
   <h2 data-t="apropos">À propos</h2>
   <p class="note">Ex-Voco : des œuvres d'art retrouvent un visage et une voix.</p>
+  <h3 class="capitales">Kyutai</h3>
+  <p><a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a> : laboratoire de recherche en IA à Paris, en science ouverte.<br>
+     Ses modèles ici : <a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a> (visages), <a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a> (conversation), <a href="https://github.com/kyutai-labs/pocket-tts" target="_blank" rel="noopener">Pocket TTS</a> (voix).<br>
+     Projet personnel, pas une démonstration officielle de Kyutai.</p>
   <h3 class="capitales">Le reliquaire en bois polychrome</h3>
   <ul>
     <li>Buste-reliquaire d'un clerc tonsuré, en bois sculpté ; il reste des traces de sa polychromie (peinture).</li>
@@ -346,14 +350,13 @@
   <p>AURA anime aussi un visage de profil (Pisanello) : l'animation y a été replacée à la main dans le tableau.</p>
   <h3 class="capitales">Les modèles de Kyutai</h3>
   <ul>
-    <li><b>Unmute</b> : la conversation à voix haute, qu'on peut interrompre. Reconnaissance et synthèse vocales de
+    <li><b><a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a></b> : la conversation à voix haute, qu'on peut interrompre. Reconnaissance et synthèse vocales de
         Kyutai ; les réponses sont écrites par un modèle de langage (Mistral Small 3.2), qui n'est pas de Kyutai.</li>
-    <li><b>AURA</b> : anime un portrait à partir d'une image et d'une voix. Ici, des vidéos AURA préparées à l'avance
+    <li><b><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a></b> : anime un portrait à partir d'une image et d'une voix. Ici, des vidéos AURA préparées à l'avance
         animent le visage pendant qu'il parle.</li>
-    <li><b>Pocket TTS</b> : la voix des réponses enregistrées.</li>
+    <li><b><a href="https://github.com/kyutai-labs/pocket-tts" target="_blank" rel="noopener">Pocket TTS</a></b> : la voix des réponses enregistrées.</li>
   </ul>
-  <p class="note">Kyutai est un laboratoire de recherche à Paris. Ex-Voco est un projet personnel, pas une démonstration
-     officielle de Kyutai. Usage non commercial (poids d'AURA sous licence CC BY-NC).</p>
+  <p class="note">Usage non commercial (poids d'AURA sous licence CC BY-NC).</p>
   <h3 class="capitales">Crédits</h3>
   <ul>
     <li>Scan 3D du buste : The Hunt Museum, CC0.</li>
@@ -432,8 +435,8 @@ window.ui = (() => {
   addEventListener("resize", liseré);
 
   // Textes : français dans la page ; anglais ici. Les textes de la conversation servent à la 3D (ui.t).
-  const EN = { apropos: "About", devise: "Works of art speak again. Talk to them to discover their story.",
-    recherche: "AURA (Kyutai) animates a face from a voice alone; Unmute (Kyutai) lets you talk out loud with a work and interrupt it at any time.",
+  const EN = { apropos: "About", devise: "Works of art speak again.<br>Talk to them to discover their story.",
+    recherche: "<a href='https://kyutai.org/blog/2026-11-20-aura/' target='_blank' rel='noopener'>AURA</a> (<a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a>) animates a face from a voice alone.<br><a href='https://kyutai.org/unmute/' target='_blank' rel='noopener'>Unmute</a> (<a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a>) lets you talk out loud with a work and interrupt it at any time.",
     "tech-3d": "3D sculpture · projection mapping", "tech-tableau": "Animated painting",
     "modeles-3d": "Imagined painted face (an artist's view), projected onto the sculpture and animated by AURA · conversation: Unmute",
     "modeles-tableau": "Face animated within the image by AURA · conversation: Unmute", "fayoum_homme-info": "Roman Egypt, c. 110-140", "fayoum_femme-info": "Roman Egypt, 54-68",
@@ -442,13 +445,13 @@ window.ui = (() => {
     charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century", 
     pisanello: "A princess of the House of Este", "pisanello-info": "by Pisanello, 15th century",
     fayoum_homme: "Man from the Fayum", fayoum_femme: "Woman from the Fayum", eveil: "The reliquary is waking up…", retour: "‹ Works",
-    pied: "Kyutai models: AURA (faces), Unmute (conversation) · personal project",
     "indice-3d": "Drag to move around the bust",
     interrompre: "You can interrupt at any time: just speak.",
     "mention-aura": "Face animated by AURA, in sync with the voice",
     parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
     erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
     indisponible: "Conversation unavailable for now. Here are some recorded answers.",
+    incident: "something went wrong, please try again in a moment.",
     occupe: "The works are already talking with other visitors. Here are some recorded answers.",
     "sans-cle": "Live conversation is reserved for invited guests. Here are some recorded answers.",
     "legende-charles7": "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450",
@@ -458,6 +461,7 @@ window.ui = (() => {
   const FR = { parler: "Parler", arreter: "Arrêter", connexion: "Connexion…", ecoute: "L'œuvre écoute…", parle: "L'œuvre parle…",
     erreur: "Conversation indisponible : ", micro: "micro refusé. Voici quelques réponses enregistrées.",
     indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées.",
+    incident: "un incident est survenu, réessayez dans un instant.",
     occupe: "Les œuvres parlent déjà avec d'autres visiteurs. Voici quelques réponses enregistrées.",
     "sans-cle": "La conversation en direct est réservée aux invités. Voici quelques réponses enregistrées.",
     interrompre: "Vous pouvez lui couper la parole : parlez, simplement.",
@@ -468,7 +472,8 @@ window.ui = (() => {
     "legende-fayoum_femme": "Peintre inconnu, <i>Portrait d'une femme au manteau bleu</i>, 54-68" };
   document.querySelectorAll("[data-t]").forEach((e) => (FR[e.dataset.t] = e.innerHTML));
   document.querySelectorAll("[data-t-label]").forEach((e) => (FR[e.dataset.tLabel] = e.getAttribute("aria-label")));
-  let langue = r.get("langue") === "en" ? "en" : "fr";
+  // Anglais par défaut (choix de Zoé, 2026-12-09) ; ?langue=fr pour le français. Les textes français restent dans le HTML.
+  let langue = r.get("langue") === "fr" ? "fr" : "en";
   const surLangue = [], surRetour = [], surEcran = [];
   const t = (cle) => (langue === "en" ? EN : FR)[cle];
   const bL = document.getElementById("b-langue"), menuL = document.getElementById("menu-langues");
@@ -547,6 +552,8 @@ window.ui = (() => {
   // ui.oeuvre : l'œuvre de l'écran affiché (« buste », « charles7 », « pisanello », « fayoum_homme », « fayoum_femme »), null sur l'accueil.
   let prete = false, attend = false;
   function montrer(nom, oeuvre = nom === "accueil" ? null : "buste") {
+    // Le volet « À propos » ne survit pas à un changement d'écran (bug du 2026-12-09 : resté ouvert au retour).
+    volet.classList.remove("ouvert"); bA.setAttribute("aria-expanded", false);
     document.getElementById("accueil").hidden = nom !== "accueil";
     document.getElementById("chargement").hidden = nom !== "chargement";
     document.getElementById("tableau").hidden = nom !== "tableau";

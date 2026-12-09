@@ -142,7 +142,7 @@ window.creerConversation = (options) => {
       } else if (d.type === "erreur" && d.code) {
         c.motif = d.code; // refus du relais (clé, occupé) : le message vient à la fermeture
       } else if (d.type === "erreur") {
-        etat("erreur", d.message);
+        etat("erreur", window.ui.t("incident")); // jamais le texte brut d'Unmute (gardé dans le journal du relais)
       } else if (d.type === "ecoute") {
         // Ce que l'œuvre a compris du visiteur, affiché en petit (tests, 2026-12-07). Après 1,5 s sans mot,
         // une nouvelle phrase remplace l'ancienne.

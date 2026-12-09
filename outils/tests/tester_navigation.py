@@ -39,7 +39,7 @@ with sync_playwright() as pw:
         erreurs = []
         page.on("console", lambda m: erreurs.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: erreurs.append(str(e)))
-        page.goto(f"{HOTE}/site/index.html?ecran=scene")  # sans l'accueil par-dessus
+        page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene")  # sans l'accueil par-dessus
         page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
         def glisser(x0, y0, x1, y1, fois=4):
             # gestes répétés, toujours dans la fenêtre (Firefox gère mal un glisser qui en sort)

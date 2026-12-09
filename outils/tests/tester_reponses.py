@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             page.on("pageerror", lambda e: erreurs.append(str(e)))
             page.on("response", lambda r: absents.append(r.url) if r.status >= 400 else None)
             try:
-                page.goto(f"{HOTE}/site/index.html?ecran=scene&salut=600000")
+                page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene&salut=600000")
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
                 page.click("#parler")
                 page.wait_for_function("document.querySelectorAll('#questions button').length === 4", timeout=5000)
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
                 assert "invités" in message, f"message buste : {message!r}"
                 notes.append("buste : 4 réponses")
                 for oeuvre in TABLEAUX:
-                    page.goto(f"{HOTE}/site/index.html?ecran={oeuvre}&salut=600000")
+                    page.goto(f"{HOTE}/site/index.html?langue=fr&ecran={oeuvre}&salut=600000")
                     page.wait_for_function("window.__tableau && document.getElementById('t-image').naturalWidth > 0",
                                            timeout=30000)
                     page.click("#parler")

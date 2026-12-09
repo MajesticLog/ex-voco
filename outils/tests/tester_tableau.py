@@ -75,6 +75,9 @@ async def conversation(page):
         await page.send(json.dumps({"type": "erreur", "message": "œuvre inconnue"}))
         return
     await page.send(json.dumps({"type": "pret"}))
+    if ERREUR_UNMUTE:  # erreur d'Unmute en cours de conversation : le vrai relais n'envoie plus le texte brut
+        await asyncio.sleep(0.5)
+        await page.send(json.dumps({"type": "erreur"}))
 
     async def ecouter():  # le son du micro : ignoré
         async for _ in page:
@@ -92,6 +95,9 @@ async def conversation(page):
     await asyncio.wait(taches, return_when=asyncio.FIRST_COMPLETED)
     for t in taches:
         t.cancel()
+
+
+ERREUR_UNMUTE = []  # non vide : le faux relais envoie une erreur après « pret »
 
 
 def relais():
@@ -133,9 +139,9 @@ with sync_playwright() as pw:
             ok, notes = True, []
             try:
                 # Accueil : médaillon de Charles VII.
-                page.goto(f"{HOTE}/site/index.html?{R}")
+                page.goto(f"{HOTE}/site/index.html?langue=fr&{R}")
                 page.wait_for_selector("#o-charles7", state="visible", timeout=10000)
-                assert "Des œuvres d'art" in page.inner_text(".devise") and "Unmute" in page.inner_text(".pied"), "sous-titre"
+                assert "Des œuvres d'art" in page.inner_text(".devise") and "Unmute" in page.inner_text(".recherche"), "sous-titre"
                 assert "projection mapping" in page.inner_text("#c-tech").lower(), "mention projection mapping"
                 assert "médical" not in page.inner_text("#accueil"), "mention médicale sur l'accueil"
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_accueil.png"))
@@ -188,6 +194,15 @@ with sync_playwright() as pw:
                 page.wait_for_timeout(300)
                 assert not page.evaluate("window.__tableau.conv.actif") and page.inner_text("#parler") == "Parler", "arrêt"
                 notes.append("arrêt")
+                # Bug du 2026-12-09 : « À propos » ouvert sur un tableau, puis retour : le volet doit se fermer.
+                page.click("#b-apropos")
+                page.wait_for_function("document.getElementById('apropos').classList.contains('ouvert')", timeout=3000)
+                page.click("#retour")
+                assert page.is_visible("#accueil"), "retour à l'accueil"
+                assert not page.evaluate("document.getElementById('apropos').classList.contains('ouvert')"), "« À propos » resté ouvert"
+                assert page.get_attribute("#b-apropos", "aria-expanded") == "false", "aria-expanded du bouton « À propos »"
+                ouvrir(page, "#o-charles7")
+                notes.append("« À propos » fermé au retour")
                 # Les autres tableaux : même vue, leur image, leur visage, leur nom envoyé au relais.
                 for o, peintre in (("pisanello", "Pisanello"), ("fayoum_homme", "Fayoum, homme"), ("fayoum_femme", "manteau bleu")):
                     page.click("#retour")
@@ -235,19 +250,20 @@ with sync_playwright() as pw:
                 page.click("#parler")
                 page.wait_for_timeout(500)  # laisser la conversation se fermer avant de changer de page
                 notes.append("buste : relais « buste », visage animé")
-                # Anglais.
+                # Anglais, langue par défaut depuis le 2026-12-09 (adresse sans « langue= »).
                 n = len(recus)
-                page.goto(f"{HOTE}/site/index.html?langue=en&ecran=charles7&{R}")
+                page.goto(f"{HOTE}/site/index.html?ecran=charles7&{R}")
                 page.wait_for_selector("#tableau", state="visible", timeout=10000)
                 assert "King of France" in page.inner_text("#t-legende") and page.inner_text("#parler") == "Talk", "anglais"
+                assert page.evaluate("document.documentElement.lang") == "en", "anglais par défaut"
                 page.click("#parler")
                 page.wait_for_function(f"({compter})('pret') > 0", timeout=20000, polling=100)
                 assert recus[n].get("langue") == "en" and recus[n].get("oeuvre") == "charles7", f"début reçu : {recus[n]}"
                 page.click("#parler")
                 page.wait_for_timeout(500)
-                notes.append("anglais")
+                notes.append("anglais par défaut")
                 # Salut du tableau : ouvert depuis l'accueil (geste du visiteur), délai réduit.
-                page.goto(f"{HOTE}/site/index.html?salut=1500&{R}")
+                page.goto(f"{HOTE}/site/index.html?langue=fr&salut=1500&{R}")
                 ouvrir(page, "#o-charles7")
                 page.wait_for_function("window.__tableau.salue && !window.__tableau.visage.paused && "
                                        "!window.__tableau.visage.muted && window.__tableau.visage.currentTime > 0.5 && "
@@ -261,7 +277,7 @@ with sync_playwright() as pw:
                 assert not page.evaluate("window.__tableau.salue") and page.evaluate("window.__tableau.visage.paused"),                     "salut rejoué"
                 notes.append("salut du tableau, une fois")
                 # « Parler » avant le délai : pas de salut.
-                page.goto(f"{HOTE}/site/index.html?salut=1500&{R}")
+                page.goto(f"{HOTE}/site/index.html?langue=fr&salut=1500&{R}")
                 ouvrir(page, "#o-charles7")
                 page.click("#parler")
                 page.wait_for_timeout(2500)
@@ -270,7 +286,7 @@ with sync_playwright() as pw:
                 page.wait_for_timeout(500)
                 notes.append("pas de salut après « Parler »")
                 # Salut du buste, coupé par « Parler ».
-                page.goto(f"{HOTE}/site/index.html?salut=1500&{R}")
+                page.goto(f"{HOTE}/site/index.html?langue=fr&salut=1500&{R}")
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
                 ouvrir(page, "#buste")
                 page.wait_for_function("window.__video.src.includes('salut_fr') && !window.__video.paused && "
@@ -282,13 +298,29 @@ with sync_playwright() as pw:
                 page.wait_for_timeout(500)
                 notes.append("salut du buste, coupé par « Parler »")
                 # Lien direct vers la scène (bug du 2026-12-07 : le salut ne partait pas).
-                page.goto(f"{HOTE}/site/index.html?ecran=scene&salut=1500&{R}")
+                page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene&salut=1500&{R}")
                 page.wait_for_function("window.__video && window.__video.src.includes('salut_fr') && "
                                        "!window.__video.paused && window.__video.currentTime > 0.3", timeout=120000, polling=100)
                 page.goto("about:blank")
                 notes.append("salut du buste par lien direct")
+                # Erreur d'Unmute pendant la conversation (2026-12-09) : message de la page, pas le texte d'Unmute.
+                ERREUR_UNMUTE.append(1)
+                try:
+                    page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=charles7&{R}")
+                    page.wait_for_selector("#tableau", state="visible", timeout=10000)
+                    page.click("#parler")
+                    page.wait_for_function("document.getElementById('etat-direct').textContent.includes('incident')",
+                                           timeout=10000, polling=100)
+                    texte = page.inner_text("#etat-direct")
+                    assert "Complain" not in texte and "Kyutai" not in texte, f"message d'erreur : {texte}"
+                    page.click("#parler")  # arrêter avant de quitter (Firefox signale sinon « Navigated away »)
+                    page.wait_for_timeout(500)
+                finally:
+                    ERREUR_UNMUTE.clear()
+                    page.goto("about:blank")
+                notes.append("erreur d'Unmute : message de la page")
                 # Relais injoignable.
-                page.goto(f"{HOTE}/site/index.html?ecran=charles7&relais={INJOIGNABLE}")
+                page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=charles7&relais={INJOIGNABLE}")
                 page.wait_for_selector("#tableau", state="visible", timeout=10000)
                 page.click("#parler")
                 page.wait_for_function("document.getElementById('etat-direct').textContent.includes('indisponible')",

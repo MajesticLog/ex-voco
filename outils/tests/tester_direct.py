@@ -64,7 +64,7 @@ with sync_playwright() as pw:
             erreurs = []
             page.on("console", lambda m: erreurs.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: erreurs.append(str(e)))
-            page.goto(f"{HOTE}/site/index.html?cle={CLE}")
+            page.goto(f"{HOTE}/site/index.html?langue=fr&cle={CLE}")
             page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
             ok, notes = True, []
             try:
@@ -101,7 +101,7 @@ with sync_playwright() as pw:
                 ok = boutons == 0 and not actif and page.inner_text("#parler") == "Parler"
                 notes.append(f"terminé, {boutons} boutons")
                 # Secours : relais injoignable -> réponses enregistrées.
-                page.goto(f"{HOTE}/site/index.html?ecran=scene&relais={INJOIGNABLE}")
+                page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene&relais={INJOIGNABLE}")
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
                 page.click("#parler")
                 page.wait_for_function("document.querySelectorAll('#questions button').length === 4", timeout=10000, polling=100)

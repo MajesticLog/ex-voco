@@ -30,7 +30,7 @@ def servir(route):
 
 
 sortie = Path(sys.argv[1])
-page_url = f"{HOTE}/{sys.argv[2] if len(sys.argv) > 2 else 'site/index.html?questions=1&ecran=scene'}"  # questions : secours seulement
+page_url = f"{HOTE}/{sys.argv[2] if len(sys.argv) > 2 else 'site/index.html?langue=fr&questions=1&ecran=scene'}"  # questions : secours seulement
 sortie.mkdir(parents=True, exist_ok=True)
 echecs = 0
 with sync_playwright() as pw:

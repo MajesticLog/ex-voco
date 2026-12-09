@@ -25,6 +25,7 @@ browsers.
 | Pisanello: blending impossible | The face detector does not find a profile | Crop, placement and mask made by hand (Krita) |
 | The caption covered the questions and the transcript (mostly on phones, Fayum man) | Space under the painting fixed in pixels, sized for the "Talk" button only; three-line caption | Space measured from the real height of the bottom of the screen; caption cut to painter, title, date |
 | "The work is listening / speaking" slipped under the caption | Overlap | Messages removed (not needed) |
+| The "About" panel stayed open after going back to the home screen (2026-12-09) | Only its own button closed it; changing screens did not | Closed on every screen change; checked in the paintings test |
 
 ## Live conversation
 
@@ -38,6 +39,7 @@ browsers.
 | Subtitles without spaces | Unmute sends text word by word | Spaces restored |
 | "Conversation unavailable" during tests | SSH tunnels dropped (sleep, network) | Keep-alive tunnels; then hosting without a tunnel (Tailscale Funnel) |
 | With two visitors, the 2nd conversation was cut at once ("Too many people are connected to service 'stt'") | Unmute's speech recognition set to a single slot | Raised to 2 slots (+0.1 GB of GPU memory); the relay cleanly refuses a 3rd ("The works are already talking with other visitors") |
+| On a server error the page showed Unmute's raw text ("Internal server error :( Complain to Kyutai") (2026-12-09) | The relay passed Unmute's error message through | The relay logs it and sends a bare error; the page shows its own translated message ("something went wrong, please try again in a moment") |
 
 ## Production and tools
 
