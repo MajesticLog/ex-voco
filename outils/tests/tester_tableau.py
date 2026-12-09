@@ -256,6 +256,12 @@ with sync_playwright() as pw:
                 page.wait_for_selector("#tableau", state="visible", timeout=10000)
                 assert "King of France" in page.inner_text("#t-legende") and page.inner_text("#parler") == "Talk", "anglais"
                 assert page.evaluate("document.documentElement.lang") == "en", "anglais par défaut"
+                # « À propos » traduit (2026-12-09) : la version anglaise seule est visible.
+                page.click("#b-apropos")
+                page.wait_for_function("document.getElementById('apropos').classList.contains('ouvert')", timeout=3000)
+                texte = page.inner_text("#apropos")
+                assert "open-science AI research lab" in texte and "Credits" in texte and "Crédits" not in texte, "« À propos » en anglais"
+                page.click("#b-apropos")
                 page.click("#parler")
                 page.wait_for_function(f"({compter})('pret') > 0", timeout=20000, polling=100)
                 assert recus[n].get("langue") == "en" and recus[n].get("oeuvre") == "charles7", f"début reçu : {recus[n]}"
