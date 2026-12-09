@@ -154,7 +154,9 @@ with sync_playwright() as pw:
                 assert ecart < 1.5, f"carré du visage mal placé ({ecart:.1f} px)"
                 assert img["y"] + img["height"] < page.locator("#etat-direct, #parler").last.bounding_box()["y"], \
                     "le tableau passe sous le bouton"
-                assert "Fouquet" in page.inner_text("#t-legende") and "Unmute" in page.inner_text("#t-legende"), "légende"
+                # Légende courte depuis le 2026-12-08 (Zoé) : peintre, titre, date ; musée et modèles dans « À propos ».
+                leg = page.inner_text("#t-legende")
+                assert "Fouquet" in leg and "Unmute" not in leg and "Louvre" not in leg, f"légende : {leg}"
                 # Mise en page : cadre au trait sous les boutons du haut et dans l'écran ; légende au-dessus de l'état.
                 cadre = page.locator(".cadre-trait").bounding_box()
                 leg = page.locator("#t-legende").bounding_box()
@@ -187,7 +189,7 @@ with sync_playwright() as pw:
                 assert not page.evaluate("window.__tableau.conv.actif") and page.inner_text("#parler") == "Parler", "arrêt"
                 notes.append("arrêt")
                 # Les autres tableaux : même vue, leur image, leur visage, leur nom envoyé au relais.
-                for o, peintre in (("mostaert", "Mostaert"), ("pisanello", "Pisanello"), ("fayoum_homme", "Brooklyn"), ("fayoum_femme", "Metropolitan")):
+                for o, peintre in (("pisanello", "Pisanello"), ("fayoum_homme", "Fayoum, homme"), ("fayoum_femme", "manteau bleu")):
                     page.click("#retour")
                     assert page.evaluate(f"getComputedStyle(document.querySelector('#o-{o} svg')).display") != "none"
                     ouvrir(page, f"#o-{o}")
@@ -291,8 +293,10 @@ with sync_playwright() as pw:
                 page.click("#parler")
                 page.wait_for_function("document.getElementById('etat-direct').textContent.includes('indisponible')",
                                        timeout=10000, polling=100)
-                assert page.is_hidden("#questions") and page.inner_text("#parler") == "Parler", "secours"
-                notes.append("relais absent : message")
+                # Depuis le 2026-12-08, les tableaux ont des réponses enregistrées : 2 questions en secours.
+                n_questions = page.evaluate("document.querySelectorAll('#questions button').length")
+                assert n_questions == 2 and page.inner_text("#parler") == "Parler", f"secours : {n_questions} questions"
+                notes.append("relais absent : message, 2 questions")
             except Exception as e:
                 ok = False
                 notes.append(f"ÉCHEC : {(str(e).splitlines() or [repr(e)])[0]} ({e.__traceback__.tb_lineno})")

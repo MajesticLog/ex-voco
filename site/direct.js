@@ -7,16 +7,32 @@
 // creerConversation({ relais, oeuvre, langue, etat, textes, avant, apres }) :
 //   relais : adresse WebSocket du relais ; oeuvre, langue : fonctions qui donnent le nom de l'œuvre et la langue ;
 //   etat(cle, detail) : affiche l'état (clé de texte de l'interface ; null : rien à afficher) ; textes : clés des messages de secours
-//   { micro, indisponible, occupe } ; avant() : appelé au début ; apres(effacer) : appelé à la fin.
+//   { micro, indisponible, occupe, sansCle } ; sansCle() : vrai si la conversation est réservée (pas de clé) ; avant() : appelé au début ; apres(effacer) : appelé à la fin.
 // L'objet rendu garde l'état (actif, pret, secours, sources, journal : lus par les tests).
-// Adresse du relais : ?relais= si donnée ; sinon le tunnel (ws://localhost:8765) quand la page est servie en local,
-// le relais en ligne sinon. La clé d'accès vient de l'adresse de la page (?cle=…) : elle n'est jamais dans le code.
-window.RELAIS_EN_LIGNE = "wss://51-159-143-186.sslip.io/relais";
+// Adresse du relais : ?relais= si donnée ; sinon le tunnel (ws://localhost:8765) quand la page est servie en local ;
+// servie par la machine elle-même (Tailscale Funnel, *.ts.net), le relais de la même adresse ; sinon (Space) le relais
+// en ligne. La clé d'accès vient de l'adresse de la page (?cle=…) : elle n'est jamais dans le code.
+window.RELAIS_EN_LIGNE = "wss://ex-voco.tailabaf03.ts.net/relais";
+// Sans clé, sur le site en ligne, la conversation est réservée aux invités : on n'ouvre ni le micro ni le relais,
+// les réponses enregistrées s'affichent tout de suite (choix de Zoé, 2026-12-08).
+window.sansCle = (reglages) =>
+  !["localhost", "127.0.0.1", ""].includes(location.hostname) && !reglages.get("cle") && !reglages.get("relais");
 window.adresseRelais = (reglages) => {
   const locale = ["localhost", "127.0.0.1", ""].includes(location.hostname);
-  const adresse = new URL(reglages.get("relais") ?? (locale ? "ws://localhost:8765" : window.RELAIS_EN_LIGNE));
+  const enLigne = location.hostname.endsWith(".ts.net") ? `wss://${location.host}/relais` : window.RELAIS_EN_LIGNE;
+  const adresse = new URL(reglages.get("relais") ?? (locale ? "ws://localhost:8765" : enLigne));
   if (reglages.get("cle")) adresse.searchParams.set("cle", reglages.get("cle"));
   return adresse.href;
+};
+
+// Mention « visage animé par AURA » (2026-12-08) : pendant les réponses enregistrées et les bonjours, où AURA a calculé
+// le visage à partir de cette voix ; jamais pendant la conversation en direct (boucles, lèvres non synchronisées).
+window.mentionAura = (montrer) => {
+  const e = document.getElementById("mention-aura");
+  if (!e) return;
+  // visibility plutôt que hidden : la ligne garde sa place, le tableau ne saute pas quand la mention apparaît.
+  e.textContent = window.ui.t("mention-aura");
+  e.style.visibility = montrer ? "visible" : "hidden";
 };
 
 window.creerConversation = (options) => {
@@ -51,7 +67,16 @@ window.creerConversation = (options) => {
     c.sources.clear();
     c.prochain = 0;
   }
+  // Astuce « vous pouvez l'interrompre » (Zoé, 2026-12-08) : montrée quand l'œuvre commence à parler, une fois par
+  // conversation ; cachée à la première interruption, à la fin de la première réponse, ou à l'arrêt.
+  function astuce(montrer) {
+    const e = document.getElementById("interrompre");
+    if (!e) return;
+    e.hidden = !montrer;
+    if (montrer) e.textContent = window.ui.t("interrompre");
+  }
   function jouer(octets) {
+    if (!c.astuceVue) { c.astuceVue = true; astuce(true); }
     const pcm = new Int16Array(octets), ctx = c.ctx;
     const tampon = ctx.createBuffer(1, pcm.length, 24000);
     const canal = tampon.getChannelData(0);
@@ -67,6 +92,11 @@ window.creerConversation = (options) => {
   }
 
   c.commencer = async () => {
+    if (options.sansCle?.()) { // conversation réservée : réponses enregistrées, sans demander le micro
+      c.secours = true;
+      etat(options.textes.sansCle);
+      return c.terminer(false);
+    }
     c.actif = true;
     options.avant();
     etat("connexion");
@@ -106,6 +136,9 @@ window.creerConversation = (options) => {
         micro.port.onmessage = (e) => { if (ws.readyState === WebSocket.OPEN) ws.send(e.data); };
       } else if (d.type === "interrompue") {
         couperVoix();
+        astuce(false);
+      } else if (d.type === "fin_reponse") {
+        astuce(false);
       } else if (d.type === "erreur" && d.code) {
         c.motif = d.code; // refus du relais (clé, occupé) : le message vient à la fermeture
       } else if (d.type === "erreur") {
@@ -130,7 +163,9 @@ window.creerConversation = (options) => {
     c.flux?.getTracks().forEach((p) => p.stop());
     couperVoix();
     c.ctx?.close();
-    Object.assign(c, { ws: null, ctx: null, flux: null, analyseur: null, pret: false, parle: false, motif: null });
+    Object.assign(c, { ws: null, ctx: null, flux: null, analyseur: null, pret: false, parle: false, motif: null,
+                       astuceVue: false });
+    astuce(false);
     const e = document.getElementById("entendu");
     if (e) { e.hidden = true; e.textContent = ""; }
     c.compris = ""; c.dernierMot = 0;

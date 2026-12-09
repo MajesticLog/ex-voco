@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ex-Voco</title>
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <!--
   Ex-Voco : des œuvres d'art retrouvent un visage et une voix : le reliquaire en bois polychrome (3D, visage projeté : projection mapping)
   et des tableaux (2D, visage animé dans l'image).
@@ -21,7 +22,7 @@
   animé (vidéos AURA muettes recomposées sur le tableau : outils/tableaux/produire_visages.py), montré tant que la
   voix de l'œuvre a du volume. Même conversation en direct que le buste (direct.js), avec la consigne et la voix
   du tableau (le relais les choisit d'après le nom de l'œuvre).
-  Paramètres d'adresse : langue=en ; ecran=scene (aller directement à la scène, pour les tests), ecran=charles7, ecran=mostaert, ecran=pisanello, ecran=fayoum_homme, ecran=fayoum_femme (vue d'un tableau) ;
+  Paramètres d'adresse : langue=en ; ecran=scene (aller directement à la scène, pour les tests), ecran=charles7, ecran=pisanello, ecran=fayoum_homme, ecran=fayoum_femme (vue d'un tableau) ;
   pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
 -->
 <style>
@@ -65,6 +66,7 @@
   #accueil { overflow-y: auto; text-align: center; display: flex; flex-direction: column; padding: calc(var(--liseré) + 44px) 22px calc(var(--liseré) + 24px); }
   #accueil h1 { margin: 0; font: 400 clamp(60px, 8vw, 92px)/0.95 var(--titre); }
   .devise { margin: 10px auto 0; max-width: 26em; font-style: italic; color: var(--encre-douce); }
+  .recherche { margin: 8px auto 0; max-width: 34em; font-size: 0.85em; color: var(--encre-douce); }
   .losanges { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 16px 0; }
   .losanges i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--ocre); }
   .losanges i.plein { width: 13px; height: 13px; background: var(--encre); border: 0; position: relative; }
@@ -127,6 +129,11 @@
                font-size: 0.9em; pointer-events: none; transition: opacity 0.6s; white-space: nowrap; }
   #indice-3d span[aria-hidden] { font-style: normal; font-size: 1.2em; }
   #indice-3d.parti { opacity: 0; }
+  /* Téléphone : l'indice passe sous la rangée de boutons du haut (il était caché dessous, 2026-12-08). */
+  @media (max-width: 600px) { #indice-3d { top: calc(var(--liseré, 0px) + 70px); } }
+  #mention-aura { margin: 0 auto 8px; color: var(--ocre-clair); font-size: 0.75em; letter-spacing: 0.04em;
+                  font-variant: small-caps; text-shadow: 0 1px 4px #000; }
+  #interrompre { margin: -6px auto 12px; color: var(--papier); font-style: italic; font-size: 0.85em; text-shadow: 0 1px 4px #000; }
   #entendu { margin: -6px auto 12px; max-width: 34em; color: var(--papier); opacity: 0.8; font-size: 0.8em; text-shadow: 0 1px 4px #000; }
   #etat-direct { margin: 0 0 12px; color: var(--papier); font-style: italic; text-shadow: 0 1px 4px #000; }
   #parler { background: var(--papier); border: 1px solid var(--encre); outline: 1px solid var(--papier); outline-offset: 3px;
@@ -137,14 +144,12 @@
 
   /* Vue d'un tableau : le tableau entier, éclairé sur un mur sombre ; le visage animé posé dessus. */
   #tableau { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 42%, #3b322a, #15120f 72%);
-             padding: calc(var(--liseré) + 80px) calc(var(--liseré) + 40px) calc(var(--liseré) + 260px); }
+             padding: calc(var(--liseré) + 80px) calc(var(--liseré) + 40px) calc(var(--liseré) + var(--reserve, 260px)); }
+  /* --reserve : place sous le tableau (légende, questions, messages, « Parler »), mesurée par la page (2026-12-08) :
+     le tableau rapetisse au lieu d'être recouvert quand le bas de l'écran grandit. */
   .panneau { position: relative; aspect-ratio: var(--ratio, 0.82);
-             width: min(100%, calc((100dvh - 2 * var(--liseré) - 340px) * var(--ratio, 0.82)));
+             width: min(100%, calc((100dvh - 2 * var(--liseré) - 80px - var(--reserve, 260px)) * var(--ratio, 0.82)));
              box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75); }
-  @media (max-width: 600px) { /* téléphone : la place d'avant suffit */
-    #tableau { padding-bottom: calc(var(--liseré) + 190px); }
-    .panneau { width: min(100%, calc((100dvh - 2 * var(--liseré) - 270px) * var(--ratio, 0.82))); }
-  }
   .panneau img { display: block; width: 100%; height: 100%; }
   /* Le carré du visage : invisible au repos ; bord adouci, pour que la jointure avec l'image ne se voie pas. */
   .panneau video { position: absolute; aspect-ratio: 1; opacity: 0; transition: opacity 0.12s; pointer-events: none;
@@ -203,6 +208,7 @@
 <section id="accueil" class="ecran papier">
   <h1>Ex-Voco</h1>
   <p class="devise" data-t="devise">Des œuvres d'art prennent la parole. Parlez-leur pour découvrir leur histoire.</p>
+  <p class="recherche" data-t="recherche">AURA (Kyutai) anime un visage à partir d'une voix seule ; Unmute (Kyutai) permet de converser à voix haute et de couper la parole à l'œuvre à tout moment.</p>
   <div class="losanges" aria-hidden="true"><i class="trait"></i><i></i><i class="plein"></i><i></i><i class="trait"></i></div>
   <p class="question capitales" data-t="question">À qui voulez-vous parler ?</p>
   <!-- Carrousel : une œuvre au centre, en grand ; un clic sur une voisine la ramène au centre, un clic sur celle du
@@ -212,7 +218,6 @@
     <div class="piste" id="piste">
       <button class="medaillon" id="buste" data-tech="tech-3d" data-modeles="modeles-3d"><svg data-lobes="4" data-image="images/vignette_buste.jpg" aria-hidden="true"></svg><span class="nom" data-t="buste">Reliquaire en bois polychrome</span><span class="info" data-t="buste-info">XV<sup>e</sup> siècle</span></button>
       <button class="medaillon" id="o-charles7" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_charles7.jpg" aria-hidden="true"></svg><span class="nom" data-t="charles7">Charles&nbsp;VII</span><span class="info" data-t="charles7-info">par Jean Fouquet, XV<sup>e</sup> siècle</span></button>
-      <button class="medaillon" id="o-mostaert" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_mostaert.jpg" aria-hidden="true"></svg><span class="nom" data-t="mostaert">Un homme africain</span><span class="info" data-t="mostaert-info">par Jan Mostaert, XVI<sup>e</sup> siècle</span></button>
       <button class="medaillon" id="o-pisanello" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_pisanello.jpg" aria-hidden="true"></svg><span class="nom" data-t="pisanello">Une princesse d'Este</span><span class="info" data-t="pisanello-info">par Pisanello, XV<sup>e</sup> siècle</span></button>
       <button class="medaillon" id="o-fayoum_homme" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_fayoum_homme.jpg" aria-hidden="true"></svg><span class="nom" data-t="fayoum_homme">Homme du Fayoum</span><span class="info" data-t="fayoum_homme-info">Égypte romaine, vers 110-140</span></button>
       <button class="medaillon" id="o-fayoum_femme" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_fayoum_femme.jpg" aria-hidden="true"></svg><span class="nom" data-t="fayoum_femme">Femme du Fayoum</span><span class="info" data-t="fayoum_femme-info">Égypte romaine, 54-68</span></button>
@@ -258,9 +263,11 @@
   <!-- Indice 3D : sur la scène du buste seulement ; disparaît dès que le visiteur a fait tourner le buste. -->
   <p id="indice-3d" hidden><span aria-hidden="true">⟲</span> <span data-t="indice-3d">Glissez pour tourner autour du buste</span></p>
   <div id="bas">
+    <p id="mention-aura" style="visibility: hidden">&nbsp;</p>
     <nav id="questions" hidden aria-label="Réponses enregistrées"></nav>
     <p id="etat-direct" hidden aria-live="polite"></p>
     <p id="entendu" hidden title="Ce que l'œuvre a compris"></p>
+    <p id="interrompre" hidden></p>
     <button id="parler" class="capitales">Parler</button>
   </div>
 </div>
@@ -285,14 +292,6 @@
   </ul>
   <p class="note">Source : <a href="https://collections.louvre.fr/ark:/53355/cl010064847">notice du musée du Louvre</a>.
      Le tableau parle en tant que portrait, jamais à la place du roi.</p>
-  <h3 class="capitales">Le portrait d'un homme africain</h3>
-  <ul>
-    <li>Portrait d'un homme africain (Christophle le More ?), par Jan Jansz Mostaert ; huile sur bois de chêne, 30,8 × 21,2 cm.</li>
-    <li>Vers 1525-1530. Le nom de l'homme n'est pas établi : « Christophle le More », archer de la garde de Charles Quint, est une hypothèse.</li>
-    <li>Rijksmuseum, Amsterdam, SK-A-4986 ; acheté en 2005 avec le soutien de la Vereniging Rembrandt.</li>
-  </ul>
-  <p class="note">Source : <a href="https://www.rijksmuseum.nl/en/collection/SK-A-4986">notice du Rijksmuseum</a>.
-     Le tableau parle en tant que portrait, jamais à la place de l'homme représenté.</p>
   <h3 class="capitales">Le portrait d'une princesse d'Este</h3>
   <ul>
     <li>Portrait d'une princesse de la Maison d'Este, par Pisanello ; huile sur bois de peuplier, 43 × 30 cm.</li>
@@ -321,9 +320,11 @@
   <p>Deux traitements différents. Le reliquaire est un objet en relief : son visage peint reconstitué, puis animé,
      est projeté sur la sculpture en 3D, comme par un vidéoprojecteur (projection mapping). Un tableau est déjà une
      image : son visage est animé dans l'image elle-même.</p>
-  <p>Le visage animé de chaque portrait est produit par AURA à partir de l'image du tableau : les vrais tableaux ne
-     bougent pas, et les mouvements des lèvres ne suivent pas les mots exacts. AURA anime aussi un visage de profil
-     (Pisanello) : l'animation y a été replacée à la main dans le tableau.</p>
+  <p>Le visage animé de chaque œuvre est produit par AURA à partir de son image : les vrais tableaux ne bougent pas.</p>
+  <p>Les réponses enregistrées sont animées par AURA, synchronisées sur la voix. En conversation libre, AURA
+     demanderait un GPU H100 pour suivre en temps réel ; sur la carte utilisée ici, l'animation du visage est une
+     boucle, et les lèvres ne suivent donc pas les mots.</p>
+  <p>AURA anime aussi un visage de profil (Pisanello) : l'animation y a été replacée à la main dans le tableau.</p>
   <h3 class="capitales">Les modèles de Kyutai</h3>
   <ul>
     <li><b>Unmute</b> : la conversation à voix haute, qu'on peut interrompre. Reconnaissance et synthèse vocales de
@@ -337,19 +338,18 @@
   <h3 class="capitales">Crédits</h3>
   <ul>
     <li>Scan 3D du buste : The Hunt Museum, CC0.</li>
-    <li>Image du portrait de Charles VII : Wikimedia Commons (KarlVII.jpg), reproduction d'une œuvre du domaine public.</li>
-    <li>Image du portrait d'un homme africain : Rijksmuseum, domaine public (via Wikimedia Commons).</li>
-    <li>Image du portrait d'une princesse d'Este : Wikimedia Commons (Pisanello 016.jpg, The Yorck Project),
+    <li>Portrait de Charles VII (musée du Louvre) : image Wikimedia Commons (KarlVII.jpg), reproduction d'une œuvre du domaine public.</li>
+    <li>Portrait d'une princesse d'Este (musée du Louvre) : image Wikimedia Commons (Pisanello 016.jpg, The Yorck Project),
         reproduction d'une œuvre du domaine public.</li>
-    <li>Image de l'homme du Fayoum : photo de Sailko (Wikimedia Commons), CC BY-SA 3.0 ; l'image recadrée, la vignette
+    <li>Portrait du Fayoum, homme (Brooklyn Museum, New York) : photo de Sailko (Wikimedia Commons), CC BY-SA 3.0 ; l'image recadrée, la vignette
         et les vidéos qui en dérivent sont diffusées sous la même licence.</li>
-    <li>Image de la femme du Fayoum : Metropolitan Museum of Art, Open Access, CC0 (via Wikimedia Commons).</li>
-    <li>Voix : voix de Kyutai (kyutai/tts-voices, jeu CML-TTS), CC BY 4.0.</li>
+    <li>Portrait d'une femme au manteau bleu (Metropolitan Museum of Art, New York) : image du musée, Open Access, CC0 (via Wikimedia Commons).</li>
+    <li>Voix : voix de Kyutai (kyutai/tts-voices, jeux CML-TTS en français et VCTK en anglais), CC BY 4.0.</li>
     <li>Chapelle de Santa Fe de Montfred : medieval.cat · Patrimoni 3D, CC BY 4.0 (modifiée).</li>
     <li>Polices : Pirata One, Cormorant Garamond (SIL Open Font License).</li>
     <li>Détail des licences : fichier CREDITS.md du projet.</li>
   </ul>
-  <p class="avertissement">Contenu historique, pas un conseil médical.</p>
+  <p class="avertissement">Contenu à visée historique, généré en partie par IA : il peut contenir des erreurs.</p>
 </aside>
 
 <script>
@@ -361,33 +361,38 @@ window.ui = (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
   // Contour lobé (union de n cercles : 4 = quadrilobe, 3 = trilobe), centré et à la même échelle pour tous
-  // (les trilobes s'alignent). k : échelle autour du centre, pour le double filet.
-  function lobes(n, k = 1, d = 0.4, rr = 0.54) {
+  // (les trilobes s'alignent). retrait : le double filet intérieur garde les mêmes centres, avec des cercles plus petits
+  // (comme le trèfle de Viollet-le-Duc, Dictionnaire raisonné, art. « Trèfle ») : la bande entre les deux filets a la
+  // même largeur partout, au bout des lobes comme dans les creux. (Avant le 2026-12-08 : contour réduit autour du
+  // centre, bande large au bout des lobes et presque nulle dans les creux.)
+  const RETRAIT = 0.094; // même écart qu'avant au bout des lobes : 10 % du rayon extérieur
+  function lobes(n, retrait = 0, d = 0.4, rr = 0.54) {
     const centres = [...Array(n)].map((_, i) => { const a = (-90 + 360 * i / n) * Math.PI / 180; return [d * Math.cos(a), d * Math.sin(a)]; });
     const pts = [];
     for (let i = 0; i < 360; i++) {
       const a = 2 * Math.PI * i / 360, u = [Math.cos(a), Math.sin(a)];
       let t = 0;
-      for (const c of centres) { const b = u[0] * c[0] + u[1] * c[1], q = rr * rr - (c[0] ** 2 + c[1] ** 2) + b * b; if (q >= 0) t = Math.max(t, b + Math.sqrt(q)); }
+      const r = rr - retrait;
+      for (const c of centres) { const b = u[0] * c[0] + u[1] * c[1], q = r * r - (c[0] ** 2 + c[1] ** 2) + b * b; if (q >= 0) t = Math.max(t, b + Math.sqrt(q)); }
       pts.push([u[0] * t, u[1] * t]);
     }
-    const e = d + rr;
-    return "M" + pts.map(([x, y]) => `${(50 + x / e * 48 * k).toFixed(2)} ${(50 + y / e * 48 * k).toFixed(2)}`).join("L") + "Z";
+    const e = d + rr; // une seule échelle (celle du contour extérieur) pour les deux filets
+    return "M" + pts.map(([x, y]) => `${(50 + x / e * 48).toFixed(2)} ${(50 + y / e * 48).toFixed(2)}`).join("L") + "Z";
   }
   let nClip = 0;
   document.querySelectorAll("svg[data-lobes]").forEach((s) => {
     const n = +s.dataset.lobes, id = `lobe${nClip++}`;
     s.setAttribute("viewBox", "0 0 100 100");
-    el(el(el(s, "defs", {}), "clipPath", { id }), "path", { d: lobes(n, 0.9) });
+    el(el(el(s, "defs", {}), "clipPath", { id }), "path", { d: lobes(n, RETRAIT) });
     if (s.dataset.image) el(s, "image", { href: s.dataset.image, width: 100, height: 100, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" });
     else {
-      el(s, "path", { d: lobes(n, 0.9), fill: css("--papier-2") });
+      el(s, "path", { d: lobes(n, RETRAIT), fill: css("--papier-2") });
       const g = el(s, "g", { transform: "translate(50 52)", fill: css("--ocre") }); // petit fleuron
       for (const a of [0, 90, 180, 270]) el(g, "ellipse", { cx: 0, cy: -5, rx: 2.6, ry: 5, transform: `rotate(${a})` });
       el(g, "circle", { r: 1.8, fill: css("--rouge") });
     }
-    el(s, "path", { d: lobes(n, 1), fill: "none", stroke: css("--ocre"), "stroke-width": 0.8, class: "contour" });
-    el(s, "path", { d: lobes(n, 0.9), fill: "none", stroke: css("--encre"), "stroke-width": 0.6 });
+    el(s, "path", { d: lobes(n), fill: "none", stroke: css("--ocre"), "stroke-width": 0.8, class: "contour" });
+    el(s, "path", { d: lobes(n, RETRAIT), fill: "none", stroke: css("--encre"), "stroke-width": 0.6 });
   });
 
   // Liseré : bande de papier, deux rangées de barres décalées à l'encre, filet ocre fin à l'intérieur.
@@ -409,39 +414,39 @@ window.ui = (() => {
 
   // Textes : français dans la page ; anglais ici. Les textes de la conversation servent à la 3D (ui.t).
   const EN = { apropos: "About", devise: "Works of art speak again. Talk to them to discover their story.",
+    recherche: "AURA (Kyutai) animates a face from a voice alone; Unmute (Kyutai) lets you talk out loud with a work and interrupt it at any time.",
     "tech-3d": "3D sculpture · projection mapping", "tech-tableau": "Animated painting",
     "modeles-3d": "Imagined painted face (an artist's view), projected onto the sculpture and animated by AURA · conversation: Unmute",
     "modeles-tableau": "Face animated within the image by AURA · conversation: Unmute", "fayoum_homme-info": "Roman Egypt, c. 110-140", "fayoum_femme-info": "Roman Egypt, 54-68",
     precedente: "Previous work", suivante: "Next work",
     question: "Who would you like to talk to?", buste: "Polychrome wooden reliquary", "buste-info": "15th century",
     charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century", 
-    mostaert: "An African man", "mostaert-info": "by Jan Mostaert, 16th century",
     pisanello: "A princess of the House of Este", "pisanello-info": "by Pisanello, 15th century",
     fayoum_homme: "Man from the Fayum", fayoum_femme: "Woman from the Fayum", eveil: "The reliquary is waking up…", retour: "‹ Works",
     pied: "Kyutai models: AURA (faces), Unmute (conversation) · personal project",
     "indice-3d": "Drag to move around the bust",
+    interrompre: "You can interrupt at any time: just speak.",
+    "mention-aura": "Face animated by AURA, in sync with the voice",
     parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
     erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
     indisponible: "Conversation unavailable for now. Here are some recorded answers.",
-    "micro-seul": "microphone refused.", "indisponible-seul": "Conversation unavailable for now.",
     occupe: "The works are already talking with other visitors. Here are some recorded answers.",
-    "occupe-seul": "The works are already talking with other visitors. Please try again in a moment.",
-    "legende-charles7": "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
-    "legende-mostaert": "Jan Jansz Mostaert, <i>Portrait of an African Man (Christophle le More?)</i>, c. 1525-1530, Rijksmuseum<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
-    "legende-pisanello": "Pisanello, <i>Portrait of a Princess of the House of Este</i>, 1425-1450, musée du Louvre<br>animated face: AURA · voice and conversation: Unmute (Kyutai)",
-    "legende-fayoum_homme": "Unknown painter, <i>Fayum Portrait of a Man</i>, between 110 and 140, Brooklyn Museum<br>photo: Sailko, CC BY-SA 3.0 · animated face: AURA · voice and conversation: Unmute (Kyutai)",
-    "legende-fayoum_femme": "Unknown painter, <i>Panel Painting of a Woman in a Blue Mantle</i>, 54-68, Metropolitan Museum of Art<br>animated face: AURA · voice and conversation: Unmute (Kyutai)" };
+    "sans-cle": "Live conversation is reserved for invited guests. Here are some recorded answers.",
+    "legende-charles7": "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450",
+    "legende-pisanello": "Pisanello, <i>Portrait of a Princess of the House of Este</i>, 1425-1450",
+    "legende-fayoum_homme": "Unknown painter, <i>Fayum Portrait of a Man</i>, between 110 and 140",
+    "legende-fayoum_femme": "Unknown painter, <i>Panel Painting of a Woman in a Blue Mantle</i>, 54-68" };
   const FR = { parler: "Parler", arreter: "Arrêter", connexion: "Connexion…", ecoute: "L'œuvre écoute…", parle: "L'œuvre parle…",
     erreur: "Conversation indisponible : ", micro: "micro refusé. Voici quelques réponses enregistrées.",
     indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées.",
-    "micro-seul": "micro refusé.", "indisponible-seul": "Conversation indisponible pour le moment.",
     occupe: "Les œuvres parlent déjà avec d'autres visiteurs. Voici quelques réponses enregistrées.",
-    "occupe-seul": "Les œuvres parlent déjà avec d'autres visiteurs. Réessayez dans un moment.",
-    "legende-charles7": "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
-    "legende-mostaert": "Jan Jansz Mostaert, <i>Portrait d'un homme africain (Christophle le More ?)</i>, vers 1525-1530, Rijksmuseum<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
-    "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450, musée du Louvre<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)",
-    "legende-fayoum_homme": "Peintre inconnu, <i>Portrait du Fayoum, homme</i>, entre 110 et 140, Brooklyn Museum<br>photo : Sailko, CC BY-SA 3.0 · visage animé : AURA · voix et conversation : Unmute (Kyutai)",
-    "legende-fayoum_femme": "Peintre inconnu, <i>Portrait d'une femme au manteau bleu</i>, 54-68, Metropolitan Museum of Art<br>visage animé : AURA · voix et conversation : Unmute (Kyutai)" };
+    "sans-cle": "La conversation en direct est réservée aux invités. Voici quelques réponses enregistrées.",
+    interrompre: "Vous pouvez lui couper la parole : parlez, simplement.",
+    "mention-aura": "Visage animé par AURA, synchronisé sur la voix",
+    "legende-charles7": "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450",
+    "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450",
+    "legende-fayoum_homme": "Peintre inconnu, <i>Portrait du Fayoum, homme</i>, entre 110 et 140",
+    "legende-fayoum_femme": "Peintre inconnu, <i>Portrait d'une femme au manteau bleu</i>, 54-68" };
   document.querySelectorAll("[data-t]").forEach((e) => (FR[e.dataset.t] = e.innerHTML));
   document.querySelectorAll("[data-t-label]").forEach((e) => (FR[e.dataset.tLabel] = e.getAttribute("aria-label")));
   let langue = r.get("langue") === "en" ? "en" : "fr";
@@ -520,7 +525,7 @@ window.ui = (() => {
   bA.onclick = () => bA.setAttribute("aria-expanded", volet.classList.toggle("ouvert"));
 
   // Écrans : accueil -> (buste) -> chargement si la 3D n'est pas prête -> scène ; accueil -> (tableau) -> tableau.
-  // ui.oeuvre : l'œuvre de l'écran affiché (« buste », « charles7 », « mostaert », « pisanello », « fayoum_homme », « fayoum_femme »), null sur l'accueil.
+  // ui.oeuvre : l'œuvre de l'écran affiché (« buste », « charles7 », « pisanello », « fayoum_homme », « fayoum_femme »), null sur l'accueil.
   let prete = false, attend = false;
   function montrer(nom, oeuvre = nom === "accueil" ? null : "buste") {
     document.getElementById("accueil").hidden = nom !== "accueil";
@@ -548,7 +553,7 @@ window.ui = (() => {
 // visage.json (écrit par outils/tableaux/recomposer.py) donne la place du carré dans l'image : x, y, cote, en pixels
 // de l'image, et la taille de l'image (largeur, hauteur). Les vidéos parle_N sont muettes : la voix vient du direct.
 (() => {
-  const OEUVRES = { charles7: { dossier: "tableaux/charles7/", videos: 3 }, mostaert: { dossier: "tableaux/mostaert/", videos: 3 },
+  const OEUVRES = { charles7: { dossier: "tableaux/charles7/", videos: 3 }, 
                     pisanello: { dossier: "tableaux/pisanello/", videos: 3 },
                     fayoum_homme: { dossier: "tableaux/fayoum_homme/", videos: 3 },
                     fayoum_femme: { dossier: "tableaux/fayoum_femme/", videos: 3 } };
@@ -564,7 +569,7 @@ window.ui = (() => {
   // (vidéo salut_LANGUE, avec sa voix ; outils/tableaux/produire_visages.py). « Parler » ou le retour l'annulent.
   // ?salut=MS change le délai (tests). Sans geste préalable du visiteur (lien direct), le navigateur peut refuser le son :
   // le salut est alors simplement sauté.
-  const DELAI_SALUT = Number(r.get("salut") ?? 10000);
+  const DELAI_SALUT = Number(r.get("salut") ?? 800); // « Bonjour ! » dès l'arrivée (Zoé, 2026-12-08 ; avant : 10 s)
   let minuteurSalut = null, salue = false;
   function annulerSalut() {
     clearTimeout(minuteurSalut); minuteurSalut = null;
@@ -573,6 +578,7 @@ window.ui = (() => {
   function saluer() {
     minuteurSalut = null;
     if (conv.actif || ui.ecran !== "tableau" || ui.oeuvre !== nom) return;
+    if (!img.complete) { minuteurSalut = setTimeout(saluer, 200); return; } // attendre l'image du tableau
     salue = true;
     visage.muted = false; visage.loop = false;
     visage.src = `${OEUVRES[nom].dossier}salut_${ui.langue}.${EXTENSION}`;
@@ -594,22 +600,53 @@ window.ui = (() => {
     ui.montrer("tableau", oeuvre);
     minuteurSalut = setTimeout(saluer, DELAI_SALUT);
   }
+  // Réponses enregistrées (contenu/reponses_tableaux.md) : seulement en secours (pas de clé, relais injoignable ou
+  // occupé, micro refusé), ou avec ?questions=1 (tests). Vidéo reponse_QUESTION_LANGUE, avec la voix, sur le visage.
+  const QUESTIONS = { fr: [["qui", "Qui es-tu ?"], ["fait", "Comment as-tu été peint ?"]],
+                      en: [["qui", "Who are you?"], ["fait", "How were you made?"]] };
+  let reponse = false;
+  function finirReponse() {
+    if (!reponse) return;
+    reponse = false; taire(); visage.muted = true; visage.loop = true;
+    for (const b of menu.children) b.classList.remove("en-cours");
+  }
+  function afficherQuestions() {
+    menu.replaceChildren();
+    if (!conv.actif && (conv.secours || r.get("questions") === "1")) for (const [id, texte] of QUESTIONS[ui.langue]) {
+      const b = document.createElement("button");
+      b.className = "filet";
+      b.textContent = texte;
+      b.dataset.id = `${id}_${ui.langue}`;
+      b.addEventListener("click", () => { // un geste du visiteur : le son peut partir ; une autre question interrompt
+        annulerSalut();
+        reponse = true;
+        visage.muted = false; visage.loop = false;
+        visage.src = `${OEUVRES[nom].dossier}reponse_${b.dataset.id}.${EXTENSION}`;
+        visage.play().catch(() => finirReponse());
+        for (const autre of menu.children) autre.classList.toggle("en-cours", autre === b);
+      });
+      menu.appendChild(b);
+    }
+    menu.hidden = menu.children.length === 0;
+  }
   function rafraichir() {
     if (ui.ecran !== "tableau") return;
-    menu.replaceChildren(); menu.hidden = true; // pas de réponses enregistrées pour les tableaux
+    finirReponse();
+    afficherQuestions();
     parler.textContent = ui.t(conv.actif ? "arreter" : "parler");
     parler.classList.toggle("en-cours", conv.actif);
     legende.innerHTML = ui.t(`legende-${nom}`);
     img.alt = ui.t(nom);
   }
-  function taire() { visage.pause(); visage.classList.remove("parle"); }
+  function taire() { visage.pause(); visage.classList.remove("parle"); mentionAura(false); }
 
   const conv = creerConversation({
     relais: RELAIS, oeuvre: () => nom, langue: () => ui.langue,
     etat: (cle, detail = "") => { etatDirect.hidden = !cle; etatDirect.textContent = cle ? ui.t(cle) + detail : ""; },
-    textes: { micro: "micro-seul", indisponible: "indisponible-seul", occupe: "occupe-seul" },
+    textes: { micro: "micro", indisponible: "indisponible", occupe: "occupe", sansCle: "sans-cle" },
+    sansCle: () => sansCle(r),
     avant: () => {
-      annulerSalut();
+      annulerSalut(); finirReponse();
       // Une des vidéos, tirée au sort pour cette conversation : les lèvres bougent sans suivre les mots exacts.
       const n = 1 + Math.floor(Math.random() * OEUVRES[nom].videos);
       visage.src = `${OEUVRES[nom].dossier}parle_${n}.${EXTENSION}`;
@@ -617,11 +654,22 @@ window.ui = (() => {
     },
     apres: (effacer) => { taire(); if (effacer) etatDirect.hidden = true; rafraichir(); },
   });
-  window.__tableau = { conv, visage, get salue() { return salue; } }; // pour les tests (outils/tests/tester_tableau.py)
+  // Place réservée sous le tableau = légende + bas de l'écran (questions, messages, « Parler »), mesurés.
+  const bas = document.getElementById("bas");
+  function reserver() {
+    const r = 34 + legende.offsetHeight + 36 + bas.offsetHeight + 24; // 36 : écart entre légende et bas de l'écran
+    document.getElementById("tableau").style.setProperty("--reserve", `${Math.ceil(r)}px`);
+  }
+  new ResizeObserver(reserver).observe(bas);
+  new ResizeObserver(reserver).observe(legende);
+  window.__tableau = { conv, visage, get salue() { return salue; }, get reponse() { return reponse; } }; // pour les tests (outils/tests/tester_tableau.py)
 
   // Visage : montré seulement une fois la lecture partie (pas d'image noire), caché dès que la voix se tait.
-  visage.addEventListener("playing", () => { if (salue || conv.parle || conv.mesurer()) visage.classList.add("parle"); });
-  visage.addEventListener("ended", () => { if (salue) annulerSalut(); });
+  visage.addEventListener("playing", () => {
+    if (salue || reponse || conv.parle || conv.mesurer()) visage.classList.add("parle");
+    mentionAura(salue || reponse); // bonjour ou réponse enregistrée : AURA synchronisé sur cette voix
+  });
+  visage.addEventListener("ended", () => { if (salue) annulerSalut(); if (reponse) finirReponse(); });
   function boucle() {
     requestAnimationFrame(boucle);
     if (!conv.actif || ui.ecran !== "tableau") return;
@@ -638,7 +686,7 @@ window.ui = (() => {
   for (const o in OEUVRES) document.getElementById(`o-${o}`).onclick = () => ouvrir(o);
   ui.surLangue(rafraichir);
   ui.surEcran(rafraichir);
-  ui.surRetour(() => { annulerSalut(); if (conv.actif) conv.terminer(); taire(); });
+  ui.surRetour(() => { annulerSalut(); finirReponse(); if (conv.actif) conv.terminer(); taire(); });
   if (OEUVRES[r.get("ecran")]) ouvrir(r.get("ecran"));
 })();
 </script>
@@ -769,9 +817,10 @@ const GAIN = +(reglages.get("gain") ?? 4);
 const INTENSITE = +(reglages.get("intensite") ?? 0.8); // force du projecteur (?intensite= pour les essais)
 // Masque (décision de Zoé, 2026-12-07) : seulement sourcils, yeux, nez et bouche (masque_centre.png,
 // outils/projection/masque_centre.py) ; oreilles, menton, cou, cheveux et vêtement gardent la polychromie d'origine.
-// ?masque=ovale : ancien masque (tout l'ovale du visage). ?debord= : part de lumière hors du masque (0 par défaut ;
+// ?masque=centre : ce masque-là ; par défaut, tout l'ovale du visage (voir plus bas). ?debord= : part de lumière hors du masque (0 par défaut ;
 // 0,25 avant le 2026-12-07, qui colorait la calotte et le vêtement).
-const MASQUE = reglages.get("masque") === "ovale" ? "projection/masque_ovale.png" : "projection/masque_centre.png";
+// Retour au masque ovale (décision de Zoé, 2026-12-08 : rendu meilleur, le menton est projeté) ; ?masque=centre pour l'autre.
+const MASQUE = reglages.get("masque") === "centre" ? "projection/masque_centre.png" : "projection/masque_ovale.png";
 const DEBORD = +(reglages.get("debord") ?? 0);
 let animerVisageDirect = () => {}; // conversation en direct : remplacée plus bas, appelée à chaque image
 if (PROJECTION) {
@@ -793,6 +842,10 @@ if (PROJECTION) {
   };
   const EXTENSION = document.createElement("video").canPlayType('video/webm; codecs="vp9, opus"') ? "webm" : "mp4";
   const video = document.createElement("video");
+  // Vidéo demandée en mode CORS : sur le Space, les vidéos viennent d'un autre domaine (stockage LFS/xet) ; sans cet
+  // attribut, le navigateur refuse d'en faire une texture 3D (SecurityError, bug du 2026-12-08 : projection mal placée,
+  // sans masque, perdue à chaque question). Sans effet quand la vidéo vient du même domaine.
+  video.crossOrigin = "anonymous";
   video.playsInline = true;
   video.preload = "auto";
   const textureVideo = new THREE.VideoTexture(video);
@@ -830,7 +883,8 @@ if (PROJECTION) {
   const direct = creerConversation({
     relais: RELAIS, oeuvre: () => "buste", langue: () => ui.langue,
     etat: (cle, detail = "") => { etatDirect.hidden = !cle; etatDirect.textContent = cle ? ui.t(cle) + detail : ""; },
-    textes: { micro: "micro", indisponible: "indisponible", occupe: "occupe" },
+    textes: { micro: "micro", indisponible: "indisponible", occupe: "occupe", sansCle: "sans-cle" },
+    sansCle: () => sansCle(reglages),
     avant: () => { video.pause(); finir(); afficherQuestions(); },
     apres: (effacer) => {
       video.loop = false; video.muted = false; video.pause(); finir();
@@ -839,16 +893,17 @@ if (PROJECTION) {
     },
   });
   window.__direct = direct; // pour les tests (outils/tests/tester_direct.py)
-  // Salut : 10 s après l'arrivée sur la scène, si le visiteur n'a cliqué ni sur « Parler » ni sur une question, le
+  // Salut : dès l'arrivée sur la scène (« Bonjour ! », 2026-12-08), si le visiteur n'a cliqué ni sur « Parler » ni sur une question, le
   // reliquaire le salue une fois par visite (projection/salut_LANGUE, contenu/reponses.md). ?salut=MS : délai (tests).
   // Son refusé par le navigateur (pas de geste du visiteur) : salut sauté.
-  const DELAI_SALUT = Number(reglages.get("salut") ?? 10000);
+  const DELAI_SALUT = Number(reglages.get("salut") ?? 800); // « Bonjour ! » dès l'arrivée (Zoé, 2026-12-08 ; avant : 10 s)
   let minuteurSalut = null, visite = false;
   function annulerSalut() { clearTimeout(minuteurSalut); minuteurSalut = null; }
   function preparerSalut() {
     if (ui.ecran === "scene" && !visite) {
       visite = true;
-      minuteurSalut = setTimeout(() => {
+      minuteurSalut = setTimeout(function saluer() {
+        if (!window.__pret) { minuteurSalut = setTimeout(saluer, 200); return; } // attendre le buste en 3D
         minuteurSalut = null;
         if (direct.actif || ui.ecran !== "scene" || !video.paused) return;
         video.muted = false; video.loop = false;
@@ -888,8 +943,11 @@ if (PROJECTION) {
   };
 
   afficherQuestions();
-  video.addEventListener("playing", () => { image.value = textureVideo; });
+  // Mention AURA : seulement quand la vidéo joue avec sa voix (réponse enregistrée, bonjour), pas en direct (muette).
+  video.addEventListener("playing", () => { image.value = textureVideo; mentionAura(!video.muted); });
+  video.addEventListener("pause", () => mentionAura(false));
   function finir() {
+    mentionAura(false);
     image.value = portrait; // retour au visage fixe
     for (const b of menu.children) b.classList.remove("en-cours");
   }
