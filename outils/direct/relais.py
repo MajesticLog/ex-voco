@@ -169,7 +169,10 @@ async def converser(page):
                     entendu.append(m["delta"])
                     await page.send(json.dumps({"type": "ecoute", "delta": m["delta"]}))
                 elif t == "error":
-                    await page.send(json.dumps({"type": "erreur", "message": m["error"]["message"]}))
+                    # Le texte d'Unmute (« Internal server error :( Complain to Kyutai »…) reste dans le journal du
+                    # serveur ; la page affiche son propre message, traduit (2026-12-09).
+                    log.warning("erreur d'Unmute : %s", m["error"].get("message"))
+                    await page.send(json.dumps({"type": "erreur"}))
 
         taches = [asyncio.create_task(vers_unmute()), asyncio.create_task(vers_page())]
         _, en_cours = await asyncio.wait(taches, return_when=asyncio.FIRST_COMPLETED)
