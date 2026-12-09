@@ -84,7 +84,8 @@ Cocher au fur et à mesure.
   (« Je suis là. ») ; Charles se présente à la première question ; Fayoum homme « peut-être symbole de richesse ».
 - [ ] Relire les pages du Met et du Brooklyn Museum (erreurs 429 le 2026-12-07) ; compléter les fiches Fayoum.
 - [ ] Buste : siècle parfois en chiffres (« XVe ») ; « tonsured clerk » -> « tonsured cleric ».
-- [ ] Vérifier les licences de Qwen-Image-Edit-2511 et de la LoRA Lightning (`CREDITS.md`) ; ajouter Gemma 4 et Mistral à `CREDITS.md`.
+- [x] Licences de Qwen-Image-Edit-2511, de la LoRA Lightning, de l'encodeur de texte et du VAE vérifiées (2026-12-09, `CREDITS.md`) ; Mistral y est déjà.
+- [ ] Gemma 4 (essais de LLM seulement, pas dans la page) : l'ajouter à `CREDITS.md` si on le mentionne.
 - [ ] Défauts connus du buste : visage un peu clair ; yeux peints ouverts sur des paupières mi-closes ; léger saut vers l'image 141.
 - [ ] Choix final des polices.
 - [ ] Tunnel qui se relance seul (petite boucle sur ce PC), si l'hébergement tarde.
