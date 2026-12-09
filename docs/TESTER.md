@@ -33,8 +33,8 @@ If you see "Error code: 404 — File not found", the server was started from the
 The bust listens through the microphone and answers aloud; you can interrupt it. This uses
 [Unmute](https://github.com/kyutai-labs/unmute) (Kyutai speech-to-text and text-to-speech) with a language model
 (Mistral Small 3.2, not a Kyutai model), and a small relay that converts audio between the page and Unmute.
-The face is not animated live (AURA is too slow on this GPU): muted precomputed AURA videos play while the
-voice is loud enough, so the lips do not follow the exact words.
+Recorded answers are animated by AURA, in sync with the voice. In live conversation, AURA would need an H100 GPU
+to keep up in real time; on the GPU used here, the face plays a loop, so the lips don't follow the words.
 
 ### What you need
 

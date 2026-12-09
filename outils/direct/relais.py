@@ -52,8 +52,9 @@ OEUVRES = {
     "buste": (CONSIGNE, "cml-tts/fr/1406_1028_000009-0003_enhanced.wav", "vctk/p227_023.wav"),
     "charles7": (CONSIGNES / "charles7.md", "cml-tts/fr/4193_3103_000004-0001_enhanced.wav",
                  "cml-tts/fr/4193_3103_000004-0001_enhanced.wav"),
-    "mostaert": (CONSIGNES / "mostaert.md", "cml-tts/fr/9834_9697_000150-0003_enhanced.wav",  # voix choisie par Zoé, 2026-12-07
-                 "vctk/p232_023.wav"),
+    # Mostaert retiré le 2026-12-08 (Zoé) : l'œuvre bloquait en répétant qu'elle est le portrait d'un homme africain.
+    # Pour le remettre : "mostaert": (CONSIGNES / "mostaert.md", "cml-tts/fr/9834_9697_000150-0003_enhanced.wav",
+    #                                 "vctk/p232_023.wav"),
     "pisanello": (CONSIGNES / "pisanello.md", "cml-tts/fr/12205_11650_000004-0002_enhanced.wav", "vctk/p229_023.wav"),
     "fayoum_homme": (CONSIGNES / "fayoum_homme.md", "cml-tts/fr/4482_3103_000063-0001_enhanced.wav", "vctk/p243_023.wav"),
     "fayoum_femme": (CONSIGNES / "fayoum_femme.md", "cml-tts/fr/7591_6742_000149-0002_enhanced.wav",  # idem

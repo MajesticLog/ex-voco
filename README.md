@@ -16,10 +16,13 @@ This is **not** an official Kyutai project, and no museum is involved: none of t
   CC BY 4.0, cropped, rescaled and retextured for the web.
 - **The face:** a still portrait with restored colours, projected onto the scan. When the bust answers, a talking
   video of that portrait is projected instead. The visitor can walk around the bust within ±45°.
-- **The paintings:** Jean Fouquet, *Charles VII* (Louvre); Jan Jansz Mostaert, *Portrait of an African Man*
-  (Rijksmuseum); Pisanello, *Portrait of a Princess of the House of Este* (Louvre); two Fayum mummy portraits,
-  a man (Brooklyn Museum) and a woman in a blue mantle (Metropolitan Museum of Art). Only the face moves: AURA
-  animates a crop of the face, which is then blended back into the whole painting.
+- **The paintings:** Jean Fouquet, *Charles VII* (Louvre); Pisanello, *Portrait of a Princess of the House of
+  Este* (Louvre); two Fayum mummy portraits, a man (Brooklyn Museum) and a woman in a blue mantle (Metropolitan
+  Museum of Art). Only the face moves: AURA animates a crop of the face, which is then blended back into the whole
+  painting. (Jan Jansz Mostaert's *Portrait of an African Man* was withdrawn on 2026-12-08; its files are kept in
+  `archives/mostaert/`.)
+- **Lip sync:** recorded answers are animated by AURA, in sync with the voice. In live conversation, AURA would need
+  an H100 GPU to keep up in real time; on the GPU used here, the face plays a loop, so the lips don't follow the words.
 - **The conversation:** each work speaks as an object, never as the person depicted. It answers in the visitor's
   language, sticks to its record for facts about itself, and may talk more freely about its period in general.
 - **The bust's recorded answers:** four precomputed questions per language: who it is, where it comes from, what the crystal is for,
