@@ -46,4 +46,4 @@ with tempfile.TemporaryDirectory() as tmp:
     info = api.upload_folder(folder_path=dossier, repo_id=SPACE, repo_type="space", delete_patterns="*",
                              commit_message="Publication du site (outils/hebergement/publier_space.py)")
     print(info)
-    print(f"https://{SPACE.lower().replace('/', '-')}.hf.space")
+    print(f"https://{SPACE.lower().replace('/', '-')}.static.hf.space")  # Space statique : pas .hf.space (404)
