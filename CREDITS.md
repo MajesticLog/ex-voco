@@ -63,8 +63,10 @@ Files copied from the Google Fonts repository (github.com/google/fonts, ofl/ fol
 | Image of the portrait of a princess of the House of Este by Pisanello (Louvre, RF 766): `site/tableaux/pisanello/tableau.jpg` (reduced) and the videos derived from it | Wikimedia Commons, Pisanello 016.jpg (The Yorck Project, Directmedia) | https://commons.wikimedia.org/wiki/File:Pisanello_016.jpg | PD-Art (PD-old-auto-expired); read on 2026-12-07 |
 | Image of the Fayum man (Brooklyn Museum, 40.386): site/tableaux/fayoum_homme, thumbnail, videos | Photo by Sailko, Wikimedia Commons | https://commons.wikimedia.org/wiki/File:Periodo_romano,_ritratto_maschile_per_mummia,_arte_adrianea,_120-130_dc_ca..JPG | CC BY-SA 3.0 (photo): credit "Sailko, CC BY-SA 3.0", derived image shared under the same licence; chosen by Zoé on 2026-12-07 |
 | Image of the Fayum woman (Metropolitan Museum, 2013.438): site/tableaux/fayoum_femme, thumbnail, videos | Metropolitan Museum of Art, Open Access (DP310140), via Wikimedia Commons | https://commons.wikimedia.org/wiki/File:Panel_painting_of_a_woman_in_a_blue_mantle_MET_DP310140.jpg | CC0 |
-| Qwen-Image-Edit-2511 (GGUF Q4_K_M, through ComfyUI) | Qwen (Alibaba) | _(to be noted)_ | _(to be checked, Apache 2.0 assumed)_ |
-| LoRA Qwen-Image-Edit-2511-Lightning-4steps | _(to be checked)_ | _(to be noted)_ | _(to be checked)_ |
+| Qwen-Image-Edit-2511 (image model, used through ComfyUI to repaint the bust's face) | Qwen (Alibaba) | https://huggingface.co/Qwen/Qwen-Image-Edit-2511 | Apache 2.0 (model card, read on 2026-12-09) |
+| Its GGUF Q4_K_M quantisation (`qwen-image-edit-2511-Q4_K_M.gguf`) | unsloth | https://huggingface.co/unsloth/Qwen-Image-Edit-2511-GGUF | Apache 2.0; local file identical to the published one (SHA-256 compared, 2026-12-09) |
+| LoRA `Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors` (4-step generation) | LightX2V | https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning | Apache 2.0; local file identical (SHA-256, 2026-12-09) |
+| Text encoder `qwen_2.5_vl_7b_fp8_scaled.safetensors` and VAE `qwen_image_vae.safetensors` (ComfyUI repackaging of Qwen-Image) | Comfy-Org, from Qwen (Alibaba) | https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI | Apache 2.0; local files identical (SHA-256, 2026-12-09) |
 | MediaPipe Face Landmarker (`face_landmarker.task`, preparation tool, not in the page) | Google | https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker | Apache 2.0 |
 
 ## Live conversation (step 3, from 2026-12-05, L40S card lent by Kyutai)
