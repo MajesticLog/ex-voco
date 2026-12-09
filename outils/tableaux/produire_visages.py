@@ -10,7 +10,7 @@ que pour le mouvement des lèvres ; des phrases variées donnent des mouvements 
 2. pour chaque phrase : voix Pocket TTS, vidéo AURA sur le cadrage (mêmes réglages que produire.py) ;
 3. recomposition (outils/tableaux/recomposer.py) -> site/tableaux/OEUVRE/parle_N.mp4 / .webm et visage.json ;
 4. saluts (« saluts » ci-dessous) : même chaîne, avec le son remis sur le carré du visage -> salut_LANGUE.mp4 / .webm,
-   joués par la page si le visiteur n'a pas cliqué sur « Parler » après 10 secondes.
+   « Bonjour ! » / « Hello! », joués par la page dès l'arrivée sur le tableau (2026-12-08).
 5. avec --reponses : réponses enregistrées de l'œuvre (contenu/reponses_tableaux.md, ## OEUVRE_QUESTION_LANGUE), même
    chaîne avec le son -> reponse_QUESTION_LANGUE.mp4 / .webm, jouées en secours (pas de conversation en direct).
    Option à part : les textes doivent être validés par Zoé avant production.
@@ -43,13 +43,8 @@ OEUVRES = {
             ("english", "I am a portrait, painted in oil on an oak panel. Today I hang in the Louvre, in Paris, "
                         "and people look at me all day long."),
         ],
-        # Textes validés par Zoé le 2026-12-07.
-        "saluts": {
-            "fr": "Bonjour. Je suis le portrait du roi Charles sept, peint par Jean Fouquet. "
-                  "Appuyez sur Parler si vous voulez me poser une question.",
-            "en": "Hello. I am the portrait of King Charles the Seventh, painted by Jean Fouquet. "
-                  "Press Talk if you would like to ask me a question.",
-        },
+        # Bonjour court, joué dès l'arrivée sur la page (Zoé, 2026-12-08 ; avant : présentation après 10 s).
+        "saluts": {"fr": "Bonjour !", "en": "Hello!"},
     },
     "mostaert": {
         "voix": "cml-tts/fr/9834_9697_000150-0003_enhanced.wav",
@@ -64,12 +59,8 @@ OEUVRES = {
                         "Today I hang in the Rijksmuseum, in Amsterdam."),
         ],
         # Brouillon de Claude, sur le modèle de Charles VII : à valider par Zoé.
-        "saluts": {
-            "fr": "Bonjour. Je suis le portrait d'un homme africain, peint par Jan Mostaert. "
-                  "Appuyez sur Parler si vous voulez me poser une question.",
-            "en": "Hello. I am the portrait of an African man, painted by Jan Mostaert. "
-                  "Press Talk if you would like to ask me a question.",
-        },
+        # Bonjour court, joué dès l'arrivée sur la page (Zoé, 2026-12-08 ; avant : présentation après 10 s).
+        "saluts": {"fr": "Bonjour !", "en": "Hello!"},
     },
     "fayoum_homme": {
         "voix": "cml-tts/fr/4482_3103_000063-0001_enhanced.wav",
@@ -84,12 +75,8 @@ OEUVRES = {
                         "Today I am kept at the Brooklyn Museum, in New York."),
         ],
         # Brouillon de Claude, sur le modèle des autres : à valider par Zoé.
-        "saluts": {
-            "fr": "Bonjour. Je suis le portrait d'un homme, peint en Égypte il y a près de mille neuf cents ans. "
-                  "Appuyez sur Parler si vous voulez me poser une question.",
-            "en": "Hello. I am the portrait of a man, painted in Egypt nearly nineteen hundred years ago. "
-                  "Press Talk if you would like to ask me a question.",
-        },
+        # Bonjour court, joué dès l'arrivée sur la page (Zoé, 2026-12-08 ; avant : présentation après 10 s).
+        "saluts": {"fr": "Bonjour !", "en": "Hello!"},
     },
     "fayoum_femme": {
         "voix": "cml-tts/fr/7591_6742_000149-0002_enhanced.wav",
@@ -104,12 +91,8 @@ OEUVRES = {
                         "Today I am kept at the Metropolitan Museum, in New York."),
         ],
         # Brouillon de Claude, sur le modèle des autres : à valider par Zoé.
-        "saluts": {
-            "fr": "Bonjour. Je suis le portrait d'une femme au manteau bleu, peint en Égypte au temps de Néron. "
-                  "Appuyez sur Parler si vous voulez me poser une question.",
-            "en": "Hello. I am the portrait of a woman in a blue mantle, painted in Egypt in the time of Nero. "
-                  "Press Talk if you would like to ask me a question.",
-        },
+        # Bonjour court, joué dès l'arrivée sur la page (Zoé, 2026-12-08 ; avant : présentation après 10 s).
+        "saluts": {"fr": "Bonjour !", "en": "Hello!"},
     },
     "pisanello": {
         "voix": "cml-tts/fr/12205_11650_000004-0002_enhanced.wav",
@@ -128,12 +111,8 @@ OEUVRES = {
                         "The Louvre bought me in eighteen ninety-three."),
         ],
         # Brouillon de Claude, sur le modèle de Charles VII : à valider par Zoé.
-        "saluts": {
-            "fr": "Bonjour. Je suis le portrait d'une princesse de la maison d'Este, peint par Pisanello. "
-                  "Appuyez sur Parler si vous voulez me poser une question.",
-            "en": "Hello. I am the portrait of a princess of the House of Este, painted by Pisanello. "
-                  "Press Talk if you would like to ask me a question.",
-        },
+        # Bonjour court, joué dès l'arrivée sur la page (Zoé, 2026-12-08 ; avant : présentation après 10 s).
+        "saluts": {"fr": "Bonjour !", "en": "Hello!"},
     },
 }
 

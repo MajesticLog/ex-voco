@@ -54,12 +54,12 @@ Oh, a headache. That is certainly not a pleasant affliction. In the past, people
 
 ## salut_fr
 
-**(salut, joué si le visiteur n'a pas cliqué sur « Parler » après 10 secondes ; texte validé par Zoé le 2026-12-07)**
+**(salut, joué dès l'arrivée devant le buste ; « Bonjour ! » court, demande de Zoé le 2026-12-08)**
 
-Bonjour. Je suis un reliquaire en bois du quinzième siècle. Appuyez sur Parler si vous voulez me poser une question.
+Bonjour !
 
 ## salut_en
 
-**(greeting, played if the visitor has not clicked "Talk" after 10 seconds; text validated by Zoé on 2026-12-07)**
+**(greeting, played on arrival in front of the bust; short "Hello!", Zoé's request on 2026-12-08)**
 
-Hello. I am a wooden reliquary from the fifteenth century. Press Talk if you would like to ask me a question.
+Hello!
