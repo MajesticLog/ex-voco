@@ -1,0 +1,58 @@
+# Ex-Voco — bugs and fixes
+
+*Summary as of 2026-12-08. For each bug: what we saw, the cause, the fix.*
+
+Method: reproduce, describe, explain the cause, propose a plan, wait for Zoé's approval, fix, rerun the tests in two
+browsers.
+
+## The bust and its projection
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Pale, washed-out face during the video (saturation 28 vs 62) | three.js did not convert the video texture from sRGB to linear | Textures read raw and converted in the shader (saturation 69–70 vs 68–69) |
+| Black shadow on the nose | The projection faded too much on surfaces seen at a grazing angle by the "projector" | Fade only where the beam grazes; minimum attenuation 65% |
+| Jittering eyes | Stabilisation relied on landmarks that jitter by about 1 px | Fine alignment (ECC) on forehead, temples and nose, local eye registration; video raised to 32 frames/s |
+| The projection tinted the skullcap and the robe | A 25% spill outside the mask, multiplied by the ×4 light gain | Spill set to 0; eyes-nose-mouth mask (2026-12-07), then back to the face oval (2026-12-08, better result, chin included) |
+| "I can still see the ears" after the fix | The browser served the old mask image from cache | File renamed |
+| On the Space: dark, misplaced face with no mask, no animation during an answer (the voice plays) | The Space serves videos from another domain; without `crossOrigin`, the browser refuses to use them as a 3D texture ("SecurityError… cross-origin data", seen in Zoé's console) | `video.crossOrigin = "anonymous"`; the main link serves everything from the same machine |
+| On phones, "Drag to move around the bust" hidden under the buttons | Hint placed at the height of the top buttons | Moved below the buttons on narrow screens |
+
+## The paintings
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Mona Lisa: two mouths visible | Leonardo's lip line, kept as "fine texture", stayed above AURA's mouth | "Video only" zones around lips and eyes; then the Mona Lisa was dropped (AURA distorted the whole face) |
+| Pisanello: blending impossible | The face detector does not find a profile | Crop, placement and mask made by hand (Krita) |
+| The caption covered the questions and the transcript (mostly on phones, Fayum man) | Space under the painting fixed in pixels, sized for the "Talk" button only; three-line caption | Space measured from the real height of the bottom of the screen; caption cut to painter, title, date |
+| "The work is listening / speaking" slipped under the caption | Overlap | Messages removed (not needed) |
+
+## Live conversation
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "Who made you?" -> "I was made by Kyutai" | Unmute wraps every prompt in fixed text about its own website | "Statue" prompt type; mention of Kyutai reworded (voice and ears) |
+| Charles VII's voice high-pitched and childlike (253 Hz instead of 84) | State of the voice server after adding voices (an unknown voice silently falls back to the default) | Restart of the voice service (82 Hz measured afterwards) |
+| "Charles seize" | The language model writes "Charles VII" in Roman numerals, misread by the TTS | Numbers written out in the instructions |
+| The paintings refused to talk about their period | Instructions locked too tight against inventions | Strict facts about the work, free period |
+| The work talked over the visitor when the conversation opened | Unmute makes the bot speak as soon as it connects | Patch: it waits for the visitor, prompts again after 10 s of silence |
+| Subtitles without spaces | Unmute sends text word by word | Spaces restored |
+| "Conversation unavailable" during tests | SSH tunnels dropped (sleep, network) | Keep-alive tunnels; then hosting without a tunnel (Tailscale Funnel) |
+| With two visitors, the 2nd conversation was cut at once ("Too many people are connected to service 'stt'") | Unmute's speech recognition set to a single slot | Raised to 2 slots (+0.1 GB of GPU memory); the relay cleanly refuses a 3rd ("The works are already talking with other visitors") |
+
+## Production and tools
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Downloads refused (certificate) | HTTPS inspection by the PC's antivirus | `--system-certs` for uv |
+| Transfer of the scan cut intermittently (local Python server) | Not established (lead: the antivirus) | Files served by Playwright in the tests |
+| Page never ready ("Invalid or unexpected token") | Shader strings broken by real line breaks | JavaScript template literals |
+| Production script invalid for a few minutes (2026-12-08) | An automatic replacement put real line breaks in a regular expression, while a running production was relaunching that script | Fixed at once, no video affected; rule: never edit a script that a running production relaunches |
+| Production stopped halfway | DNS outage during speech synthesis | Missing step rerun (finished steps are skipped) |
+
+## Unresolved or to be clarified
+
+- **Portraits sometimes stop animating on mobile** (reported 2026-12-08): not reproduced; needs details (link, phone,
+  conversation or recorded answer). Lead for conversation: a mobile browser may refuse to restart the video after a
+  pause.
+- **"Does not understand"** at times in live mode: echo or room noise assumed, not verified; to try with a headset.
+- **A slight jump** of one frame in the bust video, at a junction between AURA blocks (frame 141).
