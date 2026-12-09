@@ -1,8 +1,8 @@
-"""Test du site en ligne (Space Hugging Face), dans Chromium et Firefox, bureau et téléphone.
+"""Test du site en ligne (ts.net, ou le Space avec son adresse), dans Chromium et Firefox, bureau et téléphone.
 
 Usage : uv run --system-certs --with playwright python outils/tests/tester_en_ligne.py DOSSIER [adresse]
-adresse : https://potiron-ex-voco.hf.space par défaut. Avec CLE_ACCES définie, la page reçoit ?cle=… et on
-vérifie que la conversation démarre (« pret ») ; sans clé, que le secours s'affiche.
+adresse : https://ex-voco.tailabaf03.ts.net par défaut (Space : https://potiron-ex-voco.static.hf.space).
+Avec CLE_ACCES définie, la page reçoit ?cle=… et on vérifie que la conversation démarre (« pret ») ; sans clé, que le secours s'affiche.
 Vérifie : accueil, buste 3D (glb chargé depuis /3D/), un tableau, aucun fichier absent, aucune erreur console
 (hors échec attendu du relais quand il est injoignable).
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sortie = Path(sys.argv[1]); sortie.mkdir(parents=True, exist_ok=True)
-ADRESSE = (sys.argv[2] if len(sys.argv) > 2 else "https://potiron-ex-voco.hf.space").rstrip("/")
+ADRESSE = (sys.argv[2] if len(sys.argv) > 2 else "https://ex-voco.tailabaf03.ts.net").rstrip("/")
 CLE = os.environ.get("CLE_ACCES", "")
 FORMATS = {"bureau": {"width": 1280, "height": 800}, "telephone": {"width": 390, "height": 844}}
 echecs = 0

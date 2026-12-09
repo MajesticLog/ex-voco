@@ -1,0 +1,18 @@
+﻿# Caddy sur la machine de la carte graphique (2026-12-08) : /etc/caddy/Caddyfile.
+# N'écoute qu'en local (127.0.0.1:8090) ; Tailscale Funnel l'expose en https (aucun port ouvert sur la machine).
+#   - /relais : WebSocket vers le relais (127.0.0.1:8767), qui vérifie la clé (?cle=…) ;
+#   - le reste : le site (copie de site/ + 3D/reliquary_bust.glb dans /srv/ex-voco).
+{
+	auto_https off
+}
+
+:8090 {
+	bind 127.0.0.1
+	handle /relais* {
+		reverse_proxy 127.0.0.1:8767
+	}
+	handle {
+		root * /srv/ex-voco
+		file_server
+	}
+}
