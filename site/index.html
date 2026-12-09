@@ -161,6 +161,12 @@
   #parler::before, #parler::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 12px 2px;
                                       background: var(--rouge); transform: rotate(45deg); }
   #parler.en-cours { color: var(--rouge); }
+  /* Lien discret sous « Parler » : ouvre ou ferme les réponses enregistrées (2026-12-09). */
+  .lien-q { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--papier); opacity: 0.85;
+            font: inherit; font-size: 0.85em; font-style: italic; text-decoration: underline;
+            text-decoration-color: var(--ocre-clair); text-underline-offset: 3px; text-shadow: 0 1px 4px #000; cursor: pointer; }
+  .lien-q[aria-expanded="true"], .lien-q:hover { opacity: 1; }
+  .lien-q[hidden] { display: none; }
 
   /* Vue d'un tableau : le tableau entier, éclairé sur un mur sombre ; le visage animé posé dessus. */
   #tableau { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 42%, #3b322a, #15120f 72%);
@@ -288,6 +294,8 @@
     <p id="entendu" hidden title="Ce que l'œuvre a compris"></p>
     <p id="interrompre" hidden></p>
     <button id="parler" class="capitales">Parler</button>
+    <!-- Réponses enregistrées à la demande (variante A choisie par Zoé, 2026-12-09) : texte posé par chaque vue. -->
+    <button id="b-questions" class="lien-q" aria-controls="questions" aria-expanded="false" hidden></button>
   </div>
 </div>
 
@@ -408,6 +416,7 @@ window.ui = (() => {
     fayoum_homme: "Man from the Fayum", fayoum_femme: "Woman from the Fayum", eveil: "The reliquary is waking up…", retour: "‹ Works",
     "indice-3d": "Drag to move around the bust",
     interrompre: "You can interrupt at any time: just speak.",
+    "b-questions": "Recorded answers", "b-questions-cacher": "Hide recorded answers",
     "mention-aura": "Face animated by AURA, in sync with the voice",
     parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
     erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
@@ -426,6 +435,7 @@ window.ui = (() => {
     occupe: "Les œuvres parlent déjà avec d'autres visiteurs. Voici quelques réponses enregistrées.",
     "sans-cle": "La conversation en direct est réservée aux invités. Voici quelques réponses enregistrées.",
     interrompre: "Vous pouvez lui couper la parole : parlez, simplement.",
+    "b-questions": "Réponses enregistrées", "b-questions-cacher": "Masquer les réponses enregistrées",
     "mention-aura": "Visage animé par AURA, synchronisé sur la voix",
     "legende-charles7": "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450",
     "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450",
@@ -585,7 +595,7 @@ window.ui = (() => {
     img.alt = ui.t(oeuvre);
     visage.removeAttribute("src");
     etatDirect.hidden = true;
-    annulerSalut(); dejaSalue = false;
+    annulerSalut(); dejaSalue = false; questionsOuvertes = false;
     ui.montrer("tableau", oeuvre);
   }
   // Réponses enregistrées (contenu/reponses_tableaux.md) : seulement en secours (pas de clé, relais injoignable ou
@@ -598,9 +608,23 @@ window.ui = (() => {
     reponse = false; taire(); visage.muted = true; visage.loop = true;
     for (const b of menu.children) b.classList.remove("en-cours");
   }
+  // Lien « Réponses enregistrées » (2026-12-09) : ouvre les questions sans demander le micro ; caché pendant le bonjour
+  // et la conversation, et en secours (les questions y sont déjà affichées).
+  const bQ = document.getElementById("b-questions");
+  let questionsOuvertes = false;
+  bQ.addEventListener("click", () => {
+    if (ui.ecran !== "tableau") return; // le buste gère son propre clic
+    questionsOuvertes = !questionsOuvertes;
+    if (!questionsOuvertes) finirReponse();
+    afficherQuestions();
+  });
   function afficherQuestions() {
     menu.replaceChildren();
-    if (!conv.actif && (conv.secours || r.get("questions") === "1")) for (const [id, texte] of QUESTIONS[ui.langue]) {
+    const secours = conv.secours || r.get("questions") === "1";
+    bQ.hidden = conv.actif || salue || secours;
+    bQ.textContent = ui.t(questionsOuvertes ? "b-questions-cacher" : "b-questions");
+    bQ.setAttribute("aria-expanded", questionsOuvertes);
+    if (!conv.actif && (secours || questionsOuvertes)) for (const [id, texte] of QUESTIONS[ui.langue]) {
       const b = document.createElement("button");
       b.className = "filet";
       b.textContent = texte;
@@ -846,16 +870,31 @@ if (PROJECTION) {
   let salut = false, visite = false; // bonjour du reliquaire en cours ; déjà joué pendant cette visite
   // Réponses enregistrées : seulement en secours, si la conversation en direct n'a pas pu démarrer
   // (relais injoignable, micro refusé), ou avec ?questions=1 (tests). Jamais pendant la conversation.
+  // Lien « Réponses enregistrées » (2026-12-09), comme pour les tableaux.
+  const bQ = document.getElementById("b-questions");
+  let questionsOuvertes = false;
+  bQ.addEventListener("click", () => {
+    if (ui.oeuvre !== "buste") return; // le lien sert aussi aux tableaux
+    questionsOuvertes = !questionsOuvertes;
+    if (!questionsOuvertes) { video.pause(); finir(); }
+    afficherQuestions();
+  });
   function afficherQuestions() {
     if (ui.oeuvre !== "buste") return; // vue d'un tableau : elle gère le bouton elle-même
     menu.replaceChildren();
-    if (!direct.actif && (direct.secours || reglages.get("questions") === "1")) for (const [id, texte] of QUESTIONS[ui.langue]) {
+    const secours = direct.secours || reglages.get("questions") === "1";
+    bQ.hidden = direct.actif || salut || secours;
+    bQ.textContent = ui.t(questionsOuvertes ? "b-questions-cacher" : "b-questions");
+    bQ.setAttribute("aria-expanded", questionsOuvertes);
+    if (!direct.actif && (secours || questionsOuvertes)) for (const [id, texte] of QUESTIONS[ui.langue]) {
       const b = document.createElement("button");
       b.className = "filet";
       b.textContent = texte;
       b.dataset.id = `${id}_${ui.langue}`;
       // Le son ne peut démarrer qu'après un geste du visiteur : d'où les boutons. Une autre question interrompt.
       b.addEventListener("click", () => {
+        salut = false; // une question n'enchaîne jamais sur la conversation
+        video.muted = false; video.loop = false;
         video.src = `projection/${b.dataset.id}.${EXTENSION}`;
         video.play();
         for (const autre of menu.children) autre.classList.toggle("en-cours", autre === b);
@@ -899,7 +938,7 @@ if (PROJECTION) {
   }
   video.addEventListener("ended", finSalut);
   video.addEventListener("error", finSalut);
-  ui.surRetour(() => { annulerSalut(); visite = false; });
+  ui.surRetour(() => { annulerSalut(); visite = false; questionsOuvertes = false; });
   parler.addEventListener("click", () => {
     if (ui.oeuvre !== "buste") return; // le bouton sert aussi aux tableaux
     if (salut) annulerSalut();
