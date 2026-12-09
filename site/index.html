@@ -293,86 +293,44 @@
 
 <aside id="apropos" class="papier" aria-label="À propos" data-t-label="apropos">
   <h2 data-t="apropos">À propos</h2>
+  <!-- Volet court (Zoé, 2026-12-09) : Kyutai et ses modèles, ce qui est reconstitué ; crédits dans CREDITS.md. -->
   <div data-langue="fr">
-  <p class="note">Ex-Voco : des œuvres d'art retrouvent un visage et une voix.</p>
   <h3 class="capitales">Kyutai</h3>
-  <p><a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a> : laboratoire de recherche en IA à Paris, en science ouverte.<br>
-     Cette démo fonctionne grâce à trois de ses modèles : <a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a> (visages), <a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a> (conversation) et <a href="https://github.com/kyutai-labs/pocket-tts" target="_blank" rel="noopener">Pocket TTS</a> (voix).</p>
-  <h3 class="capitales">Ce qui est reconstitué</h3>
-  <p>Le visage peint projeté sur le bois est une reconstitution hypothétique, générée par un modèle d'image
-     (Qwen-Image-Edit) qui n'est pas de Kyutai. Ce que dit le buste vient de sa notice ; il précise quand on ne sait pas.</p>
-  <p>Deux traitements différents. Le reliquaire est un objet en relief : son visage peint reconstitué, puis animé,
-     est projeté sur la sculpture en 3D, comme par un vidéoprojecteur (projection mapping). Un tableau est déjà une
-     image : son visage est animé dans l'image elle-même.</p>
-  <p>Le visage animé de chaque œuvre est produit par AURA à partir de son image : les vrais tableaux ne bougent pas.</p>
-  <p>Les réponses enregistrées sont animées par AURA, synchronisées sur la voix. En conversation libre, AURA
-     demanderait un GPU H100 pour suivre en temps réel ; sur la carte utilisée ici, l'animation du visage est une
-     boucle, et les lèvres ne suivent donc pas les mots.</p>
-  <p>AURA anime aussi un visage de profil (Pisanello) : l'animation y a été replacée à la main dans le tableau.</p>
-  <h3 class="capitales">Les modèles de Kyutai</h3>
+  <p><a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a> : laboratoire de recherche en IA à Paris, en science ouverte.
+     Cette démo utilise trois modèles de Kyutai :</p>
   <ul>
-    <li><b><a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a></b> : la conversation à voix haute, qu'on peut interrompre. Reconnaissance et synthèse vocales de
-        Kyutai ; les réponses sont écrites par un modèle de langage (Mistral Small 3.2), qui n'est pas de Kyutai.</li>
-    <li><b><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a></b> : anime un portrait à partir d'une image et d'une voix. Ici, des vidéos AURA préparées à l'avance
-        animent le visage pendant qu'il parle.</li>
+    <li><b><a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a></b> : la conversation à voix haute, qu'on peut interrompre. Reconnaissance et synthèse
+        vocales de Kyutai ; les réponses sont écrites par un modèle de langage (Mistral Small 3.2), qui n'est pas de Kyutai.</li>
+    <li><b><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a></b> : anime un portrait à partir d'une image et d'une voix. Les réponses
+        enregistrées sont synchronisées sur la voix ; en conversation libre, le visage joue une boucle (le temps réel
+        demanderait un GPU H100).</li>
     <li><b><a href="https://github.com/kyutai-labs/pocket-tts" target="_blank" rel="noopener">Pocket TTS</a></b> : la voix des réponses enregistrées.</li>
   </ul>
-  <p class="note">Usage non commercial (poids d'AURA sous licence CC BY-NC).</p>
-  <h3 class="capitales">Crédits</h3>
-  <ul>
-    <li>Scan 3D du buste : The Hunt Museum, CC0.</li>
-    <li>Portrait de Charles VII (musée du Louvre) : image Wikimedia Commons (KarlVII.jpg), reproduction d'une œuvre du domaine public.</li>
-    <li>Portrait d'une princesse d'Este (musée du Louvre) : image Wikimedia Commons (Pisanello 016.jpg, The Yorck Project),
-        reproduction d'une œuvre du domaine public.</li>
-    <li>Portrait du Fayoum, homme (Brooklyn Museum, New York) : photo de Sailko (Wikimedia Commons), CC BY-SA 3.0 ; l'image recadrée, la vignette
-        et les vidéos qui en dérivent sont diffusées sous la même licence.</li>
-    <li>Portrait d'une femme au manteau bleu (Metropolitan Museum of Art, New York) : image du musée, Open Access, CC0 (via Wikimedia Commons).</li>
-    <li>Voix : voix de Kyutai (kyutai/tts-voices, jeux CML-TTS en français et VCTK en anglais), CC BY 4.0.</li>
-    <li>Chapelle de Santa Fe de Montfred : medieval.cat · Patrimoni 3D, CC BY 4.0 (modifiée).</li>
-    <li>Polices : Pirata One, Cormorant Garamond (SIL Open Font License).</li>
-    <li>Détail des licences : fichier CREDITS.md du projet.</li>
-  </ul>
+  <h3 class="capitales">Ce qui est reconstitué</h3>
+  <p>Le visage peint du reliquaire est une reconstitution hypothétique, générée par un modèle d'image (Qwen-Image-Edit)
+     qui n'est pas de Kyutai, puis projetée sur la sculpture en 3D. Les visages des tableaux sont animés dans l'image :
+     les vraies œuvres ne bougent pas.</p>
+  <p class="note">Usage non commercial (poids d'AURA sous licence CC BY-NC).
+     <a href="https://github.com/MajesticLog/ex-voco/blob/main/CREDITS.md" target="_blank" rel="noopener">Crédits et licences</a>.</p>
   <p class="avertissement">Contenu à visée historique, généré en partie par IA : il peut contenir des erreurs.</p>
   </div>
   <div data-langue="en" hidden>
-  <p class="note">Ex-Voco: works of art regain a face and a voice.</p>
   <h3 class="capitales">Kyutai</h3>
-  <p><a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a>: an open-science AI research lab in Paris.<br>
-     This demo is powered by three of Kyutai's models: <a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a> (faces), <a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a> (conversation) and <a href="https://github.com/kyutai-labs/pocket-tts" target="_blank" rel="noopener">Pocket TTS</a> (voice).</p>
-  <h3 class="capitales">What is reconstructed</h3>
-  <p>The painted face projected onto the wood is a hypothetical reconstruction, generated by an image model
-     (Qwen-Image-Edit) that is not made by Kyutai. What the bust says comes from its museum record; it says when something is not known.</p>
-  <p>Two different treatments. The reliquary is an object in relief: its reconstructed painted face, then animated,
-     is projected onto the 3D sculpture, as if by a video projector (projection mapping). A painting is already an
-     image: its face is animated within the image itself.</p>
-  <p>The animated face of each work is produced by AURA from its image: the real paintings do not move.</p>
-  <p>The recorded answers are animated by AURA, in sync with the voice. In free conversation, AURA
-     would need an H100 GPU to keep up in real time; on the card used here, the face animation is a
-     loop, so the lips do not follow the words.</p>
-  <p>AURA also animates a face in profile (Pisanello): the animation was placed back into the painting by hand.</p>
-  <h3 class="capitales">Kyutai's models</h3>
+  <p><a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a>: an open-science AI research lab in Paris.
+     This demo uses three Kyutai models:</p>
   <ul>
-    <li><b><a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a></b>: spoken conversation that you can interrupt. Speech recognition and speech synthesis by
-        Kyutai; the answers are written by a language model (Mistral Small 3.2), which is not made by Kyutai.</li>
-    <li><b><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a></b>: animates a portrait from an image and a voice. Here, AURA videos prepared in advance
-        animate the face while it speaks.</li>
+    <li><b><a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a></b>: spoken conversation that you can interrupt. Speech recognition and speech
+        synthesis by Kyutai; the answers are written by a language model (Mistral Small 3.2), which is not made by Kyutai.</li>
+    <li><b><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a></b>: animates a portrait from an image and a voice. The recorded answers
+        are in sync with the voice; in free conversation, the face plays a loop (real time would need an H100 GPU).</li>
     <li><b><a href="https://github.com/kyutai-labs/pocket-tts" target="_blank" rel="noopener">Pocket TTS</a></b>: the voice of the recorded answers.</li>
   </ul>
-  <p class="note">Non-commercial use (AURA weights under the CC BY-NC licence).</p>
-  <h3 class="capitales">Credits</h3>
-  <ul>
-    <li>3D scan of the bust: The Hunt Museum, CC0.</li>
-    <li>Portrait of Charles VII (Musée du Louvre): Wikimedia Commons image (KarlVII.jpg), reproduction of a public-domain work.</li>
-    <li>Portrait of a princess of the House of Este (Musée du Louvre): Wikimedia Commons image (Pisanello 016.jpg, The Yorck Project),
-        reproduction of a public-domain work.</li>
-    <li>Fayum portrait, man (Brooklyn Museum, New York): photo by Sailko (Wikimedia Commons), CC BY-SA 3.0; the cropped image, the thumbnail
-        and the videos derived from it are shared under the same licence.</li>
-    <li>Portrait of a woman in a blue mantle (Metropolitan Museum of Art, New York): museum image, Open Access, CC0 (via Wikimedia Commons).</li>
-    <li>Voices: Kyutai voices (kyutai/tts-voices, CML-TTS sets in French and VCTK in English), CC BY 4.0.</li>
-    <li>Chapel of Santa Fe de Montfred: medieval.cat · Patrimoni 3D, CC BY 4.0 (modified).</li>
-    <li>Fonts: Pirata One, Cormorant Garamond (SIL Open Font License).</li>
-    <li>Licence details: the project's CREDITS.md file.</li>
-  </ul>
+  <h3 class="capitales">What is reconstructed</h3>
+  <p>The reliquary's painted face is a hypothetical reconstruction, generated by an image model (Qwen-Image-Edit)
+     that is not made by Kyutai, then projected onto the 3D sculpture. The paintings' faces are animated within the
+     image: the real works do not move.</p>
+  <p class="note">Non-commercial use (AURA weights under the CC BY-NC licence).
+     <a href="https://github.com/MajesticLog/ex-voco/blob/main/CREDITS.md" target="_blank" rel="noopener">Credits and licences</a>.</p>
   <p class="avertissement">Historical content, partly generated by AI: it may contain errors.</p>
   </div>
 </aside>

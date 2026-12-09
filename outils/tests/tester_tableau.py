@@ -260,7 +260,7 @@ with sync_playwright() as pw:
                 page.click("#b-apropos")
                 page.wait_for_function("document.getElementById('apropos').classList.contains('ouvert')", timeout=3000)
                 texte = page.inner_text("#apropos")
-                assert "open-science AI research lab" in texte and "Credits" in texte and "Crédits" not in texte, "« À propos » en anglais"
+                assert "open-science AI research lab" in texte and "Credits and licences" in texte and "Crédits" not in texte, "« À propos » en anglais"
                 page.click("#b-apropos")
                 page.click("#parler")
                 page.wait_for_function(f"({compter})('pret') > 0", timeout=20000, polling=100)
