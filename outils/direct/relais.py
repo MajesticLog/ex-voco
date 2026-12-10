@@ -108,7 +108,11 @@ async def converser(page):
         return
     chemin, voix_fr, voix_en = OEUVRES[oeuvre]
     voix = voix_en if langue == "en" else voix_fr
-    log.info("nouvelle conversation (%s, %s)", oeuvre, langue)
+    # Consigne anglaise (2026-12-11) : OEUVRE.en.md à côté de la française, si elle existe. En anglais, le modèle suit
+    # mieux une consigne écrite en anglais (il finissait ses réponses par « I'm just a painting »).
+    if langue == "en" and chemin.with_name(chemin.stem + ".en.md").is_file():
+        chemin = chemin.with_name(chemin.stem + ".en.md")
+    log.info("nouvelle conversation (%s, %s, %s)", oeuvre, langue, chemin.name)
     async with websockets.connect(UNMUTE, subprotocols=[websockets.Subprotocol("realtime")],
                                   max_size=None) as unmute:
         await unmute.send(json.dumps({"type": "session.update", "session": {

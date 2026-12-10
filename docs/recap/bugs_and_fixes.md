@@ -40,6 +40,7 @@ browsers.
 | "Conversation unavailable" during tests | SSH tunnels dropped (sleep, network) | Keep-alive tunnels; then hosting without a tunnel (Tailscale Funnel) |
 | With two visitors, the 2nd conversation was cut at once ("Too many people are connected to service 'stt'") | Unmute's speech recognition set to a single slot | Raised to 2 slots (+0.1 GB of GPU memory); the relay cleanly refuses a 3rd ("The works are already talking with other visitors") |
 | On a server error the page showed Unmute's raw text ("Internal server error :( Complain to Kyutai") (2026-12-09) | The relay passed Unmute's error message through | The relay logs it and sends a bare error; the page shows its own translated message ("something went wrong, please try again in a moment") |
+| In English the works kept ending with "I'm just a painting, I can't say for sure", and some introduced themselves again; French answers were fine (2026-12-11) | The prompts were all in French: in English the model translated the caution rules on the fly into a stock disclaimer; the Unmute template still asked for a greeting, now a recorded video | English prompts (`personnage/en/`, `OEUVRE.en.md`) chosen by the relay for English pages; English Unmute template without the greeting section |
 
 ## Production and tools
 
