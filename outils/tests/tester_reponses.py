@@ -57,7 +57,7 @@ with sync_playwright() as pw:
                 page.wait_for_function("document.querySelectorAll('#questions button').length === 4", timeout=30000)
                 message = page.inner_text("#etat-direct")
                 assert "invités" in message, f"message buste : {message!r}"
-                assert not page.is_visible("#b-questions"), "buste : lien affiché en secours"
+                assert page.is_visible("#ou"), "buste : « ou » absent"
                 notes.append("buste : 4 réponses")
                 for oeuvre in TABLEAUX:
                     page.goto(f"{HOTE}/site/index.html?langue=fr&ecran={oeuvre}")
@@ -66,7 +66,7 @@ with sync_playwright() as pw:
                     page.click("#parler")
                     page.wait_for_function("document.querySelectorAll('#questions button').length === 2", timeout=30000)
                     assert "invités" in page.inner_text("#etat-direct"), "message tableau"
-                    assert not page.is_visible("#b-questions"), "tableau : lien affiché en secours"
+                    assert page.is_visible("#ou"), "tableau : « ou » absent"
                     for ident in ("qui_fr", "fait_fr", "qui_en", "fait_en"):
                         for ext in ("mp4", "webm"):
                             f = RACINE / "site" / "tableaux" / oeuvre / f"reponse_{ident}.{ext}"

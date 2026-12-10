@@ -268,42 +268,39 @@ with sync_playwright() as pw:
                 page.click("#parler")
                 page.wait_for_timeout(500)
                 notes.append("anglais par défaut")
-                # Lien « Réponses enregistrées » (2026-12-09) : questions sans micro ; cachées pendant la conversation.
+                # Questions visibles d'emblée au-dessus de « ou Parler » (2026-12-10) : sans micro ; cachées pendant le
+                # bonjour et la conversation, de retour après « Arrêter ».
                 page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=charles7&{R}")
                 page.wait_for_selector("#tableau", state="visible", timeout=10000)
-                assert page.is_visible("#b-questions") and page.inner_text("#b-questions") == "Choisir une question", "lien absent"
-                assert not page.is_visible("#questions"), "questions affichées sans le lien"
+                assert page.evaluate("document.querySelectorAll('#questions button').length") == 2, "questions absentes à l'ouverture"
+                assert page.is_visible("#ou") and page.inner_text("#ou") == "ou", "« ou » absent"
                 n = len(recus)
-                page.click("#b-questions")
-                assert page.evaluate("document.querySelectorAll('#questions button').length") == 2, "questions du lien"
-                assert page.inner_text("#b-questions") == "Masquer les questions", "texte du lien ouvert"
                 page.click("#questions button")
                 page.wait_for_function("window.__tableau.reponse && !window.__tableau.visage.paused && "
                                        "!window.__tableau.visage.muted && window.__tableau.visage.currentTime > 0.3",
                                        timeout=15000, polling=50)
                 assert not page.evaluate("window.__tableau.conv.flux") and len(recus) == n, "micro ou relais sollicités par une question"
-                page.screenshot(path=str(sortie / f"{nom}_{fmt}_lien_questions.png"))
+                page.screenshot(path=str(sortie / f"{nom}_{fmt}_questions.png"))
                 page.click("#parler")  # premier « Parler » : bonjour, puis conversation
+                assert not page.is_visible("#questions") and not page.is_visible("#ou"), "questions pendant le bonjour"
                 page.wait_for_function(f"({compter})('pret') > 0 && window.__tableau.conv.actif", timeout=30000, polling=100)
-                assert not page.is_visible("#questions") and not page.is_visible("#b-questions"), "questions pendant la conversation"
+                assert not page.is_visible("#questions") and not page.is_visible("#ou"), "questions pendant la conversation"
                 page.click("#parler")  # « Arrêter »
                 page.wait_for_timeout(500)
-                assert page.evaluate("document.querySelectorAll('#questions button').length") == 2 \
-                    and page.is_visible("#b-questions"), "questions après « Arrêter »"
-                page.click("#b-questions")
-                assert not page.is_visible("#questions") and page.inner_text("#b-questions") == "Choisir une question", "lien refermé"
-                notes.append("lien « Choisir une question » : questions sans micro, cachées pendant la conversation")
-                # Le buste : même lien, quatre questions.
-                page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene&{R}")
+                assert page.evaluate("document.querySelectorAll('#questions button').length") == 2                     and page.is_visible("#ou"), "questions après « Arrêter »"
+                notes.append("questions visibles, « ou Parler » : sans micro, cachées pendant bonjour et conversation")
+                # Le buste : quatre questions d'emblée, en anglais « or ».
+                page.goto(f"{HOTE}/site/index.html?langue=en&ecran=scene&{R}")
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
-                page.click("#b-questions")
-                assert page.evaluate("document.querySelectorAll('#questions button').length") == 4, "buste : questions du lien"
+                assert page.evaluate("document.querySelectorAll('#questions button').length") == 4, "buste : 4 questions"
+                assert page.inner_text("#ou") == "or", "buste : « or » absent"
                 page.click("#questions button")
                 page.wait_for_function("!window.__video.paused && !window.__video.muted && window.__video.currentTime > 0.3",
                                        timeout=15000, polling=50)
                 assert not page.evaluate("window.__direct.flux"), "buste : micro demandé par une question"
+                page.screenshot(path=str(sortie / f"{nom}_{fmt}_buste_questions.png"))
                 page.goto("about:blank")
-                notes.append("buste : lien, 4 questions")
+                notes.append("buste : 4 questions, « or »")
                 # Bonjour au premier « Parler » (2026-12-09) : rien à l'ouverture du tableau.
                 page.goto(f"{HOTE}/site/index.html?langue=fr&{R}")
                 ouvrir(page, "#o-charles7")

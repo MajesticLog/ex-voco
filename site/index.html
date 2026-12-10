@@ -161,12 +161,8 @@
   #parler::before, #parler::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 12px 2px;
                                       background: var(--rouge); transform: rotate(45deg); }
   #parler.en-cours { color: var(--rouge); }
-  /* Lien discret sous « Parler » : ouvre ou ferme les réponses enregistrées (2026-12-09). */
-  .lien-q { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--papier); opacity: 0.85;
-            font: inherit; font-size: 0.85em; font-style: italic; text-decoration: underline;
-            text-decoration-color: var(--ocre-clair); text-underline-offset: 3px; text-shadow: 0 1px 4px #000; cursor: pointer; }
-  .lien-q[aria-expanded="true"], .lien-q:hover { opacity: 1; }
-  .lien-q[hidden] { display: none; }
+  /* « ou » entre les questions et « Parler » (2026-12-10) : questions visibles d'emblée, AURA mis en avant. */
+  #ou { margin: -4px 0 8px; color: var(--papier); font-style: italic; font-size: 0.85em; opacity: 0.85; text-shadow: 0 1px 4px #000; }
 
   /* Vue d'un tableau : le tableau entier, éclairé sur un mur sombre ; le visage animé posé dessus. */
   #tableau { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 42%, #3b322a, #15120f 72%);
@@ -289,13 +285,12 @@
   <p id="indice-3d" hidden><span aria-hidden="true">⟲</span> <span data-t="indice-3d">Glissez pour tourner autour du buste</span></p>
   <div id="bas">
     <p id="mention-aura" style="visibility: hidden">&nbsp;</p>
-    <nav id="questions" hidden aria-label="Réponses enregistrées"></nav>
+    <nav id="questions" hidden aria-label="Questions"></nav>
     <p id="etat-direct" hidden aria-live="polite"></p>
     <p id="entendu" hidden title="Ce que l'œuvre a compris"></p>
     <p id="interrompre" hidden></p>
+    <p id="ou" data-t="ou" hidden>ou</p>
     <button id="parler" class="capitales">Parler</button>
-    <!-- Réponses enregistrées à la demande (variante A choisie par Zoé, 2026-12-09) : texte posé par chaque vue. -->
-    <button id="b-questions" class="lien-q" aria-controls="questions" aria-expanded="false" hidden></button>
   </div>
 </div>
 
@@ -416,7 +411,7 @@ window.ui = (() => {
     fayoum_homme: "Man from the Fayum", fayoum_femme: "Woman from the Fayum", eveil: "The reliquary is waking up…", retour: "‹ Works",
     "indice-3d": "Drag to move around the bust",
     interrompre: "You can interrupt at any time: just speak.",
-    "b-questions": "Pick a question", "b-questions-cacher": "Hide questions",
+    ou: "or",
     "mention-aura": "Face animated by AURA, in sync with the voice",
     parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
     erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
@@ -435,7 +430,7 @@ window.ui = (() => {
     occupe: "Les œuvres parlent déjà avec d'autres visiteurs. Voici quelques réponses enregistrées.",
     "sans-cle": "La conversation en direct est réservée aux invités. Voici quelques réponses enregistrées.",
     interrompre: "Vous pouvez lui couper la parole : parlez, simplement.",
-    "b-questions": "Choisir une question", "b-questions-cacher": "Masquer les questions",
+    ou: "ou",
     "mention-aura": "Visage animé par AURA, synchronisé sur la voix",
     "legende-charles7": "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450",
     "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450",
@@ -595,11 +590,11 @@ window.ui = (() => {
     img.alt = ui.t(oeuvre);
     visage.removeAttribute("src");
     etatDirect.hidden = true;
-    annulerSalut(); dejaSalue = false; questionsOuvertes = false;
+    annulerSalut(); dejaSalue = false;
     ui.montrer("tableau", oeuvre);
   }
-  // Réponses enregistrées (contenu/reponses_tableaux.md) : seulement en secours (pas de clé, relais injoignable ou
-  // occupé, micro refusé), ou avec ?questions=1 (tests). Vidéo reponse_QUESTION_LANGUE, avec la voix, sur le visage.
+  // Réponses enregistrées (contenu/reponses_tableaux.md) : questions visibles d'emblée au-dessus de « ou Parler »
+  // (2026-12-10), cachées pendant le bonjour et la conversation. Vidéo reponse_QUESTION_LANGUE, avec la voix, sur le visage.
   const QUESTIONS = { fr: [["qui", "Qui es-tu ?"], ["fait", "Comment as-tu été peint ?"]],
                       en: [["qui", "Who are you?"], ["fait", "How were you made?"]] };
   let reponse = false;
@@ -608,23 +603,10 @@ window.ui = (() => {
     reponse = false; taire(); visage.muted = true; visage.loop = true;
     for (const b of menu.children) b.classList.remove("en-cours");
   }
-  // Lien « Réponses enregistrées » (2026-12-09) : ouvre les questions sans demander le micro ; caché pendant le bonjour
-  // et la conversation, et en secours (les questions y sont déjà affichées).
-  const bQ = document.getElementById("b-questions");
-  let questionsOuvertes = false;
-  bQ.addEventListener("click", () => {
-    if (ui.ecran !== "tableau") return; // le buste gère son propre clic
-    questionsOuvertes = !questionsOuvertes;
-    if (!questionsOuvertes) finirReponse();
-    afficherQuestions();
-  });
+  const ou = document.getElementById("ou");
   function afficherQuestions() {
     menu.replaceChildren();
-    const secours = conv.secours || r.get("questions") === "1";
-    bQ.hidden = conv.actif || salue || secours;
-    bQ.textContent = ui.t(questionsOuvertes ? "b-questions-cacher" : "b-questions");
-    bQ.setAttribute("aria-expanded", questionsOuvertes);
-    if (!conv.actif && (secours || questionsOuvertes)) for (const [id, texte] of QUESTIONS[ui.langue]) {
+    if (!conv.actif && !salue) for (const [id, texte] of QUESTIONS[ui.langue]) {
       const b = document.createElement("button");
       b.className = "filet";
       b.textContent = texte;
@@ -639,7 +621,7 @@ window.ui = (() => {
       });
       menu.appendChild(b);
     }
-    menu.hidden = menu.children.length === 0;
+    menu.hidden = ou.hidden = menu.children.length === 0;
   }
   function rafraichir() {
     if (ui.ecran !== "tableau") return;
@@ -868,25 +850,13 @@ if (PROJECTION) {
   const menu = document.getElementById("questions");
   const parler = document.getElementById("parler");
   let salut = false, visite = false; // bonjour du reliquaire en cours ; déjà joué pendant cette visite
-  // Réponses enregistrées : seulement en secours, si la conversation en direct n'a pas pu démarrer
-  // (relais injoignable, micro refusé), ou avec ?questions=1 (tests). Jamais pendant la conversation.
-  // Lien « Réponses enregistrées » (2026-12-09), comme pour les tableaux.
-  const bQ = document.getElementById("b-questions");
-  let questionsOuvertes = false;
-  bQ.addEventListener("click", () => {
-    if (ui.oeuvre !== "buste") return; // le lien sert aussi aux tableaux
-    questionsOuvertes = !questionsOuvertes;
-    if (!questionsOuvertes) { video.pause(); finir(); }
-    afficherQuestions();
-  });
+  // Réponses enregistrées : questions visibles d'emblée au-dessus de « ou Parler » (2026-12-10, comme les tableaux),
+  // cachées pendant le bonjour et la conversation.
+  const ou = document.getElementById("ou");
   function afficherQuestions() {
     if (ui.oeuvre !== "buste") return; // vue d'un tableau : elle gère le bouton elle-même
     menu.replaceChildren();
-    const secours = direct.secours || reglages.get("questions") === "1";
-    bQ.hidden = direct.actif || salut || secours;
-    bQ.textContent = ui.t(questionsOuvertes ? "b-questions-cacher" : "b-questions");
-    bQ.setAttribute("aria-expanded", questionsOuvertes);
-    if (!direct.actif && (secours || questionsOuvertes)) for (const [id, texte] of QUESTIONS[ui.langue]) {
+    if (!direct.actif && !salut) for (const [id, texte] of QUESTIONS[ui.langue]) {
       const b = document.createElement("button");
       b.className = "filet";
       b.textContent = texte;
@@ -901,7 +871,7 @@ if (PROJECTION) {
       });
       menu.appendChild(b);
     }
-    menu.hidden = menu.children.length === 0;
+    menu.hidden = ou.hidden = menu.children.length === 0;
     parler.textContent = ui.t(direct.actif || salut ? "arreter" : "parler");
     parler.classList.toggle("en-cours", direct.actif || salut);
   }
@@ -938,7 +908,7 @@ if (PROJECTION) {
   }
   video.addEventListener("ended", finSalut);
   video.addEventListener("error", finSalut);
-  ui.surRetour(() => { annulerSalut(); visite = false; questionsOuvertes = false; });
+  ui.surRetour(() => { annulerSalut(); visite = false; });
   parler.addEventListener("click", () => {
     if (ui.oeuvre !== "buste") return; // le bouton sert aussi aux tableaux
     if (salut) annulerSalut();

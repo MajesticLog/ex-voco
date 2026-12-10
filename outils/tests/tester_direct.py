@@ -5,7 +5,7 @@ Il faut : Unmute et le relais en marche sur la machine de la carte graphique, et
 - Chromium : micro simulé par un fichier (MICRO.wav : silence, une question, puis une autre qui coupe la réponse).
   Vérifie : connexion, salutation jouée, visage animé (vidéo AURA muette), réponse, interruption, fin.
 - Firefox : micro simulé par un son de test (pas de parole). Vérifie : connexion, salutation, visage animé, fin.
-- Les deux : accueil -> clic sur le buste -> scène, sans réponses enregistrées au départ ; relais injoignable ->
+- Les deux : accueil -> clic sur le buste -> scène, 4 questions au départ ; relais injoignable ->
   message et les quatre réponses enregistrées en secours.
 Relève les erreurs de console.
 
@@ -72,7 +72,7 @@ with sync_playwright() as pw:
                 page.click("#buste")
                 page.wait_for_selector("#parler", state="visible", timeout=10000)
                 depart = page.evaluate("document.querySelectorAll('#questions button').length")
-                assert depart == 0, f"{depart} réponses enregistrées au départ au lieu de 0"
+                assert depart == 4, f"{depart} questions au départ au lieu de 4"
                 notes.append("accueil -> scène")
                 page.click("#parler")
                 page.wait_for_function(f"({compter})('pret') > 0", timeout=40000, polling=100)
@@ -98,7 +98,7 @@ with sync_playwright() as pw:
                 page.wait_for_timeout(500)
                 boutons = page.evaluate("document.querySelectorAll('#questions button').length")
                 actif = page.evaluate("window.__direct.actif")
-                ok = boutons == 0 and not actif and page.inner_text("#parler") == "Parler"
+                ok = boutons == 4 and not actif and page.inner_text("#parler") == "Parler"
                 notes.append(f"terminé, {boutons} boutons")
                 # Secours : relais injoignable -> réponses enregistrées.
                 page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene&relais={INJOIGNABLE}")
