@@ -271,12 +271,12 @@ with sync_playwright() as pw:
                 # Lien « Réponses enregistrées » (2026-12-09) : questions sans micro ; cachées pendant la conversation.
                 page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=charles7&{R}")
                 page.wait_for_selector("#tableau", state="visible", timeout=10000)
-                assert page.is_visible("#b-questions") and page.inner_text("#b-questions") == "Réponses enregistrées", "lien absent"
+                assert page.is_visible("#b-questions") and page.inner_text("#b-questions") == "Choisir une question", "lien absent"
                 assert not page.is_visible("#questions"), "questions affichées sans le lien"
                 n = len(recus)
                 page.click("#b-questions")
                 assert page.evaluate("document.querySelectorAll('#questions button').length") == 2, "questions du lien"
-                assert page.inner_text("#b-questions") == "Masquer les réponses enregistrées", "texte du lien ouvert"
+                assert page.inner_text("#b-questions") == "Masquer les questions", "texte du lien ouvert"
                 page.click("#questions button")
                 page.wait_for_function("window.__tableau.reponse && !window.__tableau.visage.paused && "
                                        "!window.__tableau.visage.muted && window.__tableau.visage.currentTime > 0.3",
@@ -291,8 +291,8 @@ with sync_playwright() as pw:
                 assert page.evaluate("document.querySelectorAll('#questions button').length") == 2 \
                     and page.is_visible("#b-questions"), "questions après « Arrêter »"
                 page.click("#b-questions")
-                assert not page.is_visible("#questions") and page.inner_text("#b-questions") == "Réponses enregistrées", "lien refermé"
-                notes.append("lien « Réponses enregistrées » : questions sans micro, cachées pendant la conversation")
+                assert not page.is_visible("#questions") and page.inner_text("#b-questions") == "Choisir une question", "lien refermé"
+                notes.append("lien « Choisir une question » : questions sans micro, cachées pendant la conversation")
                 # Le buste : même lien, quatre questions.
                 page.goto(f"{HOTE}/site/index.html?langue=fr&ecran=scene&{R}")
                 page.wait_for_function("window.__pret === true", timeout=120000, polling=500)
