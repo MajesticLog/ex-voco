@@ -13,11 +13,11 @@ Légende : ⬜ pas commencé · 🟨 en cours · ✅ fait · ⛔ bloqué
 | A. Préparation | Choisir la statue, vérifier les licences, mettre en place git et le carnet | ✅ | Une statue choisie, licence vérifiée (CC0/CC BY, pas de NoAI), git initialisé |
 | 0. Test AURA | Savoir si AURA donne un visage crédible à partir d'un portrait de statue | ✅ | Au moins un des trois portraits donne une vidéo crédible |
 | 1. Conversation fidèle | Vérifier que la statue reste fidèle à sa fiche (texte seul, puis Unmute) | ✅ questions pièges par œuvre (Mistral Small 3.2) ; Unmute testé au micro | Aucune invention sur les questions pièges ; sources correctes sur la majorité |
-| 2. Musée précalculé | Salle three.js, révélation, vidéo AURA sur le visage, sous-titres | 🟨 2.1–2.5 et 2.7 « À propos » faits ; cinq tableaux ajoutés ; 2.6 sous-titres non faits (la phrase comprise s'affiche) | Fonctionne sur Chromium et Firefox, sans erreur console |
-| 3. Conversation en direct | Unmute branché dans la page, interruption visible | ✅ sur la L40S de Kyutai, par tunnel SSH ; six œuvres | Interruption fonctionnelle, source affichée pour chaque réponse |
-| 4. Finitions | « À propos », tests multi-appareils, hébergement, vidéo de présentation | 🟨 prochaine étape : hébergement | Crédits et licences complets |
+| 2. Musée précalculé | Salle three.js, révélation, vidéo AURA sur le visage, sous-titres | 🟨 2.1–2.5 et 2.7 « À propos » faits ; quatre tableaux (Mostaert retiré le 2026-12-08) ; 2.6 sous-titres non faits (la phrase comprise s'affiche) | Fonctionne sur Chromium et Firefox, sans erreur console |
+| 3. Conversation en direct | Unmute branché dans la page, interruption visible | ✅ sur la L40S de Kyutai, en ligne par Tailscale Funnel ; cinq œuvres ; consignes françaises et anglaises | Interruption fonctionnelle, source affichée pour chaque réponse |
+| 4. Finitions | « À propos », tests multi-appareils, hébergement, vidéo de présentation | 🟨 hébergement fait (2026-12-08) ; « À propos » fléché (2026-12-11) ; reste : limite de durée des conversations, vidéos de démo | Crédits et licences complets |
 
-On suit l'ordre. Où on en est et prochaines actions : `TODO.md` (mis à jour le 2026-12-07).
+On suit l'ordre. Où on en est et prochaines actions : `TODO.md` (mis à jour le 2026-12-11).
 
 ---
 
@@ -188,3 +188,12 @@ Inchangées, voir `PLAN_statues.md`. Deux points à corriger dans ce plan quand 
 | 2026-12-07 | Consignes : faits sur l'œuvre stricts, époque en général libre ; noms de la personne représentée variés | Les tableaux refusaient de parler de leur époque ; « la personne que je représente » trop répété (Zoé) |
 | 2026-12-07 | Voix anglaises reportées : en anglais, les œuvres gardent leur voix française | Budget de temps personnel de Zoé ; présélection VCTK gardée dans TODO.md |
 | 2026-12-07 | Prochaine étape : hébergement | Choix de Zoé |
+| 2026-12-08 | Hébergement : relais protégé par clé, 2 conversations au plus ; Caddy + Tailscale Funnel ; Space statique en vitrine | Une seule carte graphique ; aucun port à ouvrir |
+| 2026-12-08 | Voix anglaises britanniques (VCTK) pour les œuvres non françaises ; Charles VII garde sa voix française | Choix de Zoé ; remplace le report du 2026-12-07 |
+| 2026-12-08 | Mostaert retiré (fichiers dans `archives/mostaert/`) | Bloquait en répétant « portrait d'un homme africain » ; sujet délicat, à discuter avec Kyutai |
+| 2026-12-08 | Ce qui part sur GitHub est en anglais ; versions françaises en local | Vitrine pour les entretiens (Zoé) |
+| 2026-12-09 | Page en anglais par défaut ; « Bonjour ! » au premier « Parler », puis la conversation | Choix de Zoé ; le clic autorise le son, le micro ne capte pas le bonjour |
+| 2026-12-10 | Questions enregistrées visibles d'emblée, puis « ou Parler » | Met AURA en avant (Zoé) |
+| 2026-12-10 | « À propos » en surimpression : une flèche de chaque modèle Kyutai vers ce qu'il fait ; pas de cercles ; plus d'avertissement ni de note légale | Demande de Zoé, retours d'Amélou ; « évitons les cercles » |
+| 2026-12-11 | Consignes anglaises par œuvre (`personnage/en/`), gabarit d'Unmute en anglais | En anglais, les œuvres répondaient « I'm just a painting » (Zoé) |
+| 2026-12-11 | Limite de durée des conversations : à faire plus tard, noté dans TODO | Choix de Zoé |

@@ -1,6 +1,6 @@
 # Ex-Voco — bugs and fixes
 
-*Summary as of 2026-12-08. For each bug: what we saw, the cause, the fix.*
+*Summary as of 2026-12-11. For each bug: what we saw, the cause, the fix.*
 
 Method: reproduce, describe, explain the cause, propose a plan, wait for Zoé's approval, fix, rerun the tests in two
 browsers.
@@ -59,3 +59,9 @@ browsers.
   pause.
 - **"Does not understand"** at times in live mode: echo or room noise assumed, not verified; to try with a headset.
 - **A slight jump** of one frame in the bust video, at a junction between AURA blocks (frame 141).
+- **An idle conversation keeps its place** (seen 2026-12-11): the relay has no time limit, so a visitor who leaves a
+  conversation open in a tab blocks one of the two places. Planned: end a conversation after a silence or a
+  maximum duration.
+- **`tester_acces.py` no longer runs** (2026-12-11): see `tests.md`.
+- **English answers, remaining flaws**: Pisanello sometimes speaks as the sitter ("I'm just a young woman…") or says
+  "they used mirrors"; Charles VII says "my garment".

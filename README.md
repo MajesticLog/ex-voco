@@ -4,7 +4,7 @@ https://github.com/user-attachments/assets/7d7a07b3-b0d5-4e81-bfcc-fc1fc025b302
 
 A personal web test, that could be expanded as a full cultural mediation project. Works of art speak, and visitors
 talk to them to learn their story. A fifteenth-century carved wooden reliquary bust stands in a dim virtual chapel,
-with an animated face projection-mapped onto it; five painted portraits get an animated face on the painting itself.
+with an animated face projection-mapped onto it; four painted portraits get an animated face on the painting itself.
 The talking faces come from Kyutai's AURA, the live spoken conversation from Kyutai's Unmute.
 This is **not** an official Kyutai project, and no museum is involved: none of them makes these works speak.
 
@@ -33,8 +33,14 @@ https://github.com/user-attachments/assets/b0dc2289-5f54-49df-9956-22d32081c516
   an H100 GPU to keep up in real time; on the GPU used here, the face plays a loop, so the lips don't follow the words.
 - **The conversation:** each work speaks as an object, never as the person depicted. It answers in the visitor's
   language, sticks to its record for facts about itself, and may talk more freely about its period in general.
-- **The bust's recorded answers:** four precomputed questions per language: who it is, where it comes from, what the crystal is for,
-  and a headache question that shows how medical topics are handled (history only, always pointing to a doctor).
+- **Recorded answers:** shown first under each work, before **Talk**: four per language for the bust (who it is,
+  where it comes from, what the crystal is for, and a headache question that shows how medical topics are handled:
+  history only, always pointing to a doctor), two per painting (who it is, how it was made).
+- **Languages:** English by default, French with `?langue=fr`. Each work has its own instructions in both languages
+  (`personnage/`, `personnage/en/`). In English, the non-French works speak with a British voice; Charles VII keeps
+  his French voice.
+- **About:** an overlay whose arrows point from each Kyutai model to what it does: AURA to the face, Pocket TTS to
+  the mouth, Unmute to the **Talk** button.
 
 ## What is generated, and by what
 
@@ -42,7 +48,7 @@ https://github.com/user-attachments/assets/b0dc2289-5f54-49df-9956-22d32081c516
 |---|---|
 | Talking face video, from one portrait and one audio file | [AURA](https://github.com/kyutai-labs/aura) (Kyutai), run locally |
 | Live conversation (speech recognition, voice, interruptions) | [Unmute](https://github.com/kyutai-labs/unmute) (Kyutai), with Mistral Small 3.2 as the language model (not a Kyutai model) |
-| Voice of the recorded videos | [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (Kyutai), voices from the CML-TTS dataset (CC BY 4.0) |
+| Voice of the recorded videos | [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (Kyutai), voices from the CML-TTS and VCTK datasets (CC BY 4.0) |
 | First draft of the answers | Gemma 4 E4B, run locally through Ollama; then reviewed and edited by hand |
 | Restored colours of the face | Qwen-Image-Edit-2511 (through ComfyUI), guided by depth and contour maps of the scan |
 | Video stabilisation onto the carved face | MediaPipe Face Landmarker and OpenCV |
@@ -63,9 +69,9 @@ cd ex-voco
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000/site/>, choose a work, and click **Talk**. Without the live server, four
-recorded answers are offered instead. Drag to walk around the bust and scroll to move closer. `?langue=en` starts
-in English.
+Then open <http://localhost:8000/site/> and choose a work. Click one of the recorded questions, or **Talk** for the
+live conversation (without the live server, the recorded questions stay available). Drag to walk around the bust
+and scroll to move closer. `?langue=fr` starts in French.
 
 ## Repository layout
 
@@ -82,12 +88,16 @@ The working notes and scripts are in French.
 ## Status
 
 - Done: the chapel, the bust, the projected face (rendered as projector light on the wood), precomputed answers
-  in French and English, five talking paintings, a live spoken conversation with
+  in French and English, four talking paintings, a live spoken conversation with
   [Unmute](https://github.com/kyutai-labs/unmute) (Kyutai) that can be interrupted, a home page with a carousel
   and an "About" overlay whose arrows show what each Kyutai model does (face, voice, conversation), with a link to the credits.
-- Known limit: in English, the works keep their French voice, hence a French accent.
-- Next: public hosting of the live conversation; later, a live animated face (AURA in real time needs a faster
-  GPU than the one used so far).
+- Online: the live conversation runs on an NVIDIA L40S lent by Kyutai, reached through Tailscale Funnel; a static
+  copy is on a Hugging Face Space. Conversation needs an access key in the link; without it, recorded answers.
+- Known limits: at most two live conversations at a time (a third visitor gets the recorded answers and can try
+  again later); an open conversation has no time limit yet, so an idle tab keeps its place; in live conversation
+  the lips do not follow the words (see above).
+- Next: end idle conversations automatically; later, a live animated face (AURA in real time needs a faster GPU
+  than the one used so far).
 
 ## Credits and licences
 

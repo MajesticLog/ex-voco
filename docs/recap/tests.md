@@ -1,6 +1,6 @@
 # Ex-Voco — tests
 
-*Summary as of 2026-12-08.*
+*Summary as of 2026-12-11.*
 
 ## The rule
 
@@ -18,7 +18,7 @@ reported to Zoé.
 | `tester_tableau.py` | Painting view with a fake relay: animated face square in place (error < 1.5 px), painting never under the buttons, short caption, face animated when the work speaks and hidden in silence, greetings, each painting sends the right work name to the relay, fallback when the relay is missing |
 | `tester_direct.py` | Real conversation with Unmute (microphone simulated with a sound file): connection, first answer, animated face, still face in silence, interruption (Chromium), stop, fallback |
 | `tester_reponses.py` | Visitor without a key, on a non-local address: the microphone is never requested, "reserved for invited guests" message, 4 answers for the bust, 2 per painting; each answer video exists, plays with sound and the "animated by AURA" caption, another question interrupts it, everything hides at the end; questions in English |
-| `tester_acces.py` | Relay rules: no key and wrong key refused, 2 conversations accepted, the 3rd gets "busy", a freed slot is taken again |
+| `tester_acces.py` | Relay rules: no key and wrong key refused, 2 conversations accepted, the 3rd gets "busy", a freed slot is taken again. Currently broken (2026-12-11): run on the server, the relay closes a keyless connection before the test sends its first message; from Zoé's PC, Python crashes on TLS (antivirus HTTPS inspection, probably) |
 | `tester_en_ligne.py` | The online site: 3D bust, a painting, no missing file, no console error; without a key, the fallback; with the key, the conversation starts |
 | `tester_comparer.py` | Comparison page of AURA on paintings (trial phase) |
 
@@ -31,6 +31,14 @@ reported to Zoé.
 - **Simulated dialogues with Unmute** (`outils/direct/dialogue_unmute.py`): a visitor played by another voice,
   conversation recorded in stereo. Measured: answer 0.1 to 1 s after the end of the question; the work goes quiet
   0.56 s (fr) and 0.66 s (en) after being interrupted; switching from French to English works.
+
+- **Two conversations at once** (2026-12-11): two copies of the relay test script (`tester_relais.py`, on the
+  server) run together, one with Charles VII and one with the bust: a question, then a second one that interrupts the
+  answer. Both works answered (about 9.5 s of voice each, about 2 s after the question) and both interruptions
+  worked.
+- **English answers** (2026-12-11): Zoé's question on the colours of Charles VII's portrait and the trick series in
+  English, before and after the English instructions: stock disclaimers 6/6 before, 0/36 after; repeated
+  self-introductions 3/6 before, 0/72 after.
 
 ## Measurements
 
@@ -55,3 +63,6 @@ the questions, videos refused on the Space).
 - Speech recognition in a real room (echo, noise): the microphone is simulated with a file.
 - Real phone browsers (Safari on iOS, Chrome on Android): Playwright only simulates the screen size.
 - The site on the Space from Zoé's PC (domain blocked by Avast).
+- More than two visitors at once with real browsers (the limit is checked with scripts only).
+- `tester_tableau.py` failed once in three runs on Chromium desktop (2026-12-10), between the About checks and the
+  English conversation step; not reproduced since.

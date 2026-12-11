@@ -34,3 +34,17 @@ Retour en arrière : retirer la ligne du service backend dans docker-compose.ove
 - **Conteneurs d'Unmute** : `docker update --restart unless-stopped` (redémarrent après une panne ou un redémarrage).
 - **Caddy** (dépôt officiel, https://caddyserver.com/docs/install#debian-ubuntu-raspbian) : https et `wss://…/relais`
   vers le relais. Voir `Caddyfile`.
+
+## Consignes anglaises et gabarit d'Unmute (2026-12-11)
+
+- **Consignes** : le relais prend `OEUVRE.en.md` (et `instructions.en.md` pour le buste) quand la page est en anglais ;
+  sinon la version française. Fichiers dans `/root/statues/consignes/` et `/root/statues/`, produits par
+  `outils/personnage/assembler.py`.
+- **Gabarit « statue » d'Unmute** (`outils/direct/patch_unmute_statue.py`) : une version française et une anglaise,
+  choisies selon la langue ; plus de section « premier message » (le bonjour est une vidéo enregistrée). Pour
+  réappliquer : `git checkout unmute/llm/system_prompt.py`, `python3 unmute/patch_unmute_statue.py`, puis
+  `docker compose restart backend`. Ancienne version : `/root/statues/system_prompt.avant_2026-12-11.py`.
+- **Capacité** : STT et TTS à 2 places (`ajouts/stt.toml`, `ajouts/tts.toml`), Mistral (llama.cpp) à 4. Deux
+  conversations simultanées vérifiées le 2026-12-11 avec deux `tester_relais.py` lancés ensemble sur le serveur
+  (relais sur `ws://127.0.0.1:8767?cle=…`).
+- **Pas de limite de durée** : une conversation laissée ouverte garde sa place (à corriger, voir `TODO.md`).

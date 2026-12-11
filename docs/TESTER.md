@@ -15,15 +15,18 @@ python -m http.server 8000
 
 Open <http://localhost:8000/site/>.
 
-1. The home page shows the works in a carousel: the reliquary bust (3D, projection mapping) and five painted
-   portraits (Fouquet's Charles VII, Mostaert's African man, Pisanello's princess, a man and a woman from the Fayum).
+1. The home page shows the works in a carousel: the reliquary bust (3D, projection mapping) and four painted
+   portraits (Fouquet's Charles VII, Pisanello's princess, a man and a woman from the Fayum).
    Use the arrows or click a neighbour to bring it to the centre, then click the centre one to open it.
 2. In the chapel, drag to walk around the bust (±45°) and scroll to move closer.
-3. Click **Talk**. Without the live server, the page says the conversation is unavailable and shows four
-   recorded answers instead: click one to hear it and see the projected face speak (precomputed AURA video).
-   A painting greets the visitor with a short recorded video if **Talk** is not clicked within 10 seconds.
-4. **FR / EN** (top right) switches the language (the works speak English with their French voice, hence a French accent); **About** shows an overlay whose arrows point from each
-   Kyutai model to what it does (AURA: the face, Pocket TTS: the mouth, Unmute: **Talk**), with a link to the credits.
+3. Under each work, recorded questions are shown first (four for the bust, two per painting), then "or" and
+   **Talk**. Click a question to hear the answer and see the face speak (precomputed AURA video, in sync with the
+   voice). The first **Talk** plays a short recorded "Hello!", then opens the live conversation; without the live
+   server, the page says the conversation is unavailable and keeps the recorded questions.
+4. **FR / EN** (top right) switches the language (English by default; `?langue=fr` starts in French). In English,
+   the non-French works speak with a British voice; Charles VII keeps his French voice. **About** shows an overlay
+   whose arrows point from each Kyutai model to what it does (AURA: the face, Pocket TTS: the mouth, Unmute:
+   **Talk**), with a link to the credits.
 
 If you see "Error code: 404 — File not found", the server was started from the wrong folder: stop it (Ctrl+C),
 `cd` to the repository root and start it again.
@@ -58,8 +61,9 @@ cd unmute && git checkout c49982e && cd ..        # version tested; a later chan
 mkdir -p ajouts voix modeles
 cp ex-voco/outils/direct/serveur/start_moshi_server_public.sh ex-voco/outils/direct/serveur/tts.toml ajouts/
 cp ex-voco/outils/direct/serveur/docker-compose.override.yml ex-voco/outils/direct/serveur/voices.yaml unmute/
-cp ex-voco/personnage/instructions.md instructions.md
-# Paintings' instructions (the relay picks instructions and voice by the work's name, from a fixed list in relais.py)
+cp ex-voco/personnage/instructions.md ex-voco/personnage/instructions.en.md .
+# Paintings' instructions, French and English (the relay picks instructions and voice by the work's name and the
+# page's language, from a fixed list in relais.py)
 # Note: the TTS only knows the voices present when it started; after adding a voice, run
 # `docker compose restart tts` (an unknown voice silently falls back to the default voice).
 mkdir -p consignes && cp ex-voco/personnage/consignes/*.md consignes/
@@ -68,10 +72,14 @@ mkdir -p consignes && cp ex-voco/personnage/consignes/*.md consignes/
 uvx hf download unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF \
     Mistral-Small-3.2-24B-Instruct-2506-Q5_K_M.gguf --local-dir modeles
 
-# Voices (kyutai/tts-voices, CC BY 4.0): one per work (list in relais.py) and Unmute's default voice
-for v in cml-tts/fr/1406_1028_000009-0003 cml-tts/fr/4193_3103_000004-0001 cml-tts/fr/9834_9697_000150-0003 \
+# Voices (kyutai/tts-voices, CC BY 4.0): one French and one English voice per work (list in relais.py),
+# and Unmute's default voice
+for v in cml-tts/fr/1406_1028_000009-0003 cml-tts/fr/4193_3103_000004-0001 \
          cml-tts/fr/12205_11650_000004-0002 cml-tts/fr/4482_3103_000063-0001 cml-tts/fr/7591_6742_000149-0002; do
   uvx hf download kyutai/tts-voices --local-dir voix "${v}_enhanced.wav" "${v}_enhanced.wav.1e68beda@240.safetensors"
+done
+for v in vctk/p227_023 vctk/p229_023 vctk/p231_023 vctk/p243_023; do
+  uvx hf download kyutai/tts-voices --local-dir voix "${v}.wav" "${v}.wav.1e68beda@240.safetensors"
 done
 uvx hf download kyutai/tts-voices --local-dir voix unmute-prod-website/default_voice.wav \
     "unmute-prod-website/default_voice.wav.1e68beda@240.safetensors"
@@ -118,7 +126,8 @@ To use a relay at another address, add `?relais=ws://host:port` (or `wss://` if 
 |---|---|
 | "Conversation unavailable for now. Here are some recorded answers." | The tunnel or the relay is not running, or Unmute is still starting. Check `relais.log` and `curl localhost/api/v1/health` on the GPU machine. |
 | "microphone refused" | The browser blocked the microphone: allow it in the address bar, and open the page on `localhost`. |
-| The bust answers in the wrong language, or mishears | Speech recognition errors; speak a little closer to the microphone. The character's instructions are in `personnage/instructions.md` (copy again and rerun `maj_personnage.py`, then `docker compose restart backend`). |
+| The bust answers in the wrong language, or mishears | Speech recognition errors; speak a little closer to the microphone. The character's instructions are in `personnage/instructions.md` and `personnage/instructions.en.md` (copy them again; the relay rereads them at each conversation). |
+| "The works are already talking with other visitors" | Two conversations are already open (the relay allows two at a time, `MAX_CONVERSATIONS`). Wait for one to end, then click **Talk** again. |
 
 ### Automated test
 

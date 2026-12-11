@@ -3,7 +3,7 @@
 Liste des actions concrètes. Le plan et les décisions sont dans `PLAN.md` ; le détail de chaque étape dans `CARNET.md` (local).
 Cocher au fur et à mesure.
 
-## Où on en est (2026-12-08, fin de session)
+## Où on en est (2026-12-11)
 
 - **En ligne** : https://ex-voco.tailabaf03.ts.net (lien principal ; la conversation demande `?cle=…`, clé dans
   `/root/statues/relais/acces.env` sur le serveur ; ne la donner qu'à l'équipe). Servi par la L40S de Kyutai
@@ -15,16 +15,30 @@ Cocher au fur et à mesure.
 - **Œuvres** : le buste (3D, masque ovale rétabli le 2026-12-08) et quatre tableaux (Charles VII, Pisanello, homme
   et femme du Fayoum). **Mostaert retiré** le 2026-12-08 (bloquait en répétant « portrait d'un homme africain » ;
   Zoé en parle à Kyutai) : fichiers dans `archives/mostaert/`, ligne commentée dans `outils/direct/relais.py`.
-- Chaque œuvre dit « Bonjour ! » / « Hello! » dès l'arrivée ; 2 réponses enregistrées par tableau (`contenu/reponses_tableaux.md`),
-  4 pour le buste ; astuce « Vous pouvez lui couper la parole » au premier son d'une conversation.
+- Page en anglais par défaut (`?langue=fr`). Sous chaque œuvre : les questions enregistrées d'abord (4 pour le buste,
+  2 par tableau, `contenu/reponses_tableaux.md`), puis « ou » et « Parler ». Le premier « Parler » joue « Bonjour ! » /
+  « Hello! », puis ouvre la conversation ; astuce « Vous pouvez lui couper la parole » au premier son.
+- **À propos** : surimpression fléchée (AURA -> visage, Pocket TTS -> bouche, Unmute -> « Parler ») ; plus aucun
+  avertissement affiché ; crédits dans `CREDITS.md`.
 - **Voix anglaises** : accent britannique (VCTK) pour les œuvres non françaises ; Charles VII garde sa voix française.
-- **Relais** : clé, 2 conversations au plus (STT d'Unmute monté à 2 places), phrases des visiteurs non notées.
+  **Consignes anglaises** (`personnage/en/`, `OEUVRE.en.md`) choisies par le relais pour les pages en anglais.
+- **Relais** : clé, 2 conversations au plus (STT et TTS d'Unmute à 2 places, Mistral à 4), phrases des visiteurs non
+  notées. Deux conversations simultanées vérifiées le 2026-12-11. Au-delà : message « occupé » et réponses enregistrées.
 - Lèvres : synchronisées dans les réponses enregistrées et les bonjours ; boucles en conversation libre (AURA en direct
   demanderait une H100 : 8 images/s mesurées sur la L40S avec --compile, pour 16 nécessaires).
 
 ## Prochaines étapes
 
-- [ ] Zoé : enregistrer une vidéo de secours d'une vraie conversation (Win + Alt + R).
+- [ ] **Relais : libérer les places inutilisées.** Aujourd'hui une conversation n'a aucune limite de durée : un onglet
+  laissé ouvert garde une des 2 places. Terminer une conversation après un silence du visiteur (par ex. 2 min) et/ou
+  après une durée maximale (par ex. 10 min) ; la page revient aux questions enregistrées. Mesurer d'abord.
+- [ ] **Réparer `outils/tests/tester_acces.py`** : sur le serveur, le relais ferme une connexion sans clé avant que le
+  test envoie son premier message ; depuis le PC, Python plante sur TLS (« OPENSSL_Uplink… no OPENSSL_Applink »,
+  sans doute Avast).
+- [ ] **Vidéos de démo dans le README** : `ex-voco_desktop_leger.mp4` (3 Mo) et `ex-voco_mobile.mp4` (3,7 Mo) dans
+  Téléchargements (demande de micro coupée, voix de Zoé absente de l'enregistrement). Zoé les glisse dans le README
+  sur github.com ; Claude ajoute ensuite la section « Demo ».
+- [x] Zoé : vidéo de secours d'une vraie conversation (enregistrements ordinateur et téléphone du 2026-12-11).
 - [ ] Zoé : tester le lien avec clé sur PC et téléphone (conversation au micro, bonjour, astuce d'interruption).
 - [ ] Portraits qui s'arrêtent parfois de s'animer sur mobile : à préciser (lien, téléphone, direct ou réponse enregistrée).
 - [ ] Après les entretiens : arrêter Funnel (`tailscale funnel --https=443 off`), rendre la machine.
@@ -36,7 +50,7 @@ Cocher au fur et à mesure.
 - **Serveur** : relais `systemctl restart relais-statues` (réglages dans `/root/statues/relais/acces.env`) ;
   Caddy `/etc/caddy/Caddyfile` (copie : `outils/direct/serveur/Caddyfile`) ; Funnel `tailscale funnel status` ;
   Unmute brut : `ssh -N -L 8080:localhost:8081 root@51.159.143.186`. Détails : `outils/direct/serveur/LISEZMOI.md`.
-- **Tests en ligne** : `uv run --system-certs --with playwright python outils/tests/tester_en_ligne.py DOSSIER`
+- **Tests en ligne** : `uv run --system-certs --with playwright==1.65.3 python outils/tests/tester_en_ligne.py DOSSIER URL`
   (avec `CLE_ACCES` : conversation) ; règles du relais : `outils/tests/tester_acces.py` (tunnel ouvert) ;
   réponses enregistrées et visiteur sans clé : `outils/tests/tester_reponses.py`.
 - **Tunnels depuis ce PC** (à rouvrir s'ils tombent : symptôme « Conversation indisponible ») :
@@ -51,9 +65,10 @@ Cocher au fur et à mesure.
 - **Nouvelle voix sur le serveur** : `uvx hf download kyutai/tts-voices --local-dir voix <wav> <wav>.1e68beda@240.safetensors`
   dans `/root/statues`, puis `docker compose restart tts` (une voix inconnue retombe sans erreur sur la voix par défaut).
   Essai direct du TTS : `/root/statues/tts_essai.py` (IP du conteneur tts : 172.18.0.5).
-- **Changer une consigne** : modifier `personnage/oeuvres/<oeuvre>.md` (ou `personnage/commun.md`), puis
-  `python outils/personnage/assembler.py`, puis copier `personnage/consignes/<oeuvre>.md` dans `/root/statues/consignes/`
-  (relue à chaque conversation). Ne jamais modifier `personnage/consignes/` ni `personnage/instructions.md` à la main.
+- **Changer une consigne** : modifier `personnage/oeuvres/<oeuvre>.md` (ou `personnage/commun.md`), et la version
+  anglaise dans `personnage/en/`, puis `python outils/personnage/assembler.py`, puis copier
+  `personnage/consignes/<oeuvre>.md` et `<oeuvre>.en.md` dans `/root/statues/consignes/` (le buste :
+  `personnage/instructions.md` et `instructions.en.md` dans `/root/statues/`) ; relues à chaque conversation. Ne jamais modifier `personnage/consignes/` ni `personnage/instructions.md` à la main.
   Questions pièges avec Mistral (tunnel 18002) :
   `OEUVRE=x SERIE=tout python outils/llm/questions_pieges.py mistral-small-3.2-24b http://127.0.0.1:18002/v1`
   (SERIE : pieges, hors_sujet, tout).
@@ -77,6 +92,9 @@ Cocher au fur et à mesure.
   le silence de 10 s après « Parler ».
 - [ ] « Charles Quint » : si la mauvaise prononciation revient, lire les lignes « dit » du journal du relais.
 - [ ] « Ne comprend pas » : après les tests, lire les lignes « entendu » du journal ; essayer au casque (écho probable).
+- [ ] Écouter une conversation en anglais (consignes anglaises du 2026-12-11).
+- [ ] Surimpression « À propos » sur téléphone : pointes des flèches sur le visage et la bouche de chaque œuvre
+  (surtout la bouche du buste et le profil de Pisanello) ; carte Pocket TTS pas trop longue.
 
 ## Améliorations possibles (non urgentes)
 
@@ -84,6 +102,10 @@ Cocher au fur et à mesure.
   (« Je suis là. ») ; Charles se présente à la première question ; Fayoum homme « peut-être symbole de richesse ».
 - [ ] Relire les pages du Met et du Brooklyn Museum (erreurs 429 le 2026-12-07) ; compléter les fiches Fayoum.
 - [ ] Buste : siècle parfois en chiffres (« XVe ») ; « tonsured clerk » -> « tonsured cleric ».
+- [ ] Consignes anglaises : Pisanello parle parfois comme la personne peinte (« I'm just a young woman… »), dit
+  « they used mirrors » et « perhaps it was the fashion » ; Charles VII dit « my garment ».
+- [ ] `tester_tableau.py` : un échec sur trois passages (Chromium bureau, 2026-12-10), entre « À propos » et la
+  conversation en anglais ; à surveiller.
 - [x] Licences de Qwen-Image-Edit-2511, de la LoRA Lightning, de l'encodeur de texte et du VAE vérifiées (2026-12-09, `CREDITS.md`) ; Mistral y est déjà.
 - [ ] Gemma 4 (essais de LLM seulement, pas dans la page) : l'ajouter à `CREDITS.md` si on le mentionne.
 - [ ] Défauts connus du buste : visage un peu clair ; yeux peints ouverts sur des paupières mi-closes ; léger saut vers l'image 141.
@@ -113,3 +135,6 @@ Cocher au fur et à mesure.
 - [x] Carrousel, projection du visage seul, indice 3D, Unmute qui attend le visiteur, consignes « époque libre » (2026-12-07)
 - [x] Hébergement : relais protégé (clé, 2 conversations), Caddy + Tailscale Funnel, Space statique ; voix britanniques ;
   réponses enregistrées des tableaux ; « Bonjour ! » à l'arrivée ; Mostaert retiré ; masque ovale (2026-12-08)
+- [x] Anglais par défaut ; « Bonjour ! » au premier « Parler » ; aperçu de lien ; `CREDITS.md` en anglais (2026-12-09)
+- [x] Questions enregistrées d'abord, puis « ou Parler » ; consignes anglaises ; favicon sans losange rouge ;
+  « À propos » en surimpression fléchée ; deux conversations simultanées vérifiées (2026-12-10 / 11)

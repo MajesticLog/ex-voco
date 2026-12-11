@@ -1,10 +1,10 @@
 # Ex-Voco — the concept
 
-*Summary as of 2026-12-08. A personal project by Zoé Caudron, not an official Kyutai demo.*
+*Summary as of 2026-12-11. A personal project by Zoé Caudron, not an official Kyutai demo.*
 
 ## The idea
 
-A small online museum where old works of art speak. You walk up to a work, it says "Hello!", and you can talk to it
+A small online museum where old works of art speak. You walk up to a work, pick a recorded question or talk to it
 out loud to learn its story. The work speaks **as an object** ("I am a portrait painted on an oak panel"), never in
 the name of the person depicted. It separates what is established (the museum record) from what is assumed, and says
 when nobody knows.
@@ -37,16 +37,21 @@ Jan Mostaert's *Portrait of an African Man* (Rijksmuseum) was withdrawn on 2026-
 1. **Home page**: a carousel of works, the technique and models under each one, and one sentence that explains the
    research ("AURA animates a face from a voice alone; Unmute lets you talk out loud with a work and interrupt it at
    any time").
-2. **In front of a work**: "Hello!" (an AURA video in sync with the voice, with the caption "Face animated by AURA,
-   in sync with the voice").
-3. **"Talk"**: live conversation through the microphone (with the link that carries the access key). A hint says you
-   can interrupt the work. During live conversation, the face plays precomputed AURA animations while the work
-   speaks (see why in `choices_and_reasons.md`).
-4. **Without a key, or when conversation is not possible**: recorded answers (4 for the bust, 2 per painting),
-   animated by AURA in sync with their voice.
-5. **About**: the works and their sources, what is reconstructed (colours, face), the models, the credits.
+2. **In front of a work**: recorded questions first (4 for the bust, 2 per painting), then "or" and **Talk**. A
+   recorded answer is an AURA video in sync with the voice, with the caption "Face animated by AURA, in sync with
+   the voice".
+3. **"Talk"**: the first press plays a short recorded "Hello!", then opens the live conversation through the
+   microphone (with the link that carries the access key). A hint says you can interrupt the work. During live
+   conversation, the face plays precomputed AURA animations while the work speaks (see why in
+   `choices_and_reasons.md`).
+4. **Without a key, when two conversations are already open, or when conversation is not possible**: a short
+   message, and the recorded questions stay available.
+5. **About**: an overlay over the work, with an arrow from each Kyutai model to what it does (AURA: the face,
+   Pocket TTS: the mouth, Unmute: the **Talk** button), and a link to the credits (`CREDITS.md`).
 
-In English, the non-French works speak with a British accent; Charles VII keeps his French voice.
+The page is in English by default (`?langue=fr` for French). In English, each work uses its own English
+instructions (`personnage/en/`), and the non-French works speak with a British accent; Charles VII keeps his French
+voice.
 
 ## How it is built
 
@@ -55,9 +60,10 @@ In English, the non-French works speak with a British accent; Charles VII keeps 
   files (`outils/chaine/produire.py`, `outils/tableaux/produire_visages.py`).
 - **Live**: Unmute (Docker) and Mistral Small 3.2 (llama.cpp) on an NVIDIA L40S lent by Kyutai. A small Python relay
   converts audio between the page (raw PCM) and Unmute (Opus), picks the work's instructions and voice, checks the
-  access key and allows at most two simultaneous conversations (`outils/direct/relais.py`).
-- **Characters**: one set of instructions per work, assembled from shared blocks and a sourced record sheet
-  (`personnage/`, `fiche/`).
+  access key and allows at most two simultaneous conversations (`outils/direct/relais.py`). Two real conversations
+  at once were checked on 2026-12-11 (both answered and could be interrupted).
+- **Characters**: one set of instructions per work and per language, assembled from shared blocks and a sourced
+  record sheet (`personnage/`, `personnage/en/`, `fiche/`).
 - **Online**: Caddy on the machine (local only) and Tailscale Funnel for the public https address, with no open port.
   A static copy on a Hugging Face Space serves as a showcase.
 
