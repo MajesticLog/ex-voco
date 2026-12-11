@@ -22,8 +22,8 @@ Open <http://localhost:8000/site/>.
 3. Click **Talk**. Without the live server, the page says the conversation is unavailable and shows four
    recorded answers instead: click one to hear it and see the projected face speak (precomputed AURA video).
    A painting greets the visitor with a short recorded video if **Talk** is not clicked within 10 seconds.
-4. **FR / EN** (top right) switches the language (the works speak English with their French voice, hence a French accent); **About** has the object record, what is reconstructed,
-   the Kyutai models and the credits.
+4. **FR / EN** (top right) switches the language (the works speak English with their French voice, hence a French accent); **About** shows an overlay whose arrows point from each
+   Kyutai model to what it does (AURA: the face, Pocket TTS: the mouth, Unmute: **Talk**), with a link to the credits.
 
 If you see "Error code: 404 — File not found", the server was started from the wrong folder: stop it (Ctrl+C),
 `cd` to the repository root and start it again.

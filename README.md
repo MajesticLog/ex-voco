@@ -76,7 +76,7 @@ The working notes and scripts are in French.
 - Done: the chapel, the bust, the projected face (rendered as projector light on the wood), precomputed answers
   in French and English, five talking paintings, a live spoken conversation with
   [Unmute](https://github.com/kyutai-labs/unmute) (Kyutai) that can be interrupted, a home page with a carousel
-  and an "About" panel with credits and notices.
+  and an "About" overlay whose arrows show what each Kyutai model does (face, voice, conversation), with a link to the credits.
 - Known limit: in English, the works keep their French voice, hence a French accent.
 - Next: public hosting of the live conversation; later, a live animated face (AURA in real time needs a faster
   GPU than the one used so far).
