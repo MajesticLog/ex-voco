@@ -189,22 +189,29 @@
   .panneau figcaption { position: absolute; top: 100%; left: 50%; width: min(max(100%, 36em), 92vw); transform: translateX(-50%); margin-top: 34px; text-align: center;
                         font-size: 0.78em; font-style: italic; color: var(--papier-2); line-height: 1.25; }
 
-  /* À propos */
-  #apropos { position: fixed; z-index: 28; top: var(--liseré); right: var(--liseré); bottom: var(--liseré);
-             width: min(430px, 100vw); border-left: 1px solid var(--encre); padding: 66px 32px 30px; overflow-y: auto;
-             transform: translateX(110%); transition: transform 0.35s; }
-  #apropos.ouvert { transform: none; }
-  @media (max-width: 600px) {
-    #apropos { top: auto; left: var(--liseré); width: auto; height: 76%; border-left: 0; border-top: 1px solid var(--encre); transform: translateY(110%); }
-  }
-  #apropos h2 { font: 400 40px/1 var(--titre); margin: 0; }
-  #apropos h3 { margin: 22px 0 6px; color: var(--rouge); font-size: 0.82em; }
-  #apropos p, #apropos li { margin: 0 0 6px; font-size: 0.95em; }
-  #apropos ul { padding-left: 1.1em; margin: 0; }
-  #apropos li::marker { content: "◆  "; color: var(--ocre); font-size: 0.6em; }
-  #apropos .note { font-size: 0.85em; color: var(--encre-douce); font-style: italic; }
-  #apropos a { color: var(--rouge); }
-  .avertissement { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--ocre); font-style: italic; }
+  /* « À propos » en surimpression (2026-12-11, maquette validée par Zoé) : trois modèles de Kyutai ; sur une œuvre,
+     une flèche part de chacun vers ce qu'il fait (AURA -> visage, Pocket TTS -> bouche, Unmute -> « Parler »).
+     Sur l'accueil, sans visage : carte centrée, sans flèches. */
+  #apropos { position: fixed; inset: 0; z-index: 60; background: rgba(18, 11, 8, 0.93); color: var(--papier); }
+  #apropos.sur-oeuvre { background: rgba(18, 11, 8, 0.74); }
+  #apropos[hidden] { display: none; }
+  body.ap-ouvert #coin, body.ap-ouvert #retour, body.ap-ouvert #indice-3d { visibility: hidden; }
+  #ap-fleches { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #ap-fermer, #ap-credits { position: absolute; top: calc(var(--liseré) + 14px); background: none; border: 0; padding: 4px;
+                            color: var(--papier); font: inherit; font-size: 0.85em; opacity: 0.85; cursor: pointer; }
+  #ap-fermer { right: calc(var(--liseré) + 14px); }
+  #ap-credits { left: calc(var(--liseré) + 14px); text-decoration: underline; text-decoration-color: var(--ocre); text-underline-offset: 3px; }
+  #ap-fermer:hover, #ap-credits:hover { opacity: 1; }
+  .ap-boite { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 86vw); text-align: center; }
+  .ap-titre { margin: 0 0 26px; font-size: 1.25em; font-style: italic; line-height: 1.3; }
+  .ap-titre a, .ap-carte a { color: inherit; text-decoration-color: var(--ocre); text-underline-offset: 3px; }
+  .ap-carte { margin: 0 0 16px; line-height: 1.3; }
+  .ap-carte b { display: block; color: var(--ocre-clair); font-variant: small-caps; letter-spacing: 0.08em; font-size: 1.1em; font-weight: 500; }
+  #apropos.sur-oeuvre .ap-boite { position: static; transform: none; width: auto; }
+  #apropos.sur-oeuvre .ap-titre { position: absolute; left: 0; right: 0; top: calc(var(--liseré) + 52px); padding: 0 28px;
+                                  font-size: 1.05em; margin: 0; }
+  #apropos.sur-oeuvre .ap-carte { position: absolute; max-width: 210px; margin: 0; text-align: left; }
+  #apropos.sur-oeuvre .ap-carte span { font-size: 0.88em; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -294,49 +301,21 @@
   </div>
 </div>
 
-<aside id="apropos" class="papier" aria-label="À propos" data-t-label="apropos">
-  <h2 data-t="apropos">À propos</h2>
-  <!-- Volet court (Zoé, 2026-12-09) : Kyutai et ses modèles, ce qui est reconstitué ; crédits dans CREDITS.md. -->
-  <div data-langue="fr">
-  <h3 class="capitales">Kyutai</h3>
-  <p><a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a> : laboratoire de recherche en IA à Paris, en science ouverte.
-     Cette démo utilise trois modèles de Kyutai :</p>
-  <ul>
-    <li><b><a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a></b> : la conversation à voix haute, qu'on peut interrompre. Reconnaissance et synthèse
-        vocales de Kyutai ; les réponses sont écrites par un modèle de langage (Mistral Small 3.2), qui n'est pas de Kyutai.</li>
-    <li><b><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a></b> : anime un portrait à partir d'une image et d'une voix. Les réponses
-        enregistrées sont synchronisées sur la voix ; en conversation libre, le visage joue une boucle (le temps réel
-        demanderait un GPU H100).</li>
-    <li><b><a href="https://github.com/kyutai-labs/pocket-tts" target="_blank" rel="noopener">Pocket TTS</a></b> : la voix des réponses enregistrées.</li>
-  </ul>
-  <h3 class="capitales">Ce qui est reconstitué</h3>
-  <p>Le visage peint du reliquaire est une reconstitution hypothétique, générée par un modèle d'image (Qwen-Image-Edit)
-     qui n'est pas de Kyutai, puis projetée sur la sculpture en 3D. Les visages des tableaux sont animés dans l'image :
-     les vraies œuvres ne bougent pas.</p>
-  <p class="note">Usage non commercial (poids d'AURA sous licence CC BY-NC).
-     <a href="https://github.com/MajesticLog/ex-voco/blob/main/CREDITS.md" target="_blank" rel="noopener">Crédits et licences</a>.</p>
-  <p class="avertissement">Contenu à visée historique, généré en partie par IA : il peut contenir des erreurs.</p>
+<!-- « À propos » : surimpression (2026-12-11). Les textes français sont ici ; anglais dans EN. Flèches : ui.cibles. -->
+<div id="apropos" hidden role="dialog" aria-modal="true" aria-labelledby="ap-titre">
+  <svg id="ap-fleches" aria-hidden="true"></svg>
+  <a id="ap-credits" href="https://github.com/MajesticLog/ex-voco/blob/main/CREDITS.md" target="_blank" rel="noopener" data-t="ap-credits">Crédits</a>
+  <button id="ap-fermer" data-t="ap-fermer">Fermer ✕</button>
+  <div class="ap-boite">
+    <p id="ap-titre" class="ap-titre"></p>
+    <p class="ap-carte" id="ap-aura"><b><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a></b>
+      <span data-t="ap-aura">anime le visage à partir de la voix seule</span></p>
+    <p class="ap-carte" id="ap-pocket"><b><a href="https://github.com/kyutai-labs/pocket-tts" target="_blank" rel="noopener">Pocket TTS</a></b>
+      <span data-t="ap-pocket">transforme le texte en parole pour les réponses enregistrées, avec une voix choisie pour chaque œuvre (femme ou homme, aiguë ou grave…)</span></p>
+    <p class="ap-carte" id="ap-unmute"><b><a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a></b>
+      <span data-t="ap-unmute">permet de parler à voix haute et de couper la parole à l'œuvre à tout moment</span></p>
   </div>
-  <div data-langue="en" hidden>
-  <h3 class="capitales">Kyutai</h3>
-  <p><a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a>: an open-science AI research lab in Paris.
-     This demo uses three Kyutai models:</p>
-  <ul>
-    <li><b><a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a></b>: spoken conversation that you can interrupt. Speech recognition and speech
-        synthesis by Kyutai; the answers are written by a language model (Mistral Small 3.2), which is not made by Kyutai.</li>
-    <li><b><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a></b>: animates a portrait from an image and a voice. The recorded answers
-        are in sync with the voice; in free conversation, the face plays a loop (real time would need an H100 GPU).</li>
-    <li><b><a href="https://github.com/kyutai-labs/pocket-tts" target="_blank" rel="noopener">Pocket TTS</a></b>: the voice of the recorded answers.</li>
-  </ul>
-  <h3 class="capitales">What is reconstructed</h3>
-  <p>The reliquary's painted face is a hypothetical reconstruction, generated by an image model (Qwen-Image-Edit)
-     that is not made by Kyutai, then projected onto the 3D sculpture. The paintings' faces are animated within the
-     image: the real works do not move.</p>
-  <p class="note">Non-commercial use (AURA weights under the CC BY-NC licence).
-     <a href="https://github.com/MajesticLog/ex-voco/blob/main/CREDITS.md" target="_blank" rel="noopener">Credits and licences</a>.</p>
-  <p class="avertissement">Historical content, partly generated by AI: it may contain errors.</p>
-  </div>
-</aside>
+</div>
 
 <script>
 // --- Interface (sans la 3D) : écrans, liseré, médaillons, « À propos », langue. Partagée avec la 3D par window.ui.
@@ -412,6 +391,12 @@ window.ui = (() => {
     "indice-3d": "Drag to move around the bust",
     interrompre: "You can interrupt at any time: just speak.",
     ou: "or",
+    "ap-titre-oeuvre": "Three <a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a> models bring this work to life.",
+    "ap-titre-accueil": "Three <a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a> models bring these works to life.",
+    "ap-aura": "animates the face from the voice alone",
+    "ap-pocket": "turns text into speech for the recorded answers, in a voice chosen for each work (woman or man, high- or low-pitched…)",
+    "ap-unmute": "lets you talk out loud and interrupt the work at any time",
+    "ap-credits": "Credits", "ap-fermer": "Close ✕",
     "mention-aura": "Face animated by AURA, in sync with the voice",
     parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
     erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
@@ -431,6 +416,8 @@ window.ui = (() => {
     "sans-cle": "La conversation en direct est réservée aux invités. Voici quelques réponses enregistrées.",
     interrompre: "Vous pouvez lui couper la parole : parlez, simplement.",
     ou: "ou",
+    "ap-titre-oeuvre": "Trois modèles de <a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a> donnent vie à cette œuvre.",
+    "ap-titre-accueil": "Trois modèles de <a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a> donnent vie à ces œuvres.",
     "mention-aura": "Visage animé par AURA, synchronisé sur la voix",
     "legende-charles7": "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450",
     "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450",
@@ -512,15 +499,73 @@ window.ui = (() => {
   surLangue.push(legende);
   suivreCentre();
 
+  // « À propos » en surimpression. Chaque vue donne ses cibles (ui.cibles(écran, fonction)) : points d'écran du visage
+  // et de la bouche, ou null. Les flèches partent du nom du modèle et pointent vers la cible.
   const bA = document.getElementById("b-apropos"), volet = document.getElementById("apropos");
-  bA.onclick = () => bA.setAttribute("aria-expanded", volet.classList.toggle("ouvert"));
+  const fleches = document.getElementById("ap-fleches"), titreAp = document.getElementById("ap-titre");
+  const carte = { aura: document.getElementById("ap-aura"), pocket: document.getElementById("ap-pocket"),
+                  unmute: document.getElementById("ap-unmute") };
+  const cibles = {};
+  function fleche(x1, y1, x2, y2) {
+    const mx = (x1 + x2) / 2 + (y2 - y1) * 0.15, my = (y1 + y2) / 2 - (x2 - x1) * 0.15; // légère courbe
+    const ang = Math.atan2(y2 - my, x2 - mx), L = 11, pointe = (d) => `${x2 - L * Math.cos(ang + d)},${y2 - L * Math.sin(ang + d)}`;
+    for (const d of [`M${x1},${y1} Q${mx},${my} ${x2},${y2}`, `M${pointe(-0.45)} L${x2},${y2} L${pointe(0.45)}`]) {
+      const p = document.createElementNS(SVG, "path");
+      p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", "#d9c08a"); p.setAttribute("stroke-width", "1.5");
+      fleches.appendChild(p);
+    }
+  }
+  function placer(el, x, y, aDroite) { // aDroite : x est le bord droit de la carte
+    el.style.top = `${y}px`;
+    if (aDroite) { el.style.right = `${Math.max(24, innerWidth - x)}px`; el.style.textAlign = "right"; }
+    else el.style.left = `${Math.max(24, x)}px`;
+    return el.getBoundingClientRect();
+  }
+  function dessinerApropos() {
+    if (volet.hidden) return;
+    fleches.replaceChildren();
+    const c = cibles[ui.ecran]?.() || null;
+    volet.classList.toggle("sur-oeuvre", !!c);
+    titreAp.innerHTML = t(c ? "ap-titre-oeuvre" : "ap-titre-accueil");
+    for (const el of Object.values(carte)) el.removeAttribute("style");
+    if (!c) return;
+    const parler = document.getElementById("parler").getBoundingClientRect();
+    const qs = [...document.querySelectorAll("#questions button")].map((b) => b.getBoundingClientRect()).filter((q) => q.height);
+    const haut = qs.length ? Math.min(...qs.map((q) => q.top)) : parler.top;
+    const talk = [parler.left - 6, parler.top + parler.height / 2];
+    if (innerWidth > 700) {
+      const a = placer(carte.aura, c.visage[0] - 330, c.visage[1] - 40);
+      fleche(a.right + 8, a.top + 12, c.visage[0] - 14, c.visage[1]);
+      const p = placer(carte.pocket, c.bouche[0] + 330, c.bouche[1] + 30, true);
+      fleche(p.left - 8, p.top + 12, c.bouche[0] + 14, c.bouche[1]);
+      const u = placer(carte.unmute, parler.left - 250, parler.top - 30);
+      fleche(u.right + 8, u.top + 12, ...talk);
+    } else {
+      const a = placer(carte.aura, 26, titreAp.getBoundingClientRect().bottom + 22);
+      fleche(a.left + 40, a.bottom + 6, c.visage[0] - 10, c.visage[1] - 8);
+      const p = placer(carte.pocket, innerWidth - 26, Math.min(c.bouche[1] + 95, haut - 190), true);
+      fleche(p.right - 50, p.top - 6, c.bouche[0] + 8, c.bouche[1] + 8);
+      const u = placer(carte.unmute, 26, haut - 72);
+      fleche(u.left + 30, u.bottom + 4, ...talk);
+    }
+  }
+  function ouvrirApropos(ouvert) {
+    volet.hidden = !ouvert; bA.setAttribute("aria-expanded", ouvert);
+    document.body.classList.toggle("ap-ouvert", ouvert);
+    if (ouvert) { dessinerApropos(); document.getElementById("ap-fermer").focus(); }
+  }
+  bA.onclick = () => ouvrirApropos(volet.hidden);
+  volet.addEventListener("click", (e) => { if (!e.target.closest("a")) ouvrirApropos(false); }); // un clic hors des liens ferme
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !volet.hidden) ouvrirApropos(false); });
+  addEventListener("resize", dessinerApropos);
+  surLangue.push(dessinerApropos);
 
   // Écrans : accueil -> (buste) -> chargement si la 3D n'est pas prête -> scène ; accueil -> (tableau) -> tableau.
   // ui.oeuvre : l'œuvre de l'écran affiché (« buste », « charles7 », « pisanello », « fayoum_homme », « fayoum_femme »), null sur l'accueil.
   let prete = false, attend = false;
   function montrer(nom, oeuvre = nom === "accueil" ? null : "buste") {
-    // Le volet « À propos » ne survit pas à un changement d'écran (bug du 2026-12-09 : resté ouvert au retour).
-    volet.classList.remove("ouvert"); bA.setAttribute("aria-expanded", false);
+    // « À propos » ne survit pas à un changement d'écran (bug du 2026-12-09 : resté ouvert au retour).
+    ouvrirApropos(false);
     document.getElementById("accueil").hidden = nom !== "accueil";
     document.getElementById("chargement").hidden = nom !== "chargement";
     document.getElementById("tableau").hidden = nom !== "tableau";
@@ -533,6 +578,7 @@ window.ui = (() => {
   const ui = {
     get langue() { return langue; }, t, ecran: "accueil", oeuvre: null, montrer,
     surLangue: (f) => surLangue.push(f), surRetour: (f) => surRetour.push(f), surEcran: (f) => surEcran.push(f),
+    cibles: (ecran, f) => { cibles[ecran] = f; },
     scenePrete() { prete = true; if (attend) montrer("scene"); },
   };
   montrer(r.get("ecran") === "scene" ? "scene" : "accueil");
@@ -546,10 +592,11 @@ window.ui = (() => {
 // visage.json (écrit par outils/tableaux/recomposer.py) donne la place du carré dans l'image : x, y, cote, en pixels
 // de l'image, et la taille de l'image (largeur, hauteur). Les vidéos parle_N sont muettes : la voix vient du direct.
 (() => {
-  const OEUVRES = { charles7: { dossier: "tableaux/charles7/", videos: 3 }, 
-                    pisanello: { dossier: "tableaux/pisanello/", videos: 3 },
-                    fayoum_homme: { dossier: "tableaux/fayoum_homme/", videos: 3 },
-                    fayoum_femme: { dossier: "tableaux/fayoum_femme/", videos: 3 } };
+  // reperes : visage et bouche, en proportion du carré du visage AURA (visage.json), relevés à l'œil (« À propos »).
+  const OEUVRES = { charles7: { dossier: "tableaux/charles7/", videos: 3, reperes: [[0.52, 0.38], [0.52, 0.60]] },
+                    pisanello: { dossier: "tableaux/pisanello/", videos: 3, reperes: [[0.36, 0.42], [0.18, 0.61]] },
+                    fayoum_homme: { dossier: "tableaux/fayoum_homme/", videos: 3, reperes: [[0.48, 0.32], [0.49, 0.56]] },
+                    fayoum_femme: { dossier: "tableaux/fayoum_femme/", videos: 3, reperes: [[0.47, 0.30], [0.44, 0.53]] } };
   const r = new URLSearchParams(location.search);
   const RELAIS = adresseRelais(r);
   const EXTENSION = document.createElement("video").canPlayType('video/webm; codecs="vp9, opus"') ? "webm" : "mp4";
@@ -656,6 +703,11 @@ window.ui = (() => {
   }
   new ResizeObserver(reserver).observe(bas);
   new ResizeObserver(reserver).observe(legende);
+  ui.cibles("tableau", () => { // « À propos » : visage et bouche à l'écran
+    const r = visage.getBoundingClientRect(), [v, b] = OEUVRES[nom]?.reperes ?? [];
+    if (!v || !r.width) return null;
+    return { visage: [r.x + v[0] * r.width, r.y + v[1] * r.height], bouche: [r.x + b[0] * r.width, r.y + b[1] * r.height] };
+  });
   window.__tableau = { conv, visage, get salue() { return salue; }, get reponse() { return reponse; } }; // pour les tests (outils/tests/tester_tableau.py)
 
   // Visage : montré seulement une fois la lecture partie (pas d'image noire), caché dès que la voix se tait.
@@ -697,6 +749,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 const HAUTEUR_BUSTE = 0.305; // notice du Hunt Museum : H 30,5 cm
 const HAUTEUR_SOCLE = 1.1;
 const VISAGE = new THREE.Vector3(0, HAUTEUR_SOCLE + HAUTEUR_BUSTE * 0.55, 0);
+// « À propos » : hauteur du visage et de la bouche sous le centre du portrait projeté, en part de la hauteur du buste.
+const REPERES_BUSTE = [0.02, -0.10];
 // Zone de visite : celle pour laquelle le décor a été découpé (outils/decor/decouper.py).
 const ANGLE_MAX = THREE.MathUtils.degToRad(45);
 const DIST_MIN = 0.8, DIST_MAX = 2.5;
@@ -964,6 +1018,16 @@ if (PROJECTION) {
   projecteur.position.set(vise.x, vise.y, b.max.z + recul);
   projecteur.lookAt(vise);
   projecteur.updateMatrixWorld();
+  // « À propos » (2026-12-11) : visage et bouche sur la sculpture, trouvés en lançant un rayon depuis le projecteur
+  // (au centre du portrait, puis un peu plus bas), puis ramenés à l'écran par la caméra du visiteur à chaque ouverture.
+  const rayon = new THREE.Raycaster();
+  const surBuste = (dy) => {
+    rayon.set(projecteur.position, vise.clone().add(new THREE.Vector3(0, dy * dims.y, 0)).sub(projecteur.position).normalize());
+    return rayon.intersectObject(buste, true)[0]?.point ?? vise.clone();
+  };
+  const P_VISAGE = surBuste(REPERES_BUSTE[0]), P_BOUCHE = surBuste(REPERES_BUSTE[1]);
+  const aLEcran = (v) => { const q = v.clone().project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
+  ui.cibles("scene", () => ({ visage: aLEcran(P_VISAGE), bouche: aLEcran(P_BOUCHE) }));
   // Ce que le projecteur voit vraiment : on rend une fois la profondeur du buste depuis le projecteur (comme une
   // ombre portée). Un point caché derrière une autre partie du buste (le cou derrière le menton) ne reçoit rien.
   const vueProjecteur = new THREE.WebGLRenderTarget(1024, 1024, { depthTexture: new THREE.DepthTexture(1024, 1024) });

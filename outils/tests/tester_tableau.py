@@ -194,12 +194,20 @@ with sync_playwright() as pw:
                 page.wait_for_timeout(300)
                 assert not page.evaluate("window.__tableau.conv.actif") and page.inner_text("#parler") == "Parler", "arrêt"
                 notes.append("arrêt")
-                # Bug du 2026-12-09 : « À propos » ouvert sur un tableau, puis retour : le volet doit se fermer.
+                # « À propos » en surimpression (2026-12-11) : trois flèches (6 traits) sur l'œuvre ; un clic sur le voile
+                # ferme. Bug du 2026-12-09 : un retour à l'accueil doit aussi le fermer (retour déclenché par le script,
+                # le bouton étant caché sous la surimpression).
                 page.click("#b-apropos")
-                page.wait_for_function("document.getElementById('apropos').classList.contains('ouvert')", timeout=3000)
-                page.click("#retour")
+                page.wait_for_selector("#apropos", state="visible", timeout=3000)
+                assert page.evaluate("document.querySelectorAll('#ap-fleches path').length") == 6, "flèches de « À propos »"
+                assert page.get_attribute("#b-apropos", "aria-expanded") == "true", "aria-expanded ouvert"
+                page.mouse.click(taille["width"] // 2, 5 + taille["height"] // 3)
+                assert not page.is_visible("#apropos") and page.get_attribute("#b-apropos", "aria-expanded") == "false", "fermé par un clic"
+                page.click("#b-apropos")
+                page.wait_for_selector("#apropos", state="visible", timeout=3000)
+                page.evaluate("document.getElementById('retour').click()")
                 assert page.is_visible("#accueil"), "retour à l'accueil"
-                assert not page.evaluate("document.getElementById('apropos').classList.contains('ouvert')"), "« À propos » resté ouvert"
+                assert not page.is_visible("#apropos"), "« À propos » resté ouvert"
                 assert page.get_attribute("#b-apropos", "aria-expanded") == "false", "aria-expanded du bouton « À propos »"
                 ouvrir(page, "#o-charles7")
                 notes.append("« À propos » fermé au retour")
@@ -256,12 +264,13 @@ with sync_playwright() as pw:
                 page.wait_for_selector("#tableau", state="visible", timeout=10000)
                 assert "King of France" in page.inner_text("#t-legende") and page.inner_text("#parler") == "Talk", "anglais"
                 assert page.evaluate("document.documentElement.lang") == "en", "anglais par défaut"
-                # « À propos » traduit (2026-12-09) : la version anglaise seule est visible.
+                # « À propos » en anglais, fermé par Échap.
                 page.click("#b-apropos")
-                page.wait_for_function("document.getElementById('apropos').classList.contains('ouvert')", timeout=3000)
+                page.wait_for_selector("#apropos", state="visible", timeout=3000)
                 texte = page.inner_text("#apropos")
-                assert "open-science AI research lab" in texte and "Credits and licences" in texte and "Crédits" not in texte, "« À propos » en anglais"
-                page.click("#b-apropos")
+                assert "Three Kyutai models bring this work to life" in texte and "Credits" in texte and "Crédits" not in texte                     and "Pocket TTS" in texte, "« À propos » en anglais"
+                page.keyboard.press("Escape")
+                assert not page.is_visible("#apropos"), "Échap ferme « À propos »"
                 page.click("#parler")
                 page.wait_for_function(f"({compter})('pret') > 0", timeout=20000, polling=100)
                 assert recus[n].get("langue") == "en" and recus[n].get("oeuvre") == "charles7", f"début reçu : {recus[n]}"
