@@ -35,9 +35,7 @@ Cocher au fur et à mesure.
 - [ ] **Réparer `outils/tests/tester_acces.py`** : sur le serveur, le relais ferme une connexion sans clé avant que le
   test envoie son premier message ; depuis le PC, Python plante sur TLS (« OPENSSL_Uplink… no OPENSSL_Applink »,
   sans doute Avast).
-- [ ] **Vidéos de démo dans le README** : `ex-voco_desktop_leger.mp4` (3 Mo) et `ex-voco_mobile.mp4` (3,7 Mo) dans
-  Téléchargements (demande de micro coupée, voix de Zoé absente de l'enregistrement). Zoé les glisse dans le README
-  sur github.com ; Claude ajoute ensuite la section « Demo ».
+- [x] **Vidéos de démo dans le README** (ordinateur et téléphone, ajoutées par Zoé sur github.com, légendes par Claude ; 2026-12-11).
 - [x] Zoé : vidéo de secours d'une vraie conversation (enregistrements ordinateur et téléphone du 2026-12-11).
 - [ ] Zoé : tester le lien avec clé sur PC et téléphone (conversation au micro, bonjour, astuce d'interruption).
 - [ ] Portraits qui s'arrêtent parfois de s'animer sur mobile : à préciser (lien, téléphone, direct ou réponse enregistrée).

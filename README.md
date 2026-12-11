@@ -2,19 +2,20 @@
 
 https://github.com/user-attachments/assets/7d7a07b3-b0d5-4e81-bfcc-fc1fc025b302
 
+*On a computer: Charles VII answers a recorded question, then a live conversation through the microphone (only the
+work's voice was recorded, not the visitor's).*
+
 A personal web test, that could be expanded as a full cultural mediation project. Works of art speak, and visitors
 talk to them to learn their story. A fifteenth-century carved wooden reliquary bust stands in a dim virtual chapel,
 with an animated face projection-mapped onto it; four painted portraits get an animated face on the painting itself.
 The talking faces come from Kyutai's AURA, the live spoken conversation from Kyutai's Unmute.
 This is **not** an official Kyutai project, and no museum is involved: none of them makes these works speak.
 
-
-
 https://github.com/user-attachments/assets/b0dc2289-5f54-49df-9956-22d32081c516
 
+*On a phone: the home carousel, a recorded answer from the Fayum portrait of a woman, then a live conversation.*
 
 ![The reliquary bust in the apse of the virtual chapel, its projected face speaking](docs/demo.gif)
-
 
 ## What you see
 
