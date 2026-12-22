@@ -59,7 +59,7 @@ wav = dossier / "voix.wav"
 env = dict(os.environ)
 env.pop("SSLKEYLOGFILE", None)
 subprocess.run(
-    ["uvx", "--system-certs", "pocket-tts", "generate", "--language", LANGUES[langue], "--voice", str(voix),
+    ["uvx", "--system-certs", "--with", "tokenizers==0.23.3", "pocket-tts==4.0.1", "generate", "--language", LANGUES[langue], "--voice", str(voix),
      "--text", rep, "--output-path", str(wav)],
     check=True, env=env,
 )

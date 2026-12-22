@@ -69,7 +69,7 @@ for cle, nom in VOIX_FICHIERS.items():
     wav = SORTIES / f"voix_{cle}.wav"
     if not wav.exists():
         voix = next(VOIX.glob(f"*/cml-tts/fr/{nom}"))
-        subprocess.run(["uvx", "--system-certs", "pocket-tts", "generate", "--language", "french", "--voice", str(voix),
+        subprocess.run(["uvx", "--system-certs", "--with", "tokenizers==0.23.3", "pocket-tts==4.0.1", "generate", "--language", "french", "--voice", str(voix),
                         "--text", PHRASE, "--output-path", str(wav)], check=True, env=env)
 
 for nom in choisis:

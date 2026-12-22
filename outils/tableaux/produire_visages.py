@@ -160,7 +160,7 @@ for nom, langue, phrase in travaux:
         shutil.copy(travail / f, dossier / f)
     wav, mp4 = dossier / "voix.wav", dossier / "cadre.mp4"
     if not wav.exists():
-        subprocess.run(["uvx", "--system-certs", "pocket-tts", "generate", "--language", langue,
+        subprocess.run(["uvx", "--system-certs", "--with", "tokenizers==0.23.3", "pocket-tts==4.0.1", "generate", "--language", langue,
                         "--voice", str(voix_en if langue == "english" else voix),
                         "--text", phrase, "--output-path", str(wav)], check=True, env=env)
     if not mp4.exists():

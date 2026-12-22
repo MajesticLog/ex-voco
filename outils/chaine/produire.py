@@ -46,7 +46,7 @@ for ident in choisis:
     print(f"== {ident} : {rep[:60]}…", flush=True)
     if not wav.exists():
         t0 = time.time()
-        subprocess.run(["uvx", "--system-certs", "pocket-tts", "generate", "--language", LANGUES[langue], "--voice", str(VOIX_LANGUE[langue]),
+        subprocess.run(["uvx", "--system-certs", "--with", "tokenizers==0.23.3", "pocket-tts==4.0.1", "generate", "--language", LANGUES[langue], "--voice", str(VOIX_LANGUE[langue]),
                         "--text", rep, "--output-path", str(wav)], check=True, env=env)
         print(f"   voix {time.time() - t0:.0f} s", flush=True)
     if not mp4.exists():
