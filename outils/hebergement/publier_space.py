@@ -6,13 +6,14 @@ Usage (depuis la racine du projet, compte HF déjà connecté par `hf auth login
 --essai : prépare le dossier et liste les fichiers, sans rien envoyer.
 
 Contenu du Space :
-    site/*                     -> /            (index.html, images, vidéos…)
+    site/* suivis par git      -> /            (index.html, images, vidéos…)
     CREDITS.md                 -> /CREDITS.md
     outils/hebergement/space_README.md -> /README.md  (en-tête du Space : sdk static)
 Les fichiers du Space absents de cette liste sont supprimés.
 """
 
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -22,7 +23,13 @@ RACINE = Path(__file__).resolve().parents[2]
 
 
 def preparer(dossier: Path):
-    shutil.copytree(RACINE / "site", dossier, dirs_exist_ok=True)
+    # Seulement les fichiers de site/ suivis par git : les essais non suivis (polices, icônes…) ne partent pas.
+    suivis = subprocess.run(["git", "ls-files", "-z", "site"], cwd=RACINE, capture_output=True, check=True).stdout
+    for chemin in suivis.decode("utf-8").split("\0"):
+        if chemin:
+            cible = dossier / Path(chemin).relative_to("site")
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(RACINE / chemin, cible)
     shutil.copy2(RACINE / "CREDITS.md", dossier / "CREDITS.md")
     shutil.copy2(RACINE / "outils" / "hebergement" / "space_README.md", dossier / "README.md")
 

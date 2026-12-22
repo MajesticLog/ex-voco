@@ -70,6 +70,21 @@ with sync_playwright() as pw:
                 assert n == len(OEUVRES), f"{n} œuvres sur l'accueil"
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_accueil.png"))
                 notes.append("accueil")
+                # Icônes et aperçu des liens partagés (2026-12-22) : fichiers présents, image 1200 x 630 à une adresse
+                # absolue sur la branche, aucun « Kyutai » dans les balises.
+                meta = lambda cle: page.get_attribute(f"meta[property='{cle}'], meta[name='{cle}']", "content")
+                for cle in ("og:title", "og:description", "og:image", "twitter:card", "twitter:image", "description"):
+                    assert meta(cle), f"balise absente : {cle}"
+                    assert "kyutai" not in meta(cle).lower(), f"Kyutai dans {cle}"
+                apercu = "https://raw.githubusercontent.com/MajesticLog/ex-voco/tour-jean-sans-peur/site/images/apercu.jpg"
+                assert meta("og:image") == apercu and meta("twitter:image") == apercu, "adresse de l'aperçu"
+                for lien in page.locator("link[rel='icon'], link[rel='apple-touch-icon']").all():
+                    href = lien.get_attribute("href")
+                    assert (RACINE / "site" / href).is_file(), f"icône absente : {href}"
+                dims = page.evaluate("""async () => { const i = new Image(); i.src = 'images/apercu.jpg';
+                                        await i.decode(); return [i.naturalWidth, i.naturalHeight]; }""")
+                assert dims == [1200, 630], f"aperçu {dims}"
+                notes.append("icônes et aperçu")
                 # Mode d'emploi
                 page.click("#b-aide")
                 assert page.is_visible("#aide"), "mode d'emploi non ouvert"
