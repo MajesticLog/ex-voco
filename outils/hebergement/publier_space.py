@@ -1,15 +1,15 @@
-"""Publie le site sur le Space Hugging Face statique (ex-voco), en un seul commit.
+"""Publie le site sur le Space Hugging Face statique de la version tour Jean-sans-Peur (ex-voco-tour), en un seul commit.
+(Branche tour-jean-sans-peur. La version Kyutai, sur main, publie sur Potiron/ex-voco.)
 
 Usage (depuis la racine du projet, compte HF déjà connecté par `hf auth login`) :
     uv run --system-certs --with huggingface_hub python outils/hebergement/publier_space.py [--essai]
 --essai : prépare le dossier et liste les fichiers, sans rien envoyer.
 
-Contenu du Space (la page charge le buste par « ../3D/ » : à la racine du Space, cela donne « /3D/ ») :
-    site/*                     -> /            (index.html, direct.js, images, vidéos…)
-    3D/reliquary_bust.glb      -> /3D/reliquary_bust.glb
+Contenu du Space :
+    site/*                     -> /            (index.html, images, vidéos…)
     CREDITS.md                 -> /CREDITS.md
     outils/hebergement/space_README.md -> /README.md  (en-tête du Space : sdk static)
-Les fichiers du Space absents de cette liste sont supprimés. Aucune clé ici : elle est donnée dans le lien (?cle=).
+Les fichiers du Space absents de cette liste sont supprimés.
 """
 
 import shutil
@@ -17,14 +17,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-SPACE = "Potiron/ex-voco"
+SPACE = "Potiron/ex-voco-tour"
 RACINE = Path(__file__).resolve().parents[2]
 
 
 def preparer(dossier: Path):
     shutil.copytree(RACINE / "site", dossier, dirs_exist_ok=True)
-    (dossier / "3D").mkdir()
-    shutil.copy2(RACINE / "3D" / "reliquary_bust.glb", dossier / "3D" / "reliquary_bust.glb")
     shutil.copy2(RACINE / "CREDITS.md", dossier / "CREDITS.md")
     shutil.copy2(RACINE / "outils" / "hebergement" / "space_README.md", dossier / "README.md")
 

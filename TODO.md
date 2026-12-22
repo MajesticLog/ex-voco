@@ -3,7 +3,42 @@
 Liste des actions concrètes. Le plan et les décisions sont dans `PLAN.md` ; le détail de chaque étape dans `CARNET.md` (local).
 Cocher au fur et à mesure.
 
-## Où on en est (2026-12-11)
+## Version tour Jean-sans-Peur (branche `tour-jean-sans-peur`, depuis le 2026-12-22)
+
+Kyutai a répondu non. Proposition à la tour Jean-sans-Peur (contact : Agnès Lavoye) : version gratuite, QR code,
+Space statique `Potiron/ex-voco-tour` (à créer). La version Kyutai reste sur `main`.
+« Fini » pour la phase 1 : un Space public avec 4 portraits liés à Jean sans Peur qui répondent chacun à 2-3
+questions (français et anglais), un QR code imprimable, tests verts.
+
+### À faire, dans l'ordre
+
+- [x] Branche, retrait du buste et du direct, pied de page (Zoé, lifeasaplant.com), « Mode d'emploi », français par
+  défaut. Test : `outils/tests/tester_tour.py` (2026-12-22).
+- [ ] **Choisir et vérifier les 4 portraits** (impact haut, coût moyen ; risque : image sous droits ; ≈ 2 h) :
+  Jean sans Peur (Anvers / copie du Louvre), Philippe le Hardi, Marguerite de Bavière, Philippe le Bon, ou
+  d'autres personnages « à la mode » ; source et licence de chaque photo, notées dans `CREDITS.md`.
+- [ ] **Fiches et réponses** (impact haut, coût moyen ; risque : fait inventé ; ≈ 1 h par portrait) : `fiche/`,
+  `contenu/reponses_tableaux.md` ; une question sur le vêtement, en lien avec « La Mode au Moyen Âge ».
+- [ ] **Visages et voix** (impact haut, coût moyen ; ≈ 30 min de calcul par portrait, carte graphique du PC) :
+  `outils/tableaux/produire_visages.py`.
+- [ ] Remplacer les 4 tableaux actuels dans la page, retirer leurs fichiers de la branche.
+- [ ] Créer le Space `Potiron/ex-voco-tour`, publier (`outils/hebergement/publier_space.py`), tester en ligne.
+- [ ] QR code (bibliothèque Python `qrcode`, accord de Zoé le 2026-12-22).
+
+### En attente de Zoé
+
+- [ ] Si Agnès Lavoye est intéressée : demander à Kyutai si l'usage d'AURA (CC BY-NC) à la tour leur convient.
+- [ ] Confirmer avec la tour les dates des expositions (« La Mode au Moyen Âge », « La Place du Louvre » : jusqu'au
+  7 mars 2027 d'après les agendas en ligne).
+
+### Idées pour plus tard (phase 2)
+
+- [ ] Question tapée au clavier : le portrait s'anime et écrit sa réponse en « parlant », même sans le son.
+  Carte graphique louée qui ne s'allume qu'à l'usage (serverless) ; accès limité au wifi de la tour (adresse IP
+  publique fixe de la tour, à vérifier) pour éviter les appels de l'extérieur. ZeroGPU écarté pour Unmute
+  (Gradio seulement, GPU prêté appel par appel).
+
+## Où on en est (2026-12-11, version Kyutai, branche main)
 
 - **En ligne** : https://ex-voco.tailabaf03.ts.net (lien principal ; la conversation demande `?cle=…`, clé dans
   `/root/statues/relais/acces.env` sur le serveur ; ne la donner qu'à l'équipe). Servi par la L40S de Kyutai

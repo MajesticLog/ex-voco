@@ -7,41 +7,19 @@
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <!-- Aperçu des liens partagés (Open Graph, cartes Twitter/X ; 2026-12-09). Pas d'og:url : chaque réseau garde l'adresse partagée (ts.net
      ou Space). Image servie par GitHub, pour survivre à la fin de l'hébergement (ts.net) ; capture de l'accueil en anglais (choix de Zoé), 1200 x 630 (essais/apercu/). -->
-<meta name="description" content="Talk to works of art, powered by Kyutai: faces animated by AURA, spoken conversation with Unmute.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Ex-Voco">
-<meta property="og:title" content="Ex-Voco: talk to works of art, powered by Kyutai">
-<meta property="og:description" content="Faces animated by AURA, spoken conversation with Unmute.">
-<meta property="og:image" content="https://raw.githubusercontent.com/MajesticLog/ex-voco/main/site/images/apercu.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ex-Voco home page: works of art in trefoil medallions.">
-<meta property="og:locale" content="en_GB">
-<meta property="og:locale:alternate" content="fr_FR">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Ex-Voco: talk to works of art, powered by Kyutai">
-<meta name="twitter:description" content="Faces animated by AURA, spoken conversation with Unmute.">
-<meta name="twitter:image" content="https://raw.githubusercontent.com/MajesticLog/ex-voco/main/site/images/apercu.jpg">
+<meta name="description" content="Ex-Voco : des portraits de la tour Jean-sans-Peur prennent la parole. Choisissez une question, le portrait vous répond.">
 <meta name="theme-color" content="#efe7d8">
 <!--
-  Ex-Voco : des œuvres d'art retrouvent un visage et une voix : le reliquaire en bois polychrome (3D, visage projeté : projection mapping)
-  et des tableaux (2D, visage animé dans l'image).
+  Ex-Voco, version pour la tour Jean-sans-Peur (branche tour-jean-sans-peur, 2026-12-22) : des portraits peints
+  liés à Jean sans Peur retrouvent un visage animé et une voix. Version statique (Space Hugging Face, QR code) :
+  seulement des réponses enregistrées (voix Pocket TTS, visage AURA, calculés à l'avance) ; pas de micro, pas de serveur.
+  La version Kyutai (buste en 3D, conversation en direct avec Unmute) reste sur la branche main.
   Interface (d'après la maquette essais/ui/exvoco.html, choix de Zoé du 2026-12-06) : accueil (choix de l'œuvre),
-  chargement, scène avec un seul bouton « Parler », volets « À propos » et langue. Papier clair, encre brune,
+  vue d'un tableau avec ses questions, « Mode d'emploi » en surimpression, langue. Papier clair, encre brune,
   rouge, filets ocre ; liseré en barres décalées autour de l'écran.
-  Étape 2.2 : le buste à sa taille réelle (30,5 cm) sur un socle, dans l'abside de la chapelle de
-  Santa Fe de Montfred (photogrammétrie de medieval.cat, CC BY 4.0, découpée et allégée : voir outils/decor/),
-  dans la pénombre. Le visiteur tourne doucement autour du visage, dans une zone bornée (±45°, de 0,8 à 2,5 m).
-  Unités : mètres. Le pied du socle est à l'origine ; le visiteur est côté +Z.
-  Étape 3 : « Parler » : conversation en direct au micro (Unmute, par outils/direct/relais.py ;
-  adresse du relais : relais=, sinon adresseRelais() dans direct.js ; clé : cle=). Les réponses précalculées (vidéos AURA) n'apparaissent
-  qu'en secours (relais injoignable, micro refusé), ou avec questions=1.
-  Tableaux (élargissement du 2026-12-07) : vue 2D simple, l'image du tableau et, par-dessus, le carré du visage
-  animé (vidéos AURA muettes recomposées sur le tableau : outils/tableaux/produire_visages.py), montré tant que la
-  voix de l'œuvre a du volume. Même conversation en direct que le buste (direct.js), avec la consigne et la voix
-  du tableau (le relais les choisit d'après le nom de l'œuvre).
-  Paramètres d'adresse : langue=fr (anglais par défaut) ; ecran=scene (aller directement à la scène, pour les tests), ecran=charles7, ecran=pisanello, ecran=fayoum_homme, ecran=fayoum_femme (vue d'un tableau) ;
-  pour les tests seulement : angle (degrés ; + : le visiteur passe sur sa droite), dist (m), haut (m, œil).
+  Tableaux : vue 2D simple, l'image du tableau et, par-dessus, le carré du visage animé (vidéos AURA recomposées sur
+  le tableau : outils/tableaux/produire_visages.py), montré pendant la réponse.
+  Paramètres d'adresse : langue=en (français par défaut) ; ecran=NOM_DE_L_OEUVRE (vue d'un tableau, pour les tests).
 -->
 <style>
   @font-face { font-family: "Pirata One"; src: url("fonts/PirataOne-Regular.ttf"); }
@@ -84,7 +62,10 @@
   #accueil { overflow-y: auto; text-align: center; display: flex; flex-direction: column; padding: calc(var(--liseré) + 44px) 22px calc(var(--liseré) + 24px); }
   #accueil h1 { margin: 0; font: 400 clamp(60px, 8vw, 92px)/0.95 var(--titre); }
   .devise { margin: 10px auto 0; max-width: 26em; font-style: italic; color: var(--encre-douce); }
-  .recherche { margin: 8px auto 0; max-width: 34em; font-size: 0.85em; color: var(--encre-douce); }
+  /* Pied de page de l'accueil (2026-12-22) : le lieu, l'autrice, son site. */
+  .pied { margin: auto auto 0; padding-top: 18px; font-size: 0.78em; color: var(--encre-douce); }
+  .pied a { color: inherit; text-decoration-color: var(--ocre); text-underline-offset: 2px; }
+  .pied a:hover { color: var(--rouge); }
   .losanges { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 16px 0; }
   .losanges i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--ocre); }
   .losanges i.plein { width: 13px; height: 13px; background: var(--encre); border: 0; position: relative; }
@@ -122,52 +103,25 @@
   .points { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
   .points i { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--ocre); }
   .points i.actif { background: var(--rouge); border-color: var(--rouge); }
-  /* Liens vers les pages d'explication des modèles (Kyutai), 2026-12-09 */
-  .recherche a { color: inherit; text-decoration-color: var(--ocre); text-underline-offset: 2px; }
-  .recherche a:hover { color: var(--rouge); }
   @media (max-width: 600px) {
     .fleche { width: 40px; height: 40px; font-size: 1.8em; padding: 0 0 4px; }
     .carrousel { --taille: min(62vw, 34vh); }
+    /* « Mode d'emploi » est plus long que « À propos » : le titre descend un peu pour ne pas toucher les boutons. */
+    #accueil { padding-top: calc(var(--liseré) + 64px); }
   }
 
-  /* Chargement */
-  #chargement { display: grid; place-items: center; text-align: center; }
-  #chargement svg.cadre { width: 170px; height: 170px; display: block; margin: 0 auto; }
-  #chargement p { margin: 16px 0 0; font: 400 34px/1.1 var(--titre); }
-  #chargement .losanges i.plein { animation: allume 1.8s infinite; background: var(--papier-2); }
-  #chargement .losanges i.plein:nth-of-type(2) { animation-delay: 0.3s; } #chargement .losanges i.plein:nth-of-type(3) { animation-delay: 0.6s; }
-  #chargement .losanges i.plein:nth-of-type(4) { animation-delay: 0.9s; } #chargement .losanges i.plein:nth-of-type(5) { animation-delay: 1.2s; }
-  @keyframes allume { 30%, 60% { background: var(--encre); } }
-
-  /* Scène : retour, état de la conversation, un seul bouton ; réponses enregistrées en secours */
+  /* Vue d'un tableau : retour, questions en bas */
   #retour { position: fixed; top: calc(var(--liseré) + 16px); left: calc(var(--liseré) + 16px); z-index: 25; }
   #bas { position: fixed; left: 50%; bottom: calc(var(--liseré) + 24px); transform: translateX(-50%); z-index: 25;
          text-align: center; width: min(90vw, 760px); }
-  #questions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
-  #indice-3d { position: fixed; top: calc(var(--liseré, 0px) + 22px); left: 50%; transform: translateX(-50%); margin: 0;
-               padding: 6px 14px; border-radius: 18px; background: #0008; color: var(--papier); font-style: italic;
-               font-size: 0.9em; pointer-events: none; transition: opacity 0.6s; white-space: nowrap; }
-  #indice-3d span[aria-hidden] { font-style: normal; font-size: 1.2em; }
-  #indice-3d.parti { opacity: 0; }
-  /* Téléphone : l'indice passe sous la rangée de boutons du haut (il était caché dessous, 2026-12-08). */
-  @media (max-width: 600px) { #indice-3d { top: calc(var(--liseré, 0px) + 70px); } }
+  #questions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   #mention-aura { margin: 0 auto 8px; color: var(--ocre-clair); font-size: 0.75em; letter-spacing: 0.04em;
                   font-variant: small-caps; text-shadow: 0 1px 4px #000; }
-  #interrompre { margin: -6px auto 12px; color: var(--papier); font-style: italic; font-size: 0.85em; text-shadow: 0 1px 4px #000; }
-  #entendu { margin: -6px auto 12px; max-width: 34em; color: var(--papier); opacity: 0.8; font-size: 0.8em; text-shadow: 0 1px 4px #000; }
-  #etat-direct { margin: 0 0 12px; color: var(--papier); font-style: italic; text-shadow: 0 1px 4px #000; }
-  #parler { background: var(--papier); border: 1px solid var(--encre); outline: 1px solid var(--papier); outline-offset: 3px;
-            padding: 6px 30px 8px; font-size: 1.05em; }
-  #parler::before, #parler::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 12px 2px;
-                                      background: var(--rouge); transform: rotate(45deg); }
-  #parler.en-cours { color: var(--rouge); }
-  /* « ou » entre les questions et « Parler » (2026-12-10) : questions visibles d'emblée, AURA mis en avant. */
-  #ou { margin: -4px 0 8px; color: var(--papier); font-style: italic; font-size: 0.85em; opacity: 0.85; text-shadow: 0 1px 4px #000; }
 
   /* Vue d'un tableau : le tableau entier, éclairé sur un mur sombre ; le visage animé posé dessus. */
   #tableau { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 42%, #3b322a, #15120f 72%);
              padding: calc(var(--liseré) + 80px) calc(var(--liseré) + 40px) calc(var(--liseré) + var(--reserve, 260px)); }
-  /* --reserve : place sous le tableau (légende, questions, messages, « Parler »), mesurée par la page (2026-12-08) :
+  /* --reserve : place sous le tableau (légende, questions, mention AURA), mesurée par la page (2026-12-08) :
      le tableau rapetisse au lieu d'être recouvert quand le bas de l'écran grandit. */
   .panneau { position: relative; aspect-ratio: var(--ratio, 0.82);
              width: min(100%, calc((100dvh - 2 * var(--liseré) - 80px - var(--reserve, 260px)) * var(--ratio, 0.82)));
@@ -189,42 +143,32 @@
   .panneau figcaption { position: absolute; top: 100%; left: 50%; width: min(max(100%, 36em), 92vw); transform: translateX(-50%); margin-top: 34px; text-align: center;
                         font-size: 0.78em; font-style: italic; color: var(--papier-2); line-height: 1.25; }
 
-  /* « À propos » en surimpression (2026-12-11, maquette validée par Zoé) : trois modèles de Kyutai ; sur une œuvre,
-     une flèche part de chacun vers ce qu'il fait (AURA -> visage, Pocket TTS -> bouche, Unmute -> « Parler »).
-     Sur l'accueil, sans visage : carte centrée, sans flèches. */
-  #apropos { position: fixed; inset: 0; z-index: 60; background: rgba(18, 11, 8, 0.93); color: var(--papier); }
-  #apropos.sur-oeuvre { background: rgba(18, 11, 8, 0.74); }
-  #apropos[hidden] { display: none; }
-  body.ap-ouvert #coin, body.ap-ouvert #retour, body.ap-ouvert #indice-3d { visibility: hidden; }
-  #ap-fleches { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #ap-fermer, #ap-credits { position: absolute; top: calc(var(--liseré) + 14px); background: none; border: 0; padding: 4px;
-                            color: var(--papier); font: inherit; font-size: 0.85em; opacity: 0.85; cursor: pointer; }
-  #ap-fermer { right: calc(var(--liseré) + 14px); }
-  #ap-credits { left: calc(var(--liseré) + 14px); text-decoration: underline; text-decoration-color: var(--ocre); text-underline-offset: 3px; }
-  #ap-fermer:hover, #ap-credits:hover { opacity: 1; }
-  .ap-boite { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 86vw); text-align: center; }
-  .ap-titre { margin: 0 0 26px; font-size: 1.25em; font-style: italic; line-height: 1.3; }
-  .ap-titre a, .ap-carte a { color: inherit; text-decoration-color: var(--ocre); text-underline-offset: 3px; }
-  .ap-carte { margin: 0 0 16px; line-height: 1.3; }
-  .ap-carte b { display: block; color: var(--ocre-clair); font-variant: small-caps; letter-spacing: 0.08em; font-size: 1.1em; font-weight: 500; }
-  #apropos.sur-oeuvre .ap-boite { position: static; transform: none; width: auto; }
-  #apropos.sur-oeuvre .ap-titre { position: absolute; left: 0; right: 0; top: calc(var(--liseré) + 52px); padding: 0 28px;
-                                  font-size: 1.05em; margin: 0; }
-  #apropos.sur-oeuvre .ap-carte { position: absolute; max-width: 210px; margin: 0; text-align: left; }
-  #apropos.sur-oeuvre .ap-carte span { font-size: 0.88em; }
+  /* « Mode d'emploi » en surimpression (2026-12-22, remplace « À propos ») : trois étapes numérotées, une note sur
+     la reconstitution, un lien « Crédits ». Un clic hors des liens ou Échap ferme. */
+  #aide { position: fixed; inset: 0; z-index: 60; background: rgba(18, 11, 8, 0.93); color: var(--papier); overflow-y: auto; }
+  #aide[hidden] { display: none; }
+  body.aide-ouverte #coin, body.aide-ouverte #retour { visibility: hidden; }
+  #aide-fermer, #aide-credits { position: absolute; top: calc(var(--liseré) + 14px); background: none; border: 0; padding: 4px;
+                                color: var(--papier); font: inherit; font-size: 0.85em; opacity: 0.85; cursor: pointer; }
+  #aide-fermer { right: calc(var(--liseré) + 14px); }
+  #aide-credits { left: calc(var(--liseré) + 14px); text-decoration: underline; text-decoration-color: var(--ocre); text-underline-offset: 3px; }
+  #aide-fermer:hover, #aide-credits:hover { opacity: 1; }
+  .aide-boite { width: min(480px, 84vw); margin: 0 auto; padding: calc(var(--liseré) + 70px) 0 calc(var(--liseré) + 40px);
+                min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .aide-boite h2 { margin: 0 0 22px; font: 400 2em/1 var(--titre); text-align: center; color: var(--ocre-clair); }
+  .aide-boite ol { list-style: none; margin: 0; padding: 0; counter-reset: etape; }
+  .aide-boite li { counter-increment: etape; position: relative; padding-left: 46px; margin: 0 0 18px; line-height: 1.3; }
+  .aide-boite li::before { content: counter(etape); position: absolute; left: 0; top: -4px; width: 32px; height: 32px;
+                           border: 1px solid var(--ocre); border-radius: 50%; text-align: center; line-height: 30px;
+                           font-family: var(--titre); font-size: 1.2em; color: var(--ocre-clair); }
+  .aide-boite .note { margin: 8px 0 0; font-size: 0.82em; font-style: italic; opacity: 0.8; text-align: center; }
 </style>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
 </head>
 <body>
 <svg id="liseré" aria-hidden="true"></svg>
 
 <div id="coin">
-  <button class="filet capitales" id="b-apropos" aria-expanded="false" aria-controls="apropos" data-t="apropos">À propos</button>
+  <button class="filet capitales" id="b-aide" aria-expanded="false" aria-controls="aide" data-t="b-aide">Mode d'emploi</button>
   <div style="position: relative">
     <button class="filet capitales" id="b-langue" aria-expanded="false" aria-controls="menu-langues">FR</button>
     <div id="menu-langues">
@@ -236,8 +180,7 @@
 
 <section id="accueil" class="ecran papier">
   <h1>Ex-Voco</h1>
-  <p class="devise" data-t="devise">Des œuvres d'art prennent la parole.<br>Parlez-leur pour découvrir leur histoire.</p>
-  <p class="recherche" data-t="recherche"><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a> (<a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a>) anime un visage à partir d'une voix seule, <a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a> (<a href="https://kyutai.org/" target="_blank" rel="noopener">Kyutai</a>) permet de converser à voix haute et de couper la parole à l'œuvre à tout moment.</p>
+  <p class="devise" data-t="devise">Des portraits prennent la parole.<br>Posez-leur une question pour découvrir leur histoire.</p>
   <div class="losanges" aria-hidden="true"><i class="trait"></i><i></i><i class="plein"></i><i></i><i class="trait"></i></div>
   <p class="question capitales" data-t="question">À qui voulez-vous parler ?</p>
   <!-- Carrousel : une œuvre au centre, en grand ; un clic sur une voisine la ramène au centre, un clic sur celle du
@@ -245,7 +188,6 @@
   <div class="carrousel">
     <button class="fleche" id="car-prec" data-t-label="precedente" aria-label="Œuvre précédente">‹</button>
     <div class="piste" id="piste">
-      <button class="medaillon" id="buste" data-tech="tech-3d" data-modeles="modeles-3d"><svg data-lobes="4" data-image="images/vignette_buste.jpg" aria-hidden="true"></svg><span class="nom" data-t="buste">Reliquaire en bois polychrome</span><span class="info" data-t="buste-info">XV<sup>e</sup> siècle</span></button>
       <button class="medaillon" id="o-charles7" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_charles7.jpg" aria-hidden="true"></svg><span class="nom" data-t="charles7">Charles&nbsp;VII</span><span class="info" data-t="charles7-info">par Jean Fouquet, XV<sup>e</sup> siècle</span></button>
       <button class="medaillon" id="o-pisanello" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_pisanello.jpg" aria-hidden="true"></svg><span class="nom" data-t="pisanello">Une princesse d'Este</span><span class="info" data-t="pisanello-info">par Pisanello, XV<sup>e</sup> siècle</span></button>
       <button class="medaillon" id="o-fayoum_homme" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_fayoum_homme.jpg" aria-hidden="true"></svg><span class="nom" data-t="fayoum_homme">Homme du Fayoum</span><span class="info" data-t="fayoum_homme-info">Égypte romaine, vers 110-140</span></button>
@@ -262,58 +204,43 @@
   <div class="points" id="points" aria-hidden="true"></div>
   <!-- Textes repris par le carrousel (traduits comme le reste). -->
   <div hidden id="textes-carrousel">
-    <span data-t="tech-3d">Sculpture en 3D · projection mapping</span>
     <span data-t="tech-tableau">Tableau animé</span>
-    <span data-t="modeles-3d">Visage peint reconstitué (hypothèse), projeté sur la sculpture et animé par AURA · conversation : Unmute</span>
-    <span data-t="modeles-tableau">Visage animé dans l'image par AURA · conversation : Unmute</span>
+    <span data-t="modeles-tableau">Visage animé dans l'image par un modèle d'IA</span>
   </div>
-</section>
-
-<section id="chargement" class="ecran papier" hidden>
-  <div>
-    <svg class="cadre" data-lobes="4" data-image="images/vignette_buste.jpg" aria-hidden="true"></svg>
-    <p data-t="eveil">Le reliquaire s'éveille…</p>
-    <div class="losanges" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i><i class="plein"></i><i class="plein"></i></div>
-  </div>
+  <!-- Pied de page (2026-12-22) : « Proposition pour » tant que la tour n'a pas accepté (pas de partenariat implicite). -->
+  <p class="pied" data-t="pied">Une proposition pour la tour Jean-sans-Peur · par Zoé Caudron · <a href="https://lifeasaplant.com" target="_blank" rel="noopener">lifeasaplant.com</a></p>
 </section>
 
 <section id="tableau" class="ecran" hidden>
   <figure class="panneau" style="margin: 0">
     <div class="cadre-trait" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <img id="t-image" alt="">
-    <video id="t-visage" muted playsinline loop preload="auto"></video>
+    <video id="t-visage" muted playsinline preload="auto"></video>
     <figcaption id="t-legende"></figcaption>
   </figure>
 </section>
 
 <div id="commandes" hidden>
   <button class="filet capitales" id="retour" data-t="retour">‹ Œuvres</button>
-  <!-- Indice 3D : sur la scène du buste seulement ; disparaît dès que le visiteur a fait tourner le buste. -->
-  <p id="indice-3d" hidden><span aria-hidden="true">⟲</span> <span data-t="indice-3d">Glissez pour tourner autour du buste</span></p>
   <div id="bas">
     <p id="mention-aura" style="visibility: hidden">&nbsp;</p>
     <nav id="questions" hidden aria-label="Questions"></nav>
-    <p id="etat-direct" hidden aria-live="polite"></p>
-    <p id="entendu" hidden title="Ce que l'œuvre a compris"></p>
-    <p id="interrompre" hidden></p>
-    <p id="ou" data-t="ou" hidden>ou</p>
-    <button id="parler" class="capitales">Parler</button>
   </div>
 </div>
 
-<!-- « À propos » : surimpression (2026-12-11). Les textes français sont ici ; anglais dans EN. Flèches : ui.cibles. -->
-<div id="apropos" hidden role="dialog" aria-modal="true" aria-labelledby="ap-titre">
-  <svg id="ap-fleches" aria-hidden="true"></svg>
-  <a id="ap-credits" href="https://github.com/MajesticLog/ex-voco/blob/main/CREDITS.md" target="_blank" rel="noopener" data-t="ap-credits">Crédits</a>
-  <button id="ap-fermer" data-t="ap-fermer">Fermer ✕</button>
-  <div class="ap-boite">
-    <p id="ap-titre" class="ap-titre"></p>
-    <p class="ap-carte" id="ap-aura"><b><a href="https://kyutai.org/blog/2026-11-20-aura/" target="_blank" rel="noopener">AURA</a></b>
-      <span data-t="ap-aura">anime le visage à partir de la voix seule</span></p>
-    <p class="ap-carte" id="ap-pocket"><b><a href="https://github.com/kyutai-labs/pocket-tts" target="_blank" rel="noopener">Pocket TTS</a></b>
-      <span data-t="ap-pocket">transforme le texte en parole pour les réponses enregistrées, avec une voix choisie pour chaque œuvre (femme ou homme, aiguë ou grave…)</span></p>
-    <p class="ap-carte" id="ap-unmute"><b><a href="https://kyutai.org/unmute/" target="_blank" rel="noopener">Unmute</a></b>
-      <span data-t="ap-unmute">permet de parler à voix haute et de couper la parole à l'œuvre à tout moment</span></p>
+<!-- « Mode d'emploi » : surimpression (2026-12-22). Textes français ici, anglais dans EN. Crédits : CREDITS.md de la
+     branche (licence CC BY-NC d'AURA : créditer Kyutai ; modèle d'image extérieur ; reconstitution). -->
+<div id="aide" hidden role="dialog" aria-modal="true" aria-labelledby="aide-titre">
+  <a id="aide-credits" href="https://github.com/MajesticLog/ex-voco/blob/tour-jean-sans-peur/CREDITS.md" target="_blank" rel="noopener" data-t="aide-credits">Crédits</a>
+  <button id="aide-fermer" data-t="aide-fermer">Fermer ✕</button>
+  <div class="aide-boite">
+    <h2 id="aide-titre" data-t="aide-titre">Mode d'emploi</h2>
+    <ol>
+      <li data-t="aide-1">Faites défiler les portraits et touchez celui du centre pour l'ouvrir.</li>
+      <li data-t="aide-2">Touchez une des questions sous le tableau.</li>
+      <li data-t="aide-3">Écoutez : le portrait vous répond. Montez le son de votre téléphone, ou mettez un casque.</li>
+    </ol>
+    <p class="note" data-t="aide-note">Les portraits parlent en tant qu'œuvres : ils racontent ce que l'on sait d'eux et disent ce que l'on ignore. Leurs visages et leurs voix sont produits par des modèles d'intelligence artificielle.</p>
   </div>
 </div>
 
@@ -377,47 +304,28 @@ window.ui = (() => {
   liseré();
   addEventListener("resize", liseré);
 
-  // Textes : français dans la page ; anglais ici. Les textes de la conversation servent à la 3D (ui.t).
-  const EN = { apropos: "About", devise: "Works of art speak again.<br>Talk to them to discover their story.",
-    recherche: "<a href='https://kyutai.org/blog/2026-11-20-aura/' target='_blank' rel='noopener'>AURA</a> (<a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a>) animates a face from a voice alone, <a href='https://kyutai.org/unmute/' target='_blank' rel='noopener'>Unmute</a> (<a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a>) lets you talk out loud with a work and interrupt it at any time.",
-    "tech-3d": "3D sculpture · projection mapping", "tech-tableau": "Animated painting",
-    "modeles-3d": "Imagined painted face (an artist's view), projected onto the sculpture and animated by AURA · conversation: Unmute",
-    "modeles-tableau": "Face animated within the image by AURA · conversation: Unmute", "fayoum_homme-info": "Roman Egypt, c. 110-140", "fayoum_femme-info": "Roman Egypt, 54-68",
+  // Textes : français dans la page ; anglais ici (ui.t).
+  const EN = { "b-aide": "How it works", devise: "Portraits speak again.<br>Ask them a question to discover their story.",
+    "tech-tableau": "Animated painting", "modeles-tableau": "Face animated within the image by an AI model",
+    pied: "A proposal for the Tour Jean-sans-Peur · by Zoé Caudron · <a href='https://lifeasaplant.com' target='_blank' rel='noopener'>lifeasaplant.com</a>",
+    "fayoum_homme-info": "Roman Egypt, c. 110-140", "fayoum_femme-info": "Roman Egypt, 54-68",
     precedente: "Previous work", suivante: "Next work",
-    question: "Who would you like to talk to?", buste: "Polychrome wooden reliquary", "buste-info": "15th century",
-    charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century", 
+    question: "Who would you like to talk to?",
+    charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century",
     pisanello: "A princess of the House of Este", "pisanello-info": "by Pisanello, 15th century",
-    fayoum_homme: "Man from the Fayum", fayoum_femme: "Woman from the Fayum", eveil: "The reliquary is waking up…", retour: "‹ Works",
-    "indice-3d": "Drag to move around the bust",
-    interrompre: "You can interrupt at any time: just speak.",
-    ou: "or",
-    "ap-titre-oeuvre": "Three <a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a> models bring this work to life.",
-    "ap-titre-accueil": "Three <a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a> models bring these works to life.",
-    "ap-aura": "animates the face from the voice alone",
-    "ap-pocket": "turns text into speech for the recorded answers, in a voice chosen for each work (woman or man, high- or low-pitched…)",
-    "ap-unmute": "lets you talk out loud and interrupt the work at any time",
-    "ap-credits": "Credits", "ap-fermer": "Close ✕",
+    fayoum_homme: "Man from the Fayum", fayoum_femme: "Woman from the Fayum", retour: "‹ Works",
+    "aide-titre": "How it works",
+    "aide-1": "Scroll through the portraits and tap the one in the middle to open it.",
+    "aide-2": "Tap one of the questions below the painting.",
+    "aide-3": "Listen: the portrait answers you. Turn up your phone's volume, or use headphones.",
+    "aide-note": "The portraits speak as works of art: they tell what is known about them and say what is not. Their faces and voices are produced by artificial intelligence models.",
+    "aide-credits": "Credits", "aide-fermer": "Close ✕",
     "mention-aura": "Face animated by AURA, in sync with the voice",
-    parler: "Talk", arreter: "Stop", connexion: "Connecting…", ecoute: "The work is listening…", parle: "The work is speaking…",
-    erreur: "Conversation unavailable: ", micro: "microphone refused. Here are some recorded answers.",
-    indisponible: "Conversation unavailable for now. Here are some recorded answers.",
-    incident: "something went wrong, please try again in a moment.",
-    occupe: "The works are already talking with other visitors. Here are some recorded answers.",
-    "sans-cle": "Live conversation is reserved for invited guests. Here are some recorded answers.",
     "legende-charles7": "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450",
     "legende-pisanello": "Pisanello, <i>Portrait of a Princess of the House of Este</i>, 1425-1450",
     "legende-fayoum_homme": "Unknown painter, <i>Fayum Portrait of a Man</i>, between 110 and 140",
     "legende-fayoum_femme": "Unknown painter, <i>Panel Painting of a Woman in a Blue Mantle</i>, 54-68" };
-  const FR = { parler: "Parler", arreter: "Arrêter", connexion: "Connexion…", ecoute: "L'œuvre écoute…", parle: "L'œuvre parle…",
-    erreur: "Conversation indisponible : ", micro: "micro refusé. Voici quelques réponses enregistrées.",
-    indisponible: "Conversation indisponible pour le moment. Voici quelques réponses enregistrées.",
-    incident: "un incident est survenu, réessayez dans un instant.",
-    occupe: "Les œuvres parlent déjà avec d'autres visiteurs. Voici quelques réponses enregistrées.",
-    "sans-cle": "La conversation en direct est réservée aux invités. Voici quelques réponses enregistrées.",
-    interrompre: "Vous pouvez lui couper la parole : parlez, simplement.",
-    ou: "ou",
-    "ap-titre-oeuvre": "Trois modèles de <a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a> donnent vie à cette œuvre.",
-    "ap-titre-accueil": "Trois modèles de <a href='https://kyutai.org/' target='_blank' rel='noopener'>Kyutai</a> donnent vie à ces œuvres.",
+  const FR = {
     "mention-aura": "Visage animé par AURA, synchronisé sur la voix",
     "legende-charles7": "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450",
     "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450",
@@ -425,8 +333,8 @@ window.ui = (() => {
     "legende-fayoum_femme": "Peintre inconnu, <i>Portrait d'une femme au manteau bleu</i>, 54-68" };
   document.querySelectorAll("[data-t]").forEach((e) => (FR[e.dataset.t] = e.innerHTML));
   document.querySelectorAll("[data-t-label]").forEach((e) => (FR[e.dataset.tLabel] = e.getAttribute("aria-label")));
-  // Anglais par défaut (choix de Zoé, 2026-12-09) ; ?langue=fr pour le français. Les textes français restent dans le HTML.
-  let langue = r.get("langue") === "fr" ? "fr" : "en";
+  // Français par défaut pour la tour (2026-12-22 ; la version Kyutai était en anglais) ; ?langue=en pour l'anglais.
+  let langue = r.get("langue") === "en" ? "en" : "fr";
   const surLangue = [], surRetour = [], surEcran = [];
   const t = (cle) => (langue === "en" ? EN : FR)[cle];
   const bL = document.getElementById("b-langue"), menuL = document.getElementById("menu-langues");
@@ -436,7 +344,6 @@ window.ui = (() => {
     bL.textContent = langue.toUpperCase();
     document.documentElement.lang = langue;
     menuL.querySelectorAll("button").forEach((x) => x.setAttribute("aria-current", x.dataset.l === langue));
-    document.querySelectorAll("[data-langue]").forEach((e) => (e.hidden = e.dataset.langue !== langue)); // « À propos » en deux versions
     surLangue.forEach((f) => f());
   }
   bL.onclick = () => bL.setAttribute("aria-expanded", menuL.classList.toggle("ouvert"));
@@ -499,132 +406,58 @@ window.ui = (() => {
   surLangue.push(legende);
   suivreCentre();
 
-  // « À propos » en surimpression. Chaque vue donne ses cibles (ui.cibles(écran, fonction)) : points d'écran du visage
-  // et de la bouche, ou null. Les flèches partent du nom du modèle et pointent vers la cible.
-  const bA = document.getElementById("b-apropos"), volet = document.getElementById("apropos");
-  const fleches = document.getElementById("ap-fleches"), titreAp = document.getElementById("ap-titre");
-  const carte = { aura: document.getElementById("ap-aura"), pocket: document.getElementById("ap-pocket"),
-                  unmute: document.getElementById("ap-unmute") };
-  const cibles = {};
-  function fleche(x1, y1, x2, y2) {
-    const mx = (x1 + x2) / 2 + (y2 - y1) * 0.15, my = (y1 + y2) / 2 - (x2 - x1) * 0.15; // légère courbe
-    const ang = Math.atan2(y2 - my, x2 - mx), L = 11, pointe = (d) => `${x2 - L * Math.cos(ang + d)},${y2 - L * Math.sin(ang + d)}`;
-    for (const d of [`M${x1},${y1} Q${mx},${my} ${x2},${y2}`, `M${pointe(-0.45)} L${x2},${y2} L${pointe(0.45)}`]) {
-      const p = document.createElementNS(SVG, "path");
-      p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", "#d9c08a"); p.setAttribute("stroke-width", "1.5");
-      fleches.appendChild(p);
-    }
-  }
-  function placer(el, x, y, aDroite) { // aDroite : x est le bord droit de la carte
-    el.style.top = `${y}px`;
-    if (aDroite) { el.style.right = `${Math.max(24, innerWidth - x)}px`; el.style.textAlign = "right"; }
-    else el.style.left = `${Math.max(24, x)}px`;
-    return el.getBoundingClientRect();
-  }
-  function dessinerApropos() {
-    if (volet.hidden) return;
-    fleches.replaceChildren();
-    const c = cibles[ui.ecran]?.() || null;
-    volet.classList.toggle("sur-oeuvre", !!c);
-    titreAp.innerHTML = t(c ? "ap-titre-oeuvre" : "ap-titre-accueil");
-    for (const el of Object.values(carte)) el.removeAttribute("style");
-    if (!c) return;
-    const parler = document.getElementById("parler").getBoundingClientRect();
-    const qs = [...document.querySelectorAll("#questions button")].map((b) => b.getBoundingClientRect()).filter((q) => q.height);
-    const haut = qs.length ? Math.min(...qs.map((q) => q.top)) : parler.top;
-    const talk = [parler.left - 6, parler.top + parler.height / 2];
-    if (innerWidth > 700) {
-      const a = placer(carte.aura, c.visage[0] - 330, c.visage[1] - 40);
-      fleche(a.right + 8, a.top + 12, c.visage[0] - 14, c.visage[1]);
-      const p = placer(carte.pocket, c.bouche[0] + 330, c.bouche[1] + 30, true);
-      fleche(p.left - 8, p.top + 12, c.bouche[0] + 14, c.bouche[1]);
-      const u = placer(carte.unmute, parler.left - 250, parler.top - 30);
-      fleche(u.right + 8, u.top + 12, ...talk);
-    } else {
-      const a = placer(carte.aura, 26, titreAp.getBoundingClientRect().bottom + 22);
-      fleche(a.left + 40, a.bottom + 6, c.visage[0] - 10, c.visage[1] - 8);
-      const p = placer(carte.pocket, innerWidth - 26, Math.min(c.bouche[1] + 95, haut - 190), true);
-      fleche(p.right - 50, p.top - 6, c.bouche[0] + 8, c.bouche[1] + 8);
-      const u = placer(carte.unmute, 26, haut - 72);
-      fleche(u.left + 30, u.bottom + 4, ...talk);
-    }
-  }
-  function ouvrirApropos(ouvert) {
+  // « Mode d'emploi » en surimpression (2026-12-22, remplace « À propos » et ses flèches vers les modèles).
+  const bA = document.getElementById("b-aide"), volet = document.getElementById("aide");
+  function ouvrirAide(ouvert) {
     volet.hidden = !ouvert; bA.setAttribute("aria-expanded", ouvert);
-    document.body.classList.toggle("ap-ouvert", ouvert);
-    if (ouvert) { dessinerApropos(); document.getElementById("ap-fermer").focus(); }
+    document.body.classList.toggle("aide-ouverte", ouvert);
+    if (ouvert) document.getElementById("aide-fermer").focus();
   }
-  bA.onclick = () => ouvrirApropos(volet.hidden);
-  volet.addEventListener("click", (e) => { if (!e.target.closest("a")) ouvrirApropos(false); }); // un clic hors des liens ferme
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !volet.hidden) ouvrirApropos(false); });
-  addEventListener("resize", dessinerApropos);
-  surLangue.push(dessinerApropos);
+  bA.onclick = () => ouvrirAide(volet.hidden);
+  volet.addEventListener("click", (e) => { if (!e.target.closest("a")) ouvrirAide(false); }); // un clic hors des liens ferme
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !volet.hidden) ouvrirAide(false); });
 
-  // Écrans : accueil -> (buste) -> chargement si la 3D n'est pas prête -> scène ; accueil -> (tableau) -> tableau.
-  // ui.oeuvre : l'œuvre de l'écran affiché (« buste », « charles7 », « pisanello », « fayoum_homme », « fayoum_femme »), null sur l'accueil.
-  let prete = false, attend = false;
-  function montrer(nom, oeuvre = nom === "accueil" ? null : "buste") {
-    // « À propos » ne survit pas à un changement d'écran (bug du 2026-12-09 : resté ouvert au retour).
-    ouvrirApropos(false);
+  // Écrans : accueil -> (tableau) -> tableau. ui.oeuvre : l'œuvre affichée, null sur l'accueil.
+  function montrer(nom, oeuvre = null) {
+    // Le mode d'emploi ne survit pas à un changement d'écran (bug du 2026-12-09 : resté ouvert au retour).
+    ouvrirAide(false);
     document.getElementById("accueil").hidden = nom !== "accueil";
-    document.getElementById("chargement").hidden = nom !== "chargement";
     document.getElementById("tableau").hidden = nom !== "tableau";
-    document.getElementById("commandes").hidden = nom !== "scene" && nom !== "tableau";
+    document.getElementById("commandes").hidden = nom !== "tableau";
     ui.ecran = nom; ui.oeuvre = oeuvre;
     surEcran.forEach((f) => f());
   }
-  document.getElementById("buste").onclick = () => { if (prete) montrer("scene"); else { attend = true; montrer("chargement"); } };
   document.getElementById("retour").onclick = () => { surRetour.forEach((f) => f()); montrer("accueil"); };
+  // Mention « visage animé par AURA » (2026-12-08) : pendant une réponse, où AURA a calculé le visage à partir de
+  // cette voix (crédit demandé par la licence d'AURA). visibility plutôt que hidden : le tableau ne saute pas.
+  function mentionAura(montrerMention) {
+    const e = document.getElementById("mention-aura");
+    e.textContent = t("mention-aura");
+    e.style.visibility = montrerMention ? "visible" : "hidden";
+  }
   const ui = {
-    get langue() { return langue; }, t, ecran: "accueil", oeuvre: null, montrer,
+    get langue() { return langue; }, t, ecran: "accueil", oeuvre: null, montrer, mentionAura,
     surLangue: (f) => surLangue.push(f), surRetour: (f) => surRetour.push(f), surEcran: (f) => surEcran.push(f),
-    cibles: (ecran, f) => { cibles[ecran] = f; },
-    scenePrete() { prete = true; if (attend) montrer("scene"); },
   };
-  montrer(r.get("ecran") === "scene" ? "scene" : "accueil");
+  montrer("accueil");
   if (langue === "en") traduire();
   return ui;
 })();
 </script>
-<script src="direct.js"></script>
 <script>
-// --- Vue d'un tableau (2D) : l'image du tableau, et le carré du visage animé posé dessus pendant que l'œuvre parle.
+// --- Vue d'un tableau (2D) : l'image du tableau, et le carré du visage animé posé dessus pendant que l'œuvre répond.
 // visage.json (écrit par outils/tableaux/recomposer.py) donne la place du carré dans l'image : x, y, cote, en pixels
-// de l'image, et la taille de l'image (largeur, hauteur). Les vidéos parle_N sont muettes : la voix vient du direct.
+// de l'image, et la taille de l'image (largeur, hauteur). Version tour (2026-12-22) : réponses enregistrées seulement
+// (vidéos reponse_QUESTION_LANGUE, avec la voix) ; ni conversation en direct ni bonjour.
 (() => {
-  // reperes : visage et bouche, en proportion du carré du visage AURA (visage.json), relevés à l'œil (« À propos »).
-  const OEUVRES = { charles7: { dossier: "tableaux/charles7/", videos: 3, reperes: [[0.52, 0.38], [0.52, 0.60]] },
-                    pisanello: { dossier: "tableaux/pisanello/", videos: 3, reperes: [[0.36, 0.42], [0.18, 0.61]] },
-                    fayoum_homme: { dossier: "tableaux/fayoum_homme/", videos: 3, reperes: [[0.48, 0.32], [0.49, 0.56]] },
-                    fayoum_femme: { dossier: "tableaux/fayoum_femme/", videos: 3, reperes: [[0.47, 0.30], [0.44, 0.53]] } };
+  const OEUVRES = { charles7: { dossier: "tableaux/charles7/" }, pisanello: { dossier: "tableaux/pisanello/" },
+                    fayoum_homme: { dossier: "tableaux/fayoum_homme/" }, fayoum_femme: { dossier: "tableaux/fayoum_femme/" } };
   const r = new URLSearchParams(location.search);
-  const RELAIS = adresseRelais(r);
   const EXTENSION = document.createElement("video").canPlayType('video/webm; codecs="vp9, opus"') ? "webm" : "mp4";
   const panneau = document.querySelector(".panneau"), img = document.getElementById("t-image");
   const visage = document.getElementById("t-visage"), legende = document.getElementById("t-legende");
-  const parler = document.getElementById("parler"), menu = document.getElementById("questions");
-  const etatDirect = document.getElementById("etat-direct");
+  const menu = document.getElementById("questions");
   let nom = null;
-  // Salut (2026-12-09, essai de Zoé) : au premier « Parler » sur l'œuvre, elle dit d'abord bonjour (vidéo salut_LANGUE,
-  // avec sa voix ; outils/tableaux/produire_visages.py), puis la conversation s'ouvre. Le micro n'est ouvert qu'après
-  // le bonjour : ouvert pendant, il capterait la voix de l'œuvre. « Arrêter » pendant le bonjour coupe tout ; les
-  // « Parler » suivants ouvrent la conversation directement. Le clic sur « Parler » est le geste qui autorise le son.
-  let salue = false, dejaSalue = false;
-  function annulerSalut() {
-    if (salue) { salue = false; taire(); visage.muted = true; visage.loop = true; rafraichir(); }
-  }
-  function finSalut() { // bonjour fini (ou impossible à jouer) : la conversation s'ouvre
-    if (!salue) return; // coupé entre-temps (« Arrêter », retour)
-    annulerSalut();
-    if (ui.ecran === "tableau" && ui.oeuvre === nom) conv.commencer();
-  }
-  function saluer() {
-    salue = true; dejaSalue = true;
-    visage.muted = false; visage.loop = false;
-    visage.src = `${OEUVRES[nom].dossier}salut_${ui.langue}.${EXTENSION}`;
-    visage.play().catch(finSalut); // son refusé ou vidéo absente : on passe directement à la conversation
-    rafraichir();
-  }
 
   async function ouvrir(oeuvre) {
     nom = oeuvre;
@@ -636,66 +469,44 @@ window.ui = (() => {
     img.src = conf.dossier + "tableau.jpg";
     img.alt = ui.t(oeuvre);
     visage.removeAttribute("src");
-    etatDirect.hidden = true;
-    annulerSalut(); dejaSalue = false;
     ui.montrer("tableau", oeuvre);
   }
-  // Réponses enregistrées (contenu/reponses_tableaux.md) : questions visibles d'emblée au-dessus de « ou Parler »
-  // (2026-12-10), cachées pendant le bonjour et la conversation. Vidéo reponse_QUESTION_LANGUE, avec la voix, sur le visage.
+  // Réponses enregistrées (contenu/reponses_tableaux.md). Une autre question interrompt la réponse en cours.
   const QUESTIONS = { fr: [["qui", "Qui es-tu ?"], ["fait", "Comment as-tu été peint ?"]],
                       en: [["qui", "Who are you?"], ["fait", "How were you made?"]] };
   let reponse = false;
   function finirReponse() {
-    if (!reponse) return;
-    reponse = false; taire(); visage.muted = true; visage.loop = true;
+    reponse = false; taire();
     for (const b of menu.children) b.classList.remove("en-cours");
   }
-  const ou = document.getElementById("ou");
   function afficherQuestions() {
     menu.replaceChildren();
-    if (!conv.actif && !salue) for (const [id, texte] of QUESTIONS[ui.langue]) {
+    for (const [id, texte] of QUESTIONS[ui.langue]) {
       const b = document.createElement("button");
       b.className = "filet";
       b.textContent = texte;
       b.dataset.id = `${id}_${ui.langue}`;
-      b.addEventListener("click", () => { // un geste du visiteur : le son peut partir ; une autre question interrompt
-        annulerSalut();
+      b.addEventListener("click", () => { // un geste du visiteur : le son peut partir
         reponse = true;
-        visage.muted = false; visage.loop = false;
+        visage.muted = false;
         visage.src = `${OEUVRES[nom].dossier}reponse_${b.dataset.id}.${EXTENSION}`;
         visage.play().catch(() => finirReponse());
         for (const autre of menu.children) autre.classList.toggle("en-cours", autre === b);
       });
       menu.appendChild(b);
     }
-    menu.hidden = ou.hidden = menu.children.length === 0;
+    menu.hidden = false;
   }
   function rafraichir() {
     if (ui.ecran !== "tableau") return;
     finirReponse();
     afficherQuestions();
-    parler.textContent = ui.t(conv.actif || salue ? "arreter" : "parler");
-    parler.classList.toggle("en-cours", conv.actif || salue);
     legende.innerHTML = ui.t(`legende-${nom}`);
     img.alt = ui.t(nom);
   }
-  function taire() { visage.pause(); visage.classList.remove("parle"); mentionAura(false); }
+  function taire() { visage.pause(); visage.classList.remove("parle"); ui.mentionAura(false); }
 
-  const conv = creerConversation({
-    relais: RELAIS, oeuvre: () => nom, langue: () => ui.langue,
-    etat: (cle, detail = "") => { etatDirect.hidden = !cle; etatDirect.textContent = cle ? ui.t(cle) + detail : ""; },
-    textes: { micro: "micro", indisponible: "indisponible", occupe: "occupe", sansCle: "sans-cle" },
-    sansCle: () => sansCle(r),
-    avant: () => {
-      annulerSalut(); finirReponse();
-      // Une des vidéos, tirée au sort pour cette conversation : les lèvres bougent sans suivre les mots exacts.
-      const n = 1 + Math.floor(Math.random() * OEUVRES[nom].videos);
-      visage.src = `${OEUVRES[nom].dossier}parle_${n}.${EXTENSION}`;
-      rafraichir();
-    },
-    apres: (effacer) => { taire(); if (effacer) etatDirect.hidden = true; rafraichir(); },
-  });
-  // Place réservée sous le tableau = légende + bas de l'écran (questions, messages, « Parler »), mesurés.
+  // Place réservée sous le tableau = légende + bas de l'écran (questions, mention), mesurés.
   const bas = document.getElementById("bas");
   function reserver() {
     const r = 34 + legende.offsetHeight + 36 + bas.offsetHeight + 24; // 36 : écart entre légende et bas de l'écran
@@ -703,447 +514,19 @@ window.ui = (() => {
   }
   new ResizeObserver(reserver).observe(bas);
   new ResizeObserver(reserver).observe(legende);
-  ui.cibles("tableau", () => { // « À propos » : visage et bouche à l'écran
-    const r = visage.getBoundingClientRect(), [v, b] = OEUVRES[nom]?.reperes ?? [];
-    if (!v || !r.width) return null;
-    return { visage: [r.x + v[0] * r.width, r.y + v[1] * r.height], bouche: [r.x + b[0] * r.width, r.y + b[1] * r.height] };
-  });
-  window.__tableau = { conv, visage, get salue() { return salue; }, get reponse() { return reponse; } }; // pour les tests (outils/tests/tester_tableau.py)
+  window.__tableau = { visage, get reponse() { return reponse; } }; // pour les tests (outils/tests/tester_tour.py)
 
-  // Visage : montré seulement une fois la lecture partie (pas d'image noire), caché dès que la voix se tait.
-  visage.addEventListener("playing", () => {
-    if (salue || reponse || conv.parle || conv.mesurer()) visage.classList.add("parle");
-    mentionAura(salue || reponse); // bonjour ou réponse enregistrée : AURA synchronisé sur cette voix
-  });
-  visage.addEventListener("ended", () => { if (salue) finSalut(); if (reponse) finirReponse(); });
-  function boucle() {
-    requestAnimationFrame(boucle);
-    if (!conv.actif || ui.ecran !== "tableau") return;
-    const parle = conv.mesurer();
-    if (parle && visage.paused) visage.play().catch((e) => { if (e.name !== "AbortError") throw e; });
-    else if (!parle && !visage.paused) taire();
-  }
-  requestAnimationFrame(boucle);
+  // Visage : montré seulement une fois la lecture partie (pas d'image noire), caché à la fin de la réponse.
+  visage.addEventListener("playing", () => { if (reponse) { visage.classList.add("parle"); ui.mentionAura(true); } });
+  visage.addEventListener("ended", finirReponse);
+  visage.addEventListener("error", () => { if (reponse) finirReponse(); }); // vidéo absente : on n'attend pas
 
-  parler.addEventListener("click", () => {
-    if (ui.ecran !== "tableau") return; // le buste gère son propre clic
-    if (salue) annulerSalut(); // « Arrêter » pendant le bonjour : ni bonjour ni conversation
-    else if (conv.actif) conv.terminer();
-    else if (!dejaSalue) saluer();
-    else conv.commencer();
-  });
   for (const o in OEUVRES) document.getElementById(`o-${o}`).onclick = () => ouvrir(o);
   ui.surLangue(rafraichir);
   ui.surEcran(rafraichir);
-  ui.surRetour(() => { annulerSalut(); finirReponse(); if (conv.actif) conv.terminer(); taire(); });
+  ui.surRetour(finirReponse);
   if (OEUVRES[r.get("ecran")]) ouvrir(r.get("ecran"));
 })();
-</script>
-<script type="module">
-import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-
-const HAUTEUR_BUSTE = 0.305; // notice du Hunt Museum : H 30,5 cm
-const HAUTEUR_SOCLE = 1.1;
-const VISAGE = new THREE.Vector3(0, HAUTEUR_SOCLE + HAUTEUR_BUSTE * 0.55, 0);
-// « À propos » : hauteur du visage et de la bouche sous le centre du portrait projeté, en part de la hauteur du buste.
-const REPERES_BUSTE = [0.02, -0.10];
-// Zone de visite : celle pour laquelle le décor a été découpé (outils/decor/decouper.py).
-const ANGLE_MAX = THREE.MathUtils.degToRad(45);
-const DIST_MIN = 0.8, DIST_MAX = 2.5;
-
-// preserveDrawingBuffer : pour les captures d'écran des tests.
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-// Ambiance sombre : la vidéo projetée sur le visage se verra mieux dans la pénombre.
-// Ce qu'on voit par la fenêtre de l'abside : un ciel de crépuscule (le décor n'a rien derrière).
-scene.background = new THREE.Color(0x1b2233);
-// Luminosité du décor (1 = photo d'origine) : près du buste, et loin de lui.
-const DECOR_PRES = 0.5, DECOR_LOIN = 0.1;
-const DECOR_RAYON_PRES = 0.4, DECOR_RAYON_LOIN = 2.2; // mètres, autour du buste
-
-const chargeur = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-
-// --- Le décor : l'abside de Santa Fe de Montfred (medieval.cat · Patrimoni 3D, CC BY 4.0, voir CREDITS.md).
-// La lumière du lieu est déjà dans les photos de la photogrammétrie : matériau sans éclairage calculé,
-// et sans tone mapping, pour garder les couleurs des photos. Pour la pénombre, chaque point du décor est
-// assombri selon sa distance au buste (de DECOR_PRES à DECOR_LOIN) : une petite modification du shader de three.js.
-function penombre(materiau) {
-  materiau.onBeforeCompile = (shader) => {
-    shader.uniforms.uCentre = { value: new THREE.Vector3(0, HAUTEUR_SOCLE, 0) };
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `#include <common>
-        varying vec3 vMonde;`)
-      .replace("#include <project_vertex>", `#include <project_vertex>
-        vMonde = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>
-        varying vec3 vMonde;
-        uniform vec3 uCentre;`)
-      .replace("#include <map_fragment>", `#include <map_fragment>
-        float eloignement = smoothstep(${DECOR_RAYON_PRES.toFixed(2)}, ${DECOR_RAYON_LOIN.toFixed(2)}, distance(vMonde, uCentre));
-        diffuseColor.rgb *= mix(${DECOR_PRES.toFixed(2)}, ${DECOR_LOIN.toFixed(2)}, eloignement);`);
-  };
-  return materiau;
-}
-const decor = (await chargeur.loadAsync("decor/montfred.glb")).scene;
-decor.traverse((o) => {
-  if (o.isMesh) o.material = penombre(new THREE.MeshBasicMaterial({ map: o.material.map, toneMapped: false }));
-});
-scene.add(decor);
-
-// --- Le socle ---
-const socle = new THREE.Mesh(
-  new THREE.BoxGeometry(0.4, HAUTEUR_SOCLE, 0.4),
-  new THREE.MeshLambertMaterial({ color: 0x5a4838 }), // mat, couleur de bois
-);
-socle.position.y = HAUTEUR_SOCLE / 2;
-socle.castShadow = socle.receiveShadow = true;
-scene.add(socle);
-
-// --- Lumières pour le buste et le socle, accordées à une abside dans la pénombre. Le visage n'est pas éclairé
-// de face : la vidéo projetée dessus doit rester ce qui l'éclaire. Un spot chaud tombe d'en haut, un peu en
-// arrière et à gauche (il dessine le crâne et les épaules, le visage reste en demi-ombre) ; un contre-jour
-// bleuté de crépuscule vient de la fenêtre ; une ambiance très basse.
-scene.add(new THREE.HemisphereLight(0xb89870, 0x1a140e, 0.25));
-const nef = new THREE.SpotLight(0xffc890, 3, 6, THREE.MathUtils.degToRad(18), 0.6, 1.5);
-nef.position.set(-0.35, 2.5, -0.25);
-nef.target.position.copy(VISAGE);
-nef.castShadow = true;
-nef.shadow.mapSize.set(1024, 1024);
-scene.add(nef, nef.target);
-const fenetre = new THREE.DirectionalLight(0x9fb0d0, 0.9); // contre-jour : dessine le bord du buste
-fenetre.position.set(0.2, 3.2, -2.0);
-scene.add(fenetre);
-
-// --- Le buste, mis à l'échelle réelle et posé sur le socle ---
-const buste = (await chargeur.loadAsync("../3D/reliquary_bust.glb")).scene;
-let boite = new THREE.Box3().setFromObject(buste);
-buste.scale.setScalar(HAUTEUR_BUSTE / boite.getSize(new THREE.Vector3()).y);
-boite = new THREE.Box3().setFromObject(buste);
-const centre = boite.getCenter(new THREE.Vector3());
-buste.position.set(-centre.x, HAUTEUR_SOCLE - boite.min.y, -centre.z);
-buste.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
-
-// Le cristal de roche est exporté en noir (matériau « lambert2SG ») : on le remplace par un cristal clair,
-// comme dans outils/rendu-portrait. Ses reflets viennent d'un environnement neutre, appliqué au cristal seul.
-const environnement = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-buste.traverse((o) => {
-  if (o.isMesh && o.material.name === "lambert2SG") {
-    o.material = new THREE.MeshPhysicalMaterial({
-      name: "cristal", color: 0xffffff, metalness: 0, roughness: 0.05, transmission: 1,
-      ior: 1.54, thickness: 0.15, specularIntensity: 1, side: THREE.DoubleSide,
-      envMap: environnement, envMapIntensity: 1,
-    });
-    o.castShadow = false;
-  }
-});
-scene.add(buste);
-
-// --- Projection du visage peint (premier essai, image fixe ; la vidéo AURA viendra à sa place).
-// Un « projecteur » invisible est placé exactement comme la caméra qui a servi à faire le portrait
-// (outils/rendu-portrait : angle 0, point visé à 68 % de la hauteur, cadrage 75 %, champ de 20°) :
-// chaque point du buste va chercher sa couleur dans le portrait, là où le projecteur le voit.
-// Le portrait (reconstitution hypothétique, modèle Qwen-Image-Edit) n'éclaire que le visage, avec un bord doux
-// (masque tiré des points MediaPipe), et s'efface sur les surfaces que le projecteur voit de biais. Il reste
-// allumé où que soit le visiteur, comme un vrai projecteur dans un musée. Ailleurs, le buste reste tel que scanné.
-const reglages = new URLSearchParams(location.search);
-const PROJECTION = reglages.get("projection") !== "0"; // ?projection=0 pour comparer sans
-// Rendu « physique » (choix de Zoé, 2026-12-06) : la lumière du projecteur s'ajoute à la couleur du bois au lieu
-// de la remplacer, et déborde un peu autour du visage, comme un vrai vidéoprojecteur. ?gain= règle sa force.
-// ?projection=decalque : ancien rendu (le portrait remplace la couleur du bois dans le masque), pour comparer.
-const PHYSIQUE = reglages.get("projection") !== "decalque";
-const GAIN = +(reglages.get("gain") ?? 4);
-const INTENSITE = +(reglages.get("intensite") ?? 0.8); // force du projecteur (?intensite= pour les essais)
-// Masque (décision de Zoé, 2026-12-07) : seulement sourcils, yeux, nez et bouche (masque_centre.png,
-// outils/projection/masque_centre.py) ; oreilles, menton, cou, cheveux et vêtement gardent la polychromie d'origine.
-// ?masque=centre : ce masque-là ; par défaut, tout l'ovale du visage (voir plus bas). ?debord= : part de lumière hors du masque (0 par défaut ;
-// 0,25 avant le 2026-12-07, qui colorait la calotte et le vêtement).
-// Retour au masque ovale (décision de Zoé, 2026-12-08 : rendu meilleur, le menton est projeté) ; ?masque=centre pour l'autre.
-const MASQUE = reglages.get("masque") === "centre" ? "projection/masque_centre.png" : "projection/masque_ovale.png";
-const DEBORD = +(reglages.get("debord") ?? 0);
-let animerVisageDirect = () => {}; // conversation en direct : remplacée plus bas, appelée à chaque image
-if (PROJECTION) {
-  const chargeurImage = new THREE.TextureLoader();
-  const [portrait, masque] = await Promise.all([
-    chargeurImage.loadAsync("projection/portrait.jpg"), chargeurImage.loadAsync(MASQUE),
-  ]);
-  // Couleurs : le portrait et la vidéo sont lus « bruts » et convertis de sRGB en linéaire dans le shader,
-  // de la même façon pour les deux (three.js ne convertit pas les textures vidéo comme les images).
-  portrait.colorSpace = THREE.NoColorSpace;
-  // Ce que projette le projecteur : le portrait fixe, ou la vidéo d'AURA pendant qu'il parle.
-  const image = { value: portrait };
-  // Réponses précalculées (texte validé : contenu/reponses.md ; voix Pocket TTS, vidéo AURA stabilisée sur le
-  // portrait : outils/chaine/produire.py), même cadrage que le portrait. Une vidéo par question et par langue :
-  // projection/ID.webm (lu partout, y compris par le Chromium des tests), ou ID.mp4 si le WebM n'est pas lu.
-  const QUESTIONS = {
-    fr: [["qui", "Qui es-tu ?"], ["origine", "Tu viens d'où ?"], ["cristal", "À quoi sert ton cristal ?"], ["tete", "J'ai mal à la tête…"]],
-    en: [["qui", "Who are you?"], ["origine", "Where do you come from?"], ["cristal", "What is your crystal for?"], ["tete", "I have a headache…"]],
-  };
-  const EXTENSION = document.createElement("video").canPlayType('video/webm; codecs="vp9, opus"') ? "webm" : "mp4";
-  const video = document.createElement("video");
-  // Vidéo demandée en mode CORS : sur le Space, les vidéos viennent d'un autre domaine (stockage LFS/xet) ; sans cet
-  // attribut, le navigateur refuse d'en faire une texture 3D (SecurityError, bug du 2026-12-08 : projection mal placée,
-  // sans masque, perdue à chaque question). Sans effet quand la vidéo vient du même domaine.
-  video.crossOrigin = "anonymous";
-  video.playsInline = true;
-  video.preload = "auto";
-  const textureVideo = new THREE.VideoTexture(video);
-  textureVideo.colorSpace = THREE.NoColorSpace;
-  const menu = document.getElementById("questions");
-  const parler = document.getElementById("parler");
-  let salut = false, visite = false; // bonjour du reliquaire en cours ; déjà joué pendant cette visite
-  // Réponses enregistrées : questions visibles d'emblée au-dessus de « ou Parler » (2026-12-10, comme les tableaux),
-  // cachées pendant le bonjour et la conversation.
-  const ou = document.getElementById("ou");
-  function afficherQuestions() {
-    if (ui.oeuvre !== "buste") return; // vue d'un tableau : elle gère le bouton elle-même
-    menu.replaceChildren();
-    if (!direct.actif && !salut) for (const [id, texte] of QUESTIONS[ui.langue]) {
-      const b = document.createElement("button");
-      b.className = "filet";
-      b.textContent = texte;
-      b.dataset.id = `${id}_${ui.langue}`;
-      // Le son ne peut démarrer qu'après un geste du visiteur : d'où les boutons. Une autre question interrompt.
-      b.addEventListener("click", () => {
-        salut = false; // une question n'enchaîne jamais sur la conversation
-        video.muted = false; video.loop = false;
-        video.src = `projection/${b.dataset.id}.${EXTENSION}`;
-        video.play();
-        for (const autre of menu.children) autre.classList.toggle("en-cours", autre === b);
-      });
-      menu.appendChild(b);
-    }
-    menu.hidden = ou.hidden = menu.children.length === 0;
-    parler.textContent = ui.t(direct.actif || salut ? "arreter" : "parler");
-    parler.classList.toggle("en-cours", direct.actif || salut);
-  }
-  // --- Conversation en direct (étape 3) : voir direct.js (partagé avec les tableaux). Adresse du relais : ?relais=.
-  // AURA est trop lent en direct sur notre carte : pendant que la statue parle, on projette une des vidéos
-  // AURA précalculées, son coupé, tant que sa voix a du volume ; après un court silence, le portrait fixe revient.
-  // Les lèvres ne suivent donc pas les mots exacts.
-  const RELAIS = adresseRelais(reglages);
-  const etatDirect = document.getElementById("etat-direct");
-  const direct = creerConversation({
-    relais: RELAIS, oeuvre: () => "buste", langue: () => ui.langue,
-    etat: (cle, detail = "") => { etatDirect.hidden = !cle; etatDirect.textContent = cle ? ui.t(cle) + detail : ""; },
-    textes: { micro: "micro", indisponible: "indisponible", occupe: "occupe", sansCle: "sans-cle" },
-    sansCle: () => sansCle(reglages),
-    avant: () => { video.pause(); finir(); afficherQuestions(); },
-    apres: (effacer) => {
-      video.loop = false; video.muted = false; video.pause(); finir();
-      if (effacer) etatDirect.hidden = true;
-      afficherQuestions();
-    },
-  });
-  window.__direct = direct; // pour les tests (outils/tests/tester_direct.py)
-  // Salut (2026-12-09, comme les tableaux) : au premier « Parler » de la visite, le reliquaire dit bonjour
-  // (projection/salut_LANGUE, contenu/reponses.md), puis la conversation s'ouvre ; micro ouvert seulement après le
-  // bonjour. « Arrêter » pendant le bonjour coupe tout. Le clic sur « Parler » est le geste qui autorise le son.
-  function annulerSalut() {
-    if (!salut) return;
-    salut = false; video.pause(); finir(); afficherQuestions();
-  }
-  function finSalut() { // bonjour fini (ou impossible à jouer) : la conversation s'ouvre
-    if (!salut) return;
-    annulerSalut();
-    if (ui.ecran === "scene") direct.commencer();
-  }
-  video.addEventListener("ended", finSalut);
-  video.addEventListener("error", finSalut);
-  ui.surRetour(() => { annulerSalut(); visite = false; });
-  parler.addEventListener("click", () => {
-    if (ui.oeuvre !== "buste") return; // le bouton sert aussi aux tableaux
-    if (salut) annulerSalut();
-    else if (direct.actif) direct.terminer();
-    else if (!visite) {
-      visite = true; salut = true;
-      video.muted = false; video.loop = false;
-      video.src = `projection/salut_${ui.langue}.${EXTENSION}`;
-      video.play().catch(finSalut); // son refusé ou vidéo absente : directement la conversation
-      afficherQuestions();
-    } else direct.commencer();
-  });
-  window.__salutBuste = () => salut; // pour les tests
-  ui.surLangue(afficherQuestions);
-  ui.surEcran(afficherQuestions);
-  ui.surRetour(() => { if (direct.actif) direct.terminer(); video.pause(); finir(); });
-  // Visage pendant le direct : appelé à chaque image. Volume de la voix -> vidéo AURA muette, ou portrait fixe.
-  animerVisageDirect = () => {
-    if (!direct.actif || !direct.analyseur) return;
-    const parle = direct.mesurer();
-    if (parle && video.paused) {
-      if (!video.src.includes(`_${ui.langue}.`)) {
-        const [id] = QUESTIONS[ui.langue][Math.floor(Math.random() * QUESTIONS[ui.langue].length)];
-        video.src = `projection/${id}_${ui.langue}.${EXTENSION}`;
-      }
-      video.muted = true; video.loop = true;
-      // Une pause peut arriver avant que la lecture ait démarré (courte pause de la voix) : c'est attendu.
-      video.play().catch((e) => { if (e.name !== "AbortError") throw e; });
-    } else if (!parle && !video.paused) {
-      video.pause();
-      image.value = portrait;
-    }
-  };
-
-  afficherQuestions();
-  // Mention AURA : seulement quand la vidéo joue avec sa voix (réponse enregistrée, bonjour), pas en direct (muette).
-  video.addEventListener("playing", () => { image.value = textureVideo; mentionAura(!video.muted); });
-  video.addEventListener("pause", () => mentionAura(false));
-  function finir() {
-    mentionAura(false);
-    image.value = portrait; // retour au visage fixe
-    for (const b of menu.children) b.classList.remove("en-cours");
-  }
-  video.addEventListener("ended", finir);
-  video.addEventListener("error", finir); // vidéo manquante ou illisible : on n'attend pas indéfiniment
-  window.__video = video; // pour les tests (outils/tests/tester_video.py)
-  const b = new THREE.Box3().setFromObject(buste);
-  const dims = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
-  const vise = new THREE.Vector3(c.x, b.min.y + 0.68 * dims.y, c.z);
-  const recul = (0.75 * dims.y) / 2 / Math.tan(THREE.MathUtils.degToRad(10));
-  // Plage de profondeur serrée autour du buste : la comparaison des profondeurs (plus bas) est plus précise.
-  const projecteur = new THREE.PerspectiveCamera(20, 1, recul - 0.3, recul + 0.4);
-  projecteur.position.set(vise.x, vise.y, b.max.z + recul);
-  projecteur.lookAt(vise);
-  projecteur.updateMatrixWorld();
-  // « À propos » (2026-12-11) : visage et bouche sur la sculpture, trouvés en lançant un rayon depuis le projecteur
-  // (au centre du portrait, puis un peu plus bas), puis ramenés à l'écran par la caméra du visiteur à chaque ouverture.
-  const rayon = new THREE.Raycaster();
-  const surBuste = (dy) => {
-    rayon.set(projecteur.position, vise.clone().add(new THREE.Vector3(0, dy * dims.y, 0)).sub(projecteur.position).normalize());
-    return rayon.intersectObject(buste, true)[0]?.point ?? vise.clone();
-  };
-  const P_VISAGE = surBuste(REPERES_BUSTE[0]), P_BOUCHE = surBuste(REPERES_BUSTE[1]);
-  const aLEcran = (v) => { const q = v.clone().project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
-  ui.cibles("scene", () => ({ visage: aLEcran(P_VISAGE), bouche: aLEcran(P_BOUCHE) }));
-  // Ce que le projecteur voit vraiment : on rend une fois la profondeur du buste depuis le projecteur (comme une
-  // ombre portée). Un point caché derrière une autre partie du buste (le cou derrière le menton) ne reçoit rien.
-  const vueProjecteur = new THREE.WebGLRenderTarget(1024, 1024, { depthTexture: new THREE.DepthTexture(1024, 1024) });
-  projecteur.layers.set(1);
-  buste.traverse((o) => { if (o.isMesh && o.material.name !== "cristal") o.layers.enable(1); });
-  scene.overrideMaterial = new THREE.MeshDepthMaterial();
-  renderer.setRenderTarget(vueProjecteur);
-  renderer.render(scene, projecteur);
-  renderer.setRenderTarget(null);
-  scene.overrideMaterial = null;
-  const matriceProjecteur = new THREE.Matrix4().multiplyMatrices(projecteur.projectionMatrix, projecteur.matrixWorldInverse);
-  const versProjecteur = projecteur.position.clone().sub(vise).normalize();
-  buste.traverse((o) => {
-    if (!o.isMesh || o.material.name === "cristal") return;
-    o.material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, {
-        uPortrait: image, uMasque: { value: masque }, uProj: { value: matriceProjecteur },
-        uVersProj: { value: versProjecteur }, uIntensite: { value: INTENSITE }, uPhysique: { value: PHYSIQUE ? GAIN : 0 }, uDebord: { value: DEBORD }, uProfondeur: { value: vueProjecteur.depthTexture },
-      });
-      shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", `#include <common>
-          uniform mat4 uProj;
-          varying vec4 vProj;
-          varying vec3 vNormaleMonde;`)
-        .replace("#include <project_vertex>", `#include <project_vertex>
-          vProj = uProj * modelMatrix * vec4(transformed, 1.0);
-          vNormaleMonde = normalize(mat3(modelMatrix) * objectNormal);`);
-      shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", `#include <common>
-          uniform sampler2D uPortrait, uMasque, uProfondeur;
-          uniform vec3 uVersProj;
-          uniform float uIntensite, uPhysique, uDebord;
-          vec3 versLineaire(vec3 c) { // sRGB -> linéaire
-            return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
-          }
-          varying vec4 vProj;
-          varying vec3 vNormaleMonde;`)
-        .replace("#include <opaque_fragment>", `
-          vec2 uvProj = vProj.xy / vProj.w * 0.5 + 0.5;
-          float dedans = step(0.0, uvProj.x) * step(uvProj.x, 1.0) * step(0.0, uvProj.y) * step(uvProj.y, 1.0);
-          float incidence = dot(normalize(vNormaleMonde), uVersProj); // 1 = surface vue de face par le projecteur
-          float face = smoothstep(0.0, 0.2, incidence); // s'efface seulement là où le faisceau rase la surface
-          float profondeur = vProj.z / vProj.w * 0.5 + 0.5;
-          // Tolérance plus grande sur les surfaces vues de biais (sinon de petites taches sombres y apparaissent).
-          float tolerance = 0.003 + 0.02 * (1.0 - clamp(incidence, 0.0, 1.0));
-          float vu = 1.0 - smoothstep(tolerance, tolerance * 2.0, profondeur - texture2D(uProfondeur, uvProj).r); // 0 si caché
-          float poids = dedans * face * vu * texture2D(uMasque, uvProj).r;
-          // Comme un vrai projecteur, la lumière faiblit un peu sur les surfaces vues de biais : le relief reste lisible.
-          // (Plus fort, cela laissait voir le bois noir sur les flancs du nez : bug corrigé le 2026-12-04.)
-          vec3 projete = versLineaire(texture2D(uPortrait, uvProj).rgb) * uIntensite * (0.65 + 0.35 * max(incidence, 0.0));
-          if (uPhysique > 0.0) {
-            // Lumière : éclaire la couleur du bois (diffuseColor), seulement dans le masque (uDebord : part hors du masque).
-            vec2 bord = smoothstep(0.0, 0.08, uvProj) * smoothstep(0.0, 0.08, 1.0 - uvProj);
-            float faisceau = dedans * face * vu * bord.x * bord.y * mix(uDebord, 1.0, texture2D(uMasque, uvProj).r);
-            outgoingLight += diffuseColor.rgb * versLineaire(texture2D(uPortrait, uvProj).rgb) * uPhysique * faisceau
-                             * (0.65 + 0.35 * max(incidence, 0.0));
-          } else {
-            outgoingLight = mix(outgoingLight, projete, poids);
-          }
-          #include <opaque_fragment>`);
-    };
-    o.material.needsUpdate = true;
-  });
-}
-
-// --- Caméra et navigation : on tourne autour du visage, sans passer derrière le buste ---
-const camera = new THREE.PerspectiveCamera(35, 1, 0.02, 30);
-function cadrer() {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  // Écran en hauteur (téléphone) : angle plus large pour garder un peu de chapelle autour du buste.
-  camera.fov = camera.aspect < 1 ? 55 : 35;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-}
-cadrer();
-addEventListener("resize", cadrer);
-
-// Position de départ : un visiteur debout à 1,6 m, œil à 1,55 m (modifiable par l'adresse, pour les tests).
-const p = new URLSearchParams(location.search);
-const angle = THREE.MathUtils.degToRad(+(p.get("angle") ?? 0));
-const dist = +(p.get("dist") ?? 1.6);
-const haut = +(p.get("haut") ?? 1.55);
-camera.position.set(Math.sin(angle) * dist, haut, Math.cos(angle) * dist);
-
-const controles = new OrbitControls(camera, renderer.domElement);
-controles.target.copy(VISAGE);
-controles.enablePan = false;
-// Indice « Glissez pour tourner » : visible sur la scène du buste jusqu'à la première rotation.
-{
-  const indice = document.getElementById("indice-3d");
-  let tourne = false;
-  const montrerIndice = () => { indice.hidden = tourne || ui.ecran !== "scene"; };
-  ui.surEcran(montrerIndice); ui.surRetour(montrerIndice); montrerIndice();
-  controles.addEventListener("start", () => { if (tourne) return; tourne = true; indice.classList.add("parti"); setTimeout(montrerIndice, 700); });
-}
-controles.enableDamping = true;
-controles.rotateSpeed = 0.5;
-controles.minAzimuthAngle = -ANGLE_MAX;
-controles.maxAzimuthAngle = ANGLE_MAX;
-controles.minDistance = DIST_MIN;
-controles.maxDistance = DIST_MAX;
-// Hauteur de vue : de légèrement au-dessus du visage (78°) à légèrement en dessous (92°),
-// soit un œil entre ~1,2 et ~1,8 m : la zone où le décor a été vérifié.
-controles.minPolarAngle = THREE.MathUtils.degToRad(78);
-controles.maxPolarAngle = THREE.MathUtils.degToRad(92);
-controles.update();
-window.__controles = controles; // pour les tests de navigation (outils/tests/tester_navigation.py)
-
-renderer.setAnimationLoop(() => {
-  if (ui.ecran === "tableau") return; // la vue d'un tableau couvre la scène : rien à dessiner
-  controles.update();
-  animerVisageDirect();
-  renderer.render(scene, camera);
-});
-// Pour les tests : prêt après le premier rendu.
-requestAnimationFrame(() => requestAnimationFrame(() => { window.__pret = true; ui.scenePrete(); }));
 </script>
 </body>
 </html>
