@@ -1,6 +1,8 @@
 """Version tour Jean-sans-Peur (branche tour-jean-sans-peur, 2026-12-22) : Chromium et Firefox, bureau et téléphone.
 
-    uv run --system-certs --with playwright==1.65.3 python outils/tests/tester_tour.py SORTIE_DOSSIER
+    uv run --system-certs --with playwright==1.65.3 python outils/tests/tester_tour.py SORTIE_DOSSIER [ADRESSE]
+
+ADRESSE : site en ligne à tester (ex. https://potiron-ex-voco-tour.static.hf.space) ; sans elle, la copie locale.
 
 Critères (écrits avant le test) :
 - accueil en français par défaut ; les portraits BIENTOT ont leur vignette, sont marqués « Bientôt » et ne s'ouvrent pas ; aucun « Kyutai » visible ; pied de page avec « Zoé Caudron » et un lien vers
@@ -23,6 +25,8 @@ from playwright.sync_api import sync_playwright
 
 RACINE = Path(__file__).resolve().parents[2]
 HOTE = "http://projet.local"
+EN_LIGNE = sys.argv[2].rstrip("/") if len(sys.argv) > 2 else None
+PAGE = f"{EN_LIGNE}/index.html" if EN_LIGNE else f"{PAGE}"
 FORMATS = {"bureau": {"width": 1280, "height": 800}, "telephone": {"width": 390, "height": 844}}
 OEUVRES = ("jean_sans_peur",)  # portraits prêts (vidéos produites)
 BIENTOT = ("marguerite_de_baviere", "philippe_le_hardi", "philippe_le_bon", "isabelle_de_portugal")
@@ -50,7 +54,8 @@ with sync_playwright() as pw:
         for fmt, taille in FORMATS.items():
             page = nav.new_page(viewport=taille)
             page.add_init_script(ESPION)
-            page.route(f"{HOTE}/**", servir)
+            if not EN_LIGNE:
+                page.route(f"{HOTE}/**", servir)
             erreurs, absents, interdits, notes, ok = [], [], [], [], True
             page.on("console", lambda m: erreurs.append(m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e: erreurs.append(str(e)))
@@ -58,7 +63,7 @@ with sync_playwright() as pw:
             page.on("request", lambda q: interdits.append(q.url) if "jsdelivr" in q.url or "/3D/" in q.url else None)
             try:
                 # Accueil
-                page.goto(f"{HOTE}/site/index.html")
+                page.goto(f"{PAGE}")
                 page.wait_for_load_state("networkidle")
                 assert page.evaluate("document.documentElement.lang") == "fr", "langue par défaut"
                 texte = page.inner_text("#accueil")
@@ -109,7 +114,7 @@ with sync_playwright() as pw:
                 notes.append("mode d'emploi")
                 # Tableaux
                 for oeuvre in OEUVRES:
-                    page.goto(f"{HOTE}/site/index.html?ecran={oeuvre}")
+                    page.goto(f"{PAGE}?ecran={oeuvre}")
                     page.wait_for_function(PRET, timeout=30000)
                     page.wait_for_function("document.querySelectorAll('#questions button').length === 3", timeout=10000)
                     for ident in ("qui_fr", "fait_fr", "porte_fr", "qui_en", "fait_en", "porte_en"):
@@ -136,7 +141,7 @@ with sync_playwright() as pw:
                 page.click("#retour")
                 assert page.is_visible("#accueil") and page.is_hidden("#tableau"), "retour à l'accueil"
                 # Anglais
-                page.goto(f"{HOTE}/site/index.html?langue=en&ecran=jean_sans_peur")
+                page.goto(f"{PAGE}?langue=en&ecran=jean_sans_peur")
                 page.wait_for_function(PRET, timeout=30000)
                 assert page.inner_text("#questions button >> nth=0") == "Who are you?"
                 assert page.inner_text("#b-aide").lower() == "how it works"

@@ -22,7 +22,14 @@ questions (français et anglais), un QR code imprimable, tests verts.
 - [ ] **Visages et voix** (impact haut, coût moyen ; ≈ 30 min de calcul par portrait, carte graphique du PC) :
   `outils/tableaux/produire_visages.py`.
 - [ ] Remplacer les 4 tableaux actuels dans la page, retirer leurs fichiers de la branche.
-- [ ] Créer le Space `Potiron/ex-voco-tour`, publier (`outils/hebergement/publier_space.py`), tester en ligne.
+- [x] Space `Potiron/ex-voco-tour` créé et publié le 2026-12-23 : https://huggingface.co/spaces/Potiron/ex-voco-tour
+  (page : https://potiron-ex-voco-tour.static.hf.space). Test en ligne : `tester_tour.py DOSSIER ADRESSE`.
+- [ ] **Produire les 4 autres portraits** (≈ 1 h par portrait de calcul ; fermer les gros programmes : AURA prend
+  ≈ 23 Go de mémoire) : `for o in marguerite_de_baviere philippe_le_bon isabelle_de_portugal philippe_le_hardi; do
+  PYTHONIOENCODING=utf-8 python outils/tableaux/produire_visages.py $o --reponses; done`, puis retirer `data-bientot`
+  de leur médaillon dans `site/index.html`, les ajouter à OEUVRES dans `tester_tour.py`, relancer l'aperçu et publier.
+- [ ] Zoé : relire les réponses des 4 autres portraits et l'« observé sur l'image » de chaque fiche ; écouter Jean
+  sans Peur sur téléphone.
 - [ ] QR code (bibliothèque Python `qrcode`, accord de Zoé le 2026-12-22).
 
 ### En attente de Zoé
