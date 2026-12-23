@@ -14,9 +14,9 @@ questions (français et anglais), un QR code imprimable, tests verts.
 
 - [x] Branche, retrait du buste et du direct, pied de page (Zoé, lifeasaplant.com), « Mode d'emploi », français par
   défaut. Test : `outils/tests/tester_tour.py` (2026-12-22).
-- [ ] **Choisir et vérifier les 4 portraits** (impact haut, coût moyen ; risque : image sous droits ; ≈ 2 h) :
-  Jean sans Peur (Anvers / copie du Louvre), Philippe le Hardi, Marguerite de Bavière, Philippe le Bon, ou
-  d'autres personnages « à la mode » ; source et licence de chaque photo, notées dans `CREDITS.md`.
+- [x] **Choisir et vérifier les portraits** (2026-12-22) : Jean sans Peur (KMSKA), Philippe le Hardi (KHM),
+  Philippe le Bon (Berlin), Marguerite de Bavière (MSK Gand, recadrée), Isabelle de Portugal (Getty). Détails :
+  `essais/tour/candidats/LISEZMOI.md` (local). À reporter dans `CREDITS.md` avec les fiches.
 - [ ] **Fiches et réponses** (impact haut, coût moyen ; risque : fait inventé ; ≈ 1 h par portrait) : `fiche/`,
   `contenu/reponses_tableaux.md` ; une question sur le vêtement, en lien avec « La Mode au Moyen Âge ».
 - [ ] **Visages et voix** (impact haut, coût moyen ; ≈ 30 min de calcul par portrait, carte graphique du PC) :
@@ -27,11 +27,23 @@ questions (français et anglais), un QR code imprimable, tests verts.
 
 ### En attente de Zoé
 
+- [ ] Droits de l'image du KHM (Philippe le Hardi) : le musée demande une demande de reproduction pour publier ;
+  l'image est en PD-Art sur Commons. Trancher : s'appuyer sur le domaine public (directive UE 2019/790, art. 14)
+  ou leur écrire.
+
 - [ ] Si Agnès Lavoye est intéressée : demander à Kyutai si l'usage d'AURA (CC BY-NC) à la tour leur convient.
 - [ ] Confirmer avec la tour les dates des expositions (« La Mode au Moyen Âge », « La Place du Louvre » : jusqu'au
   7 mars 2027 d'après les agendas en ligne).
 
 ### Idées pour plus tard (phase 2)
+
+- [ ] Accélérer la production (≈ 10 min par réponse de 20-25 s). Mesuré le 2026-12-23 sur une réponse : AURA, chargement
+  compris, 4 min ; stabilisation et recomposition sur le tableau (points du visage, encodages MP4 et WebM), 6 min.
+  Piste principale : la recomposition, pas le chargement d'AURA.
+- [ ] Reporter sur `main` le correctif de Pocket TTS (commit 7c78d84, versions épinglées).
+
+- [ ] Portrait de dame de Rogier van der Weyden (NGA Washington, accès ouvert) : beau pour la mode, mais aucun
+  lien avec Jean sans Peur (écarté le 2026-12-22).
 
 - [ ] Question tapée au clavier : le portrait s'anime et écrit sa réponse en « parlant », même sans le son.
   Carte graphique louée qui ne s'allume qu'à l'usage (serverless) ; accès limité au wifi de la tour (adresse IP

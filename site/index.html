@@ -205,10 +205,11 @@
   <div class="carrousel">
     <button class="fleche" id="car-prec" data-t-label="precedente" aria-label="Œuvre précédente">‹</button>
     <div class="piste" id="piste">
-      <button class="medaillon" id="o-charles7" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_charles7.jpg" aria-hidden="true"></svg><span class="nom" data-t="charles7">Charles&nbsp;VII</span><span class="info" data-t="charles7-info">par Jean Fouquet, XV<sup>e</sup> siècle</span></button>
-      <button class="medaillon" id="o-pisanello" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_pisanello.jpg" aria-hidden="true"></svg><span class="nom" data-t="pisanello">Une princesse d'Este</span><span class="info" data-t="pisanello-info">par Pisanello, XV<sup>e</sup> siècle</span></button>
-      <button class="medaillon" id="o-fayoum_homme" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_fayoum_homme.jpg" aria-hidden="true"></svg><span class="nom" data-t="fayoum_homme">Homme du Fayoum</span><span class="info" data-t="fayoum_homme-info">Égypte romaine, vers 110-140</span></button>
-      <button class="medaillon" id="o-fayoum_femme" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_fayoum_femme.jpg" aria-hidden="true"></svg><span class="nom" data-t="fayoum_femme">Femme du Fayoum</span><span class="info" data-t="fayoum_femme-info">Égypte romaine, 54-68</span></button>
+      <button class="medaillon" id="o-jean_sans_peur" data-tech="tech-tableau" data-modeles="modeles-tableau"><svg data-lobes="3" data-image="images/vignette_jean_sans_peur.jpg" aria-hidden="true"></svg><span class="nom" data-t="jean_sans_peur">Jean sans Peur</span><span class="info" data-t="jean_sans_peur-info">Pays-Bas du Sud, XV<sup>e</sup> siècle</span></button>
+      <button class="medaillon" id="o-marguerite_de_baviere" data-tech="tech-bientot" data-modeles="modeles-bientot" data-bientot><svg data-lobes="3" data-image="images/vignette_marguerite_de_baviere.jpg" aria-hidden="true"></svg><span class="nom" data-t="marguerite_de_baviere">Marguerite de Bavière</span><span class="info" data-t="marguerite_de_baviere-info">son épouse · portrait peint en 1550</span></button>
+      <button class="medaillon" id="o-philippe_le_hardi" data-tech="tech-bientot" data-modeles="modeles-bientot" data-bientot><svg data-lobes="3" data-image="images/vignette_philippe_le_hardi.jpg" aria-hidden="true"></svg><span class="nom" data-t="philippe_le_hardi">Philippe le Hardi</span><span class="info" data-t="philippe_le_hardi-info">son père · copie vers 1500</span></button>
+      <button class="medaillon" id="o-philippe_le_bon" data-tech="tech-bientot" data-modeles="modeles-bientot" data-bientot><svg data-lobes="3" data-image="images/vignette_philippe_le_bon.jpg" aria-hidden="true"></svg><span class="nom" data-t="philippe_le_bon">Philippe le Bon</span><span class="info" data-t="philippe_le_bon-info">son fils · d'après Rogier van der Weyden</span></button>
+      <button class="medaillon" id="o-isabelle_de_portugal" data-tech="tech-bientot" data-modeles="modeles-bientot" data-bientot><svg data-lobes="3" data-image="images/vignette_isabelle_de_portugal.jpg" aria-hidden="true"></svg><span class="nom" data-t="isabelle_de_portugal">Isabelle de Portugal</span><span class="info" data-t="isabelle_de_portugal-info">sa belle-fille · atelier de Rogier van der Weyden</span></button>
     </div>
     <button class="fleche" id="car-suiv" data-t-label="suivante" aria-label="Œuvre suivante">›</button>
   </div>
@@ -223,6 +224,8 @@
   <div hidden id="textes-carrousel">
     <span data-t="tech-tableau">Tableau animé</span>
     <span data-t="modeles-tableau">Visage animé dans l'image par un modèle d'IA</span>
+    <span data-t="tech-bientot">Bientôt</span>
+    <span data-t="modeles-bientot">Ce portrait parlera bientôt.</span>
   </div>
   <!-- Pied de page (2026-12-22) : « Proposition pour » tant que la tour n'a pas accepté (pas de partenariat implicite). -->
   <p class="pied" data-t="pied">Une proposition pour la tour Jean-sans-Peur · par Zoé Caudron · <a href="https://lifeasaplant.com" target="_blank" rel="noopener">lifeasaplant.com</a></p>
@@ -324,13 +327,16 @@ window.ui = (() => {
   // Textes : français dans la page ; anglais ici (ui.t).
   const EN = { "b-aide": "How it works", devise: "Portraits speak again.<br>Ask them a question to discover their story.",
     "tech-tableau": "Animated painting", "modeles-tableau": "Face animated within the image by an AI model",
+    "tech-bientot": "Coming soon", "modeles-bientot": "This portrait will speak soon.",
     pied: "A proposal for the Tour Jean-sans-Peur · by Zoé Caudron · <a href='https://lifeasaplant.com' target='_blank' rel='noopener'>lifeasaplant.com</a>",
-    "fayoum_homme-info": "Roman Egypt, c. 110-140", "fayoum_femme-info": "Roman Egypt, 54-68",
     precedente: "Previous work", suivante: "Next work",
     question: "Who would you like to talk to?",
-    charles7: "Charles VII", "charles7-info": "by Jean Fouquet, 15th century",
-    pisanello: "A princess of the House of Este", "pisanello-info": "by Pisanello, 15th century",
-    fayoum_homme: "Man from the Fayum", fayoum_femme: "Woman from the Fayum", retour: "‹ Works",
+    jean_sans_peur: "John the Fearless", "jean_sans_peur-info": "Southern Netherlands, 15th century",
+    marguerite_de_baviere: "Margaret of Bavaria", "marguerite_de_baviere-info": "his wife · portrait painted in 1550",
+    philippe_le_hardi: "Philip the Bold", "philippe_le_hardi-info": "his father · copy, c. 1500",
+    philippe_le_bon: "Philip the Good", "philippe_le_bon-info": "his son · after Rogier van der Weyden",
+    isabelle_de_portugal: "Isabella of Portugal", "isabelle_de_portugal-info": "his daughter-in-law · workshop of Rogier van der Weyden",
+    retour: "‹ Works",
     "aide-titre": "How it works",
     "aide-1": "Scroll through the portraits and tap the one in the middle to open it.",
     "aide-2": "Tap one of the questions below the painting.",
@@ -338,16 +344,18 @@ window.ui = (() => {
     "aide-note": "The portraits speak as works of art: they tell what is known about them and say what is not. Their faces and voices are produced by artificial intelligence models.",
     "aide-credits": "Credits", "aide-fermer": "Close ✕",
     "mention-aura": "Face animated by AURA, in sync with the voice",
-    "legende-charles7": "Jean Fouquet, <i>Charles VII, King of France</i>, c. 1445-1450",
-    "legende-pisanello": "Pisanello, <i>Portrait of a Princess of the House of Este</i>, 1425-1450",
-    "legende-fayoum_homme": "Unknown painter, <i>Fayum Portrait of a Man</i>, between 110 and 140",
-    "legende-fayoum_femme": "Unknown painter, <i>Panel Painting of a Woman in a Blue Mantle</i>, 54-68" };
+    "legende-jean_sans_peur": "Unknown painter, <i>Portrait of John the Fearless, Duke of Burgundy</i>, 15th century · Royal Museum of Fine Arts, Antwerp",
+    "legende-marguerite_de_baviere": "Unknown painter, <i>Portrait of John the Fearless and Margaret of Bavaria</i> (detail), 1550 · Museum of Fine Arts, Ghent",
+    "legende-philippe_le_hardi": "Unknown painter, <i>Philip the Bold in profile</i>, c. 1500, after an early 15th-century original · Kunsthistorisches Museum, Vienna",
+    "legende-philippe_le_bon": "After Rogier van der Weyden, <i>Portrait of Philip the Good</i>, c. 1520 · Gemäldegalerie, Berlin",
+    "legende-isabelle_de_portugal": "Workshop of Rogier van der Weyden, <i>Portrait of Isabella of Portugal</i>, c. 1450 · J. Paul Getty Museum, Los Angeles" };
   const FR = {
     "mention-aura": "Visage animé par AURA, synchronisé sur la voix",
-    "legende-charles7": "Jean Fouquet, <i>Charles VII, roi de France</i>, vers 1445-1450",
-    "legende-pisanello": "Pisanello, <i>Portrait d'une princesse de la Maison d'Este</i>, 1425-1450",
-    "legende-fayoum_homme": "Peintre inconnu, <i>Portrait du Fayoum, homme</i>, entre 110 et 140",
-    "legende-fayoum_femme": "Peintre inconnu, <i>Portrait d'une femme au manteau bleu</i>, 54-68" };
+    "legende-jean_sans_peur": "Peintre inconnu, <i>Portrait de Jean sans Peur, duc de Bourgogne</i>, XV<sup>e</sup> siècle · Musée royal des beaux-arts d'Anvers",
+    "legende-marguerite_de_baviere": "Peintre inconnu, <i>Portrait de Jean sans Peur et de Marguerite de Bavière</i> (détail), 1550 · Musée des beaux-arts de Gand",
+    "legende-philippe_le_hardi": "Peintre inconnu, <i>Philippe le Hardi de profil</i>, vers 1500, d'après un original du début du XV<sup>e</sup> siècle · Kunsthistorisches Museum, Vienne",
+    "legende-philippe_le_bon": "D'après Rogier van der Weyden, <i>Portrait de Philippe le Bon</i>, vers 1520 · Gemäldegalerie, Berlin",
+    "legende-isabelle_de_portugal": "Atelier de Rogier van der Weyden, <i>Portrait d'Isabelle de Portugal</i>, vers 1450 · J. Paul Getty Museum, Los Angeles" };
   document.querySelectorAll("[data-t]").forEach((e) => (FR[e.dataset.t] = e.innerHTML));
   document.querySelectorAll("[data-t-label]").forEach((e) => (FR[e.dataset.tLabel] = e.getAttribute("aria-label")));
   // Français par défaut pour la tour (2026-12-22 ; la version Kyutai était en anglais) ; ?langue=en pour l'anglais.
@@ -467,8 +475,8 @@ window.ui = (() => {
 // de l'image, et la taille de l'image (largeur, hauteur). Version tour (2026-12-22) : réponses enregistrées seulement
 // (vidéos reponse_QUESTION_LANGUE, avec la voix) ; ni conversation en direct ni bonjour.
 (() => {
-  const OEUVRES = { charles7: { dossier: "tableaux/charles7/" }, pisanello: { dossier: "tableaux/pisanello/" },
-                    fayoum_homme: { dossier: "tableaux/fayoum_homme/" }, fayoum_femme: { dossier: "tableaux/fayoum_femme/" } };
+  const OEUVRES = Object.fromEntries(["jean_sans_peur", "marguerite_de_baviere", "philippe_le_hardi", "philippe_le_bon",
+                                       "isabelle_de_portugal"].map((o) => [o, { dossier: `tableaux/${o}/` }]));
   const r = new URLSearchParams(location.search);
   const EXTENSION = document.createElement("video").canPlayType('video/webm; codecs="vp9, opus"') ? "webm" : "mp4";
   const panneau = document.querySelector(".panneau"), img = document.getElementById("t-image");
@@ -488,9 +496,10 @@ window.ui = (() => {
     visage.removeAttribute("src");
     ui.montrer("tableau", oeuvre);
   }
-  // Réponses enregistrées (contenu/reponses_tableaux.md). Une autre question interrompt la réponse en cours.
-  const QUESTIONS = { fr: [["qui", "Qui es-tu ?"], ["fait", "Comment as-tu été peint ?"]],
-                      en: [["qui", "Who are you?"], ["fait", "How were you made?"]] };
+  // Réponses enregistrées (contenu/reponses_tour.md). Une autre question interrompt la réponse en cours.
+  // Trois questions par portrait (contenu/reponses_tour.md, 2026-12-22) ; « porte » : lien avec « La Mode au Moyen Âge ».
+  const QUESTIONS = { fr: [["qui", "Qui es-tu ?"], ["fait", "Comment as-tu été peint ?"], ["porte", "Que portes-tu ?"]],
+                      en: [["qui", "Who are you?"], ["fait", "How were you made?"], ["porte", "What are you wearing?"]] };
   let reponse = false;
   function finirReponse() {
     reponse = false; taire();
@@ -538,11 +547,13 @@ window.ui = (() => {
   visage.addEventListener("ended", finirReponse);
   visage.addEventListener("error", () => { if (reponse) finirReponse(); }); // vidéo absente : on n'attend pas
 
-  for (const o in OEUVRES) document.getElementById(`o-${o}`).onclick = () => ouvrir(o);
+  // Portraits marqués data-bientot (vidéos pas encore produites, 2026-12-23) : visibles dans le carrousel, ne s'ouvrent pas.
+  const pret = (o) => !document.getElementById(`o-${o}`).hasAttribute("data-bientot");
+  for (const o in OEUVRES) if (pret(o)) document.getElementById(`o-${o}`).onclick = () => ouvrir(o);
   ui.surLangue(rafraichir);
   ui.surEcran(rafraichir);
   ui.surRetour(finirReponse);
-  if (OEUVRES[r.get("ecran")]) ouvrir(r.get("ecran"));
+  if (OEUVRES[r.get("ecran")] && pret(r.get("ecran"))) ouvrir(r.get("ecran"));
 })();
 </script>
 </body>

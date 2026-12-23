@@ -3,11 +3,11 @@
     uv run --system-certs --with playwright==1.65.3 python outils/tests/tester_tour.py SORTIE_DOSSIER
 
 Critères (écrits avant le test) :
-- accueil en français par défaut ; aucun « Kyutai » visible ; pied de page avec « Zoé Caudron » et un lien vers
+- accueil en français par défaut ; les portraits BIENTOT ont leur vignette, sont marqués « Bientôt » et ne s'ouvrent pas ; aucun « Kyutai » visible ; pied de page avec « Zoé Caudron » et un lien vers
   https://lifeasaplant.com ; une œuvre par entrée de OEUVRES ;
 - « Mode d'emploi » : s'ouvre, 3 étapes, lien « Crédits » vers le CREDITS.md de la branche ; se ferme par Échap et par
   un clic ;
-- chaque tableau : 2 questions, les 4 vidéos reponse_*_{fr,en} existent ; une réponse se joue avec le son, le visage
+- chaque tableau : 3 questions (qui, fait, porte), les 6 vidéos reponse_*_{fr,en} existent, et sa vignette ; une réponse se joue avec le son, le visage
   visible et la mention AURA ; une autre question l'interrompt ; à la fin, visage et mention cachés ;
 - anglais (?langue=en) : bouton « How it works », questions et pied de page en anglais ;
 - micro jamais demandé ; rien de chargé depuis three.js (cdn.jsdelivr.net) ni depuis 3D/ ;
@@ -24,7 +24,8 @@ from playwright.sync_api import sync_playwright
 RACINE = Path(__file__).resolve().parents[2]
 HOTE = "http://projet.local"
 FORMATS = {"bureau": {"width": 1280, "height": 800}, "telephone": {"width": 390, "height": 844}}
-OEUVRES = ("charles7", "pisanello", "fayoum_homme", "fayoum_femme")
+OEUVRES = ("jean_sans_peur",)  # portraits prêts (vidéos produites)
+BIENTOT = ("marguerite_de_baviere", "philippe_le_hardi", "philippe_le_bon", "isabelle_de_portugal")
 ESPION = """window.__micro = 0;
 const original = navigator.mediaDevices?.getUserMedia?.bind(navigator.mediaDevices);
 if (original) navigator.mediaDevices.getUserMedia = (...a) => { window.__micro++; return original(...a); };"""
@@ -67,7 +68,16 @@ with sync_playwright() as pw:
                 assert lien == "https://lifeasaplant.com", f"lien du pied de page : {lien!r}"
                 assert page.is_visible(".pied"), "pied de page caché"
                 n = page.locator("#piste .medaillon").count()
-                assert n == len(OEUVRES), f"{n} œuvres sur l'accueil"
+                assert n == len(OEUVRES) + len(BIENTOT), f"{n} œuvres sur l'accueil"
+                for o in BIENTOT:
+                    assert (RACINE / "site" / "images" / f"vignette_{o}.jpg").is_file(), f"vignette absente : {o}"
+                    page.click(f"#o-{o}")  # la ramène au centre
+                    page.wait_for_function(f"document.getElementById('o-{o}').classList.contains('actif')", timeout=5000)
+                    assert page.inner_text("#c-tech").lower() == "bientôt", "mention « Bientôt »"
+                    page.click(f"#o-{o}")  # au centre : ne doit pas s'ouvrir
+                    page.wait_for_timeout(300)
+                    assert page.is_visible("#accueil") and page.is_hidden("#tableau"), f"{o} s'ouvre"
+                page.click("#o-jean_sans_peur"); page.wait_for_timeout(600)
                 page.screenshot(path=str(sortie / f"{nom}_{fmt}_accueil.png"))
                 notes.append("accueil")
                 # Icônes et aperçu des liens partagés (2026-12-22) : fichiers présents, image 1200 x 630 à une adresse
@@ -101,11 +111,12 @@ with sync_playwright() as pw:
                 for oeuvre in OEUVRES:
                     page.goto(f"{HOTE}/site/index.html?ecran={oeuvre}")
                     page.wait_for_function(PRET, timeout=30000)
-                    page.wait_for_function("document.querySelectorAll('#questions button').length === 2", timeout=10000)
-                    for ident in ("qui_fr", "fait_fr", "qui_en", "fait_en"):
+                    page.wait_for_function("document.querySelectorAll('#questions button').length === 3", timeout=10000)
+                    for ident in ("qui_fr", "fait_fr", "porte_fr", "qui_en", "fait_en", "porte_en"):
                         for ext in ("mp4", "webm"):
                             f = RACINE / "site" / "tableaux" / oeuvre / f"reponse_{ident}.{ext}"
                             assert f.is_file(), f"absent : {f.relative_to(RACINE)}"
+                    assert (RACINE / "site" / "images" / f"vignette_{oeuvre}.jpg").is_file(), "vignette absente"
                     boutons = page.locator("#questions button")
                     boutons.nth(0).click()
                     page.wait_for_function("window.__tableau.reponse && !window.__tableau.visage.muted && "
@@ -115,7 +126,7 @@ with sync_playwright() as pw:
                     boutons.nth(1).click()  # interrompt la première
                     page.wait_for_function("window.__tableau.visage.src.includes('reponse_fait_fr') && "
                                            "window.__tableau.visage.currentTime > 0.3", timeout=15000)
-                    if oeuvre == "charles7":
+                    if oeuvre == "jean_sans_peur":
                         page.screenshot(path=str(sortie / f"{nom}_{fmt}_{oeuvre}.png"))
                     page.wait_for_function("!window.__tableau.reponse && "
                                            "!window.__tableau.visage.classList.contains('parle')", timeout=60000)
@@ -125,7 +136,7 @@ with sync_playwright() as pw:
                 page.click("#retour")
                 assert page.is_visible("#accueil") and page.is_hidden("#tableau"), "retour à l'accueil"
                 # Anglais
-                page.goto(f"{HOTE}/site/index.html?langue=en&ecran=pisanello")
+                page.goto(f"{HOTE}/site/index.html?langue=en&ecran=jean_sans_peur")
                 page.wait_for_function(PRET, timeout=30000)
                 assert page.inner_text("#questions button >> nth=0") == "Who are you?"
                 assert page.inner_text("#b-aide").lower() == "how it works"

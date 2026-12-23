@@ -11,7 +11,7 @@ que pour le mouvement des lèvres ; des phrases variées donnent des mouvements 
 3. recomposition (outils/tableaux/recomposer.py) -> site/tableaux/OEUVRE/parle_N.mp4 / .webm et visage.json ;
 4. saluts (« saluts » ci-dessous) : même chaîne, avec le son remis sur le carré du visage -> salut_LANGUE.mp4 / .webm,
    « Bonjour ! » / « Hello! », joués par la page dès l'arrivée sur le tableau (2026-12-08).
-5. avec --reponses : réponses enregistrées de l'œuvre (contenu/reponses_tableaux.md, ## OEUVRE_QUESTION_LANGUE), même
+5. avec --reponses : réponses enregistrées de l'œuvre (contenu/reponses_tour.md sur la branche tour-jean-sans-peur, ## OEUVRE_QUESTION_LANGUE), même
    chaîne avec le son -> reponse_QUESTION_LANGUE.mp4 / .webm, jouées en secours (pas de conversation en direct).
    Option à part : les textes doivent être validés par Zoé avant production.
 Œuvre avec « manuel » (profil que MediaPipe ne trouve pas : Pisanello) : le cadrage est une image donnée, et la
@@ -31,89 +31,20 @@ OUTILS = Path("D:/HILDEGARDE-outils")
 VOIX = OUTILS / "hf-cache/models--kyutai--tts-voices/snapshots"
 MP = ["uv", "run", "--system-certs", "--python", "3.12", "--with", "mediapipe", "--with", "opencv-python-headless", "python"]
 
+# Version tour Jean-sans-Peur (branche tour-jean-sans-peur, 2026-12-22) : réponses enregistrées seulement, pas de
+# vidéos « parle » (conversation en direct) ni de bonjour. Voix reprises des œuvres de la version Kyutai (choix de Zoé,
+# 2026-12-22 : démonstration pour la tour, voix à revoir plus tard) ; les œuvres d'origine sont sur la branche main.
+VOIX_CHARLES7 = {"voix": "cml-tts/fr/4193_3103_000004-0001_enhanced.wav"}  # anglais avec la même voix française
+VOIX_MOSTAERT = {"voix": "cml-tts/fr/9834_9697_000150-0003_enhanced.wav", "voix_en": "vctk/p232_023.wav"}
+VOIX_FAYOUM_HOMME = {"voix": "cml-tts/fr/4482_3103_000063-0001_enhanced.wav", "voix_en": "vctk/p243_023.wav"}
+VOIX_PISANELLO = {"voix": "cml-tts/fr/12205_11650_000004-0002_enhanced.wav", "voix_en": "vctk/p229_023.wav"}
+VOIX_FAYOUM_FEMME = {"voix": "cml-tts/fr/7591_6742_000149-0002_enhanced.wav", "voix_en": "vctk/p231_023.wav"}
 OEUVRES = {
-    "charles7": {
-        "voix": "cml-tts/fr/4193_3103_000004-0001_enhanced.wav",  # voix de Charles VII, choisie par Zoé le 2026-12-07
-        "cadre": None,  # (x, y, côté) si MediaPipe ne trouve pas le visage
-        "phrases": [
-            ("french", "Je suis un portrait peint sur un panneau de chêne, au milieu du quinzième siècle. "
-                       "On m'a longtemps cru l'œuvre d'un peintre grec inconnu."),
-            ("french", "Mon peintre, Jean Fouquet, était allé à Rome. Il y avait fait le portrait d'un pape, "
-                       "qui est aujourd'hui perdu. Voulez-vous que je vous parle de lui ?"),
-            ("english", "I am a portrait, painted in oil on an oak panel. Today I hang in the Louvre, in Paris, "
-                        "and people look at me all day long."),
-        ],
-        # Bonjour court, joué dès l'arrivée sur la page (Zoé, 2026-12-08 ; avant : présentation après 10 s).
-        "saluts": {"fr": "Bonjour !", "en": "Hello!"},
-    },
-    "mostaert": {
-        "voix": "cml-tts/fr/9834_9697_000150-0003_enhanced.wav",
-        "voix_en": "vctk/p232_023.wav",  # anglais : accent britannique (VCTK, CC BY 4.0), demande de Zoé le 2026-12-08  # choisie par Zoé le 2026-12-07
-        "cadre": None,
-        "phrases": [
-            ("french", "Je suis un petit portrait, peint à l'huile sur un panneau de chêne. "
-                       "Mon cadre d'origine était taillé dans la même planche que moi."),
-            ("french", "On ne sait pas qui m'a commandé, ni pourquoi. Un historien a proposé un nom, "
-                       "mais ce n'est qu'une hypothèse. Voulez-vous que je vous en parle ?"),
-            ("english", "I am a small portrait, painted in oil on an oak panel. "
-                        "Today I hang in the Rijksmuseum, in Amsterdam."),
-        ],
-        # Brouillon de Claude, sur le modèle de Charles VII : à valider par Zoé.
-        # Bonjour court, joué dès l'arrivée sur la page (Zoé, 2026-12-08 ; avant : présentation après 10 s).
-        "saluts": {"fr": "Bonjour !", "en": "Hello!"},
-    },
-    "fayoum_homme": {
-        "voix": "cml-tts/fr/4482_3103_000063-0001_enhanced.wav",
-        "voix_en": "vctk/p243_023.wav",  # anglais : accent britannique (VCTK, CC BY 4.0), demande de Zoé le 2026-12-08  # choisie par Zoé le 2026-12-07
-        "cadre": None,
-        "phrases": [
-            ("french", "Je suis un portrait peint à l'encaustique sur un panneau de bois. "
-                       "On ne connaît ni mon peintre, ni le nom de l'homme que je représente."),
-            ("french", "J'ai près de mille neuf cents ans. Mon bois est abîmé sur les bords, "
-                       "mais on voit encore la couronne dorée dans ses cheveux."),
-            ("english", "I am a portrait painted in encaustic on a wooden panel. "
-                        "Today I am kept at the Brooklyn Museum, in New York."),
-        ],
-        # Brouillon de Claude, sur le modèle des autres : à valider par Zoé.
-        # Bonjour court, joué dès l'arrivée sur la page (Zoé, 2026-12-08 ; avant : présentation après 10 s).
-        "saluts": {"fr": "Bonjour !", "en": "Hello!"},
-    },
-    "fayoum_femme": {
-        "voix": "cml-tts/fr/7591_6742_000149-0002_enhanced.wav",
-        "voix_en": "vctk/p231_023.wav",  # anglais : accent britannique (VCTK, CC BY 4.0), demande de Zoé le 2026-12-08  # choisie par Zoé le 2026-12-07
-        "cadre": None,
-        "phrases": [
-            ("french", "Je suis un portrait peint à l'encaustique sur un panneau de bois, "
-                       "au temps de l'empereur Néron. On ne connaît pas le nom de la femme que je représente."),
-            ("french", "Elle porte un manteau bleu, des boucles d'oreilles et un collier dorés. "
-                       "Voulez-vous savoir où je suis conservé ?"),
-            ("english", "I am a portrait painted in encaustic on a wooden panel. "
-                        "Today I am kept at the Metropolitan Museum, in New York."),
-        ],
-        # Brouillon de Claude, sur le modèle des autres : à valider par Zoé.
-        # Bonjour court, joué dès l'arrivée sur la page (Zoé, 2026-12-08 ; avant : présentation après 10 s).
-        "saluts": {"fr": "Bonjour !", "en": "Hello!"},
-    },
-    "pisanello": {
-        "voix": "cml-tts/fr/12205_11650_000004-0002_enhanced.wav",
-        "voix_en": "vctk/p229_023.wav",  # anglais : accent britannique (VCTK, CC BY 4.0), demande de Zoé le 2026-12-08  # choisie par Zoé le 2026-12-07
-        "cadre": None,
-        # Cadrage du premier essai (tableaux_tests/Pisanello_016.jpg, carré 168, 60, 672), sur lequel Zoé a placé
-        # l'animation dans Krita : chaque nouvelle vidéo part de la même image, le placement reste valable.
-        "manuel": {"cadre": "essais/tableaux/pisanello", "place": "tableaux_tests/Pisanello_place.png",
-                   "masque": "tableaux_tests/Pisanello_mask.png"},
-        "phrases": [
-            ("french", "Je suis peint à l'huile sur un panneau de peuplier. On m'a longtemps cru l'œuvre "
-                       "d'un autre peintre, Piero della Francesca."),
-            ("french", "On ne sait pas qui est la jeune femme que je représente. Trois noms sont proposés, "
-                       "mais aucun n'est certain. Voulez-vous les connaître ?"),
-            ("english", "I am a portrait, painted in oil on a poplar panel. "
-                        "The Louvre bought me in eighteen ninety-three."),
-        ],
-        # Brouillon de Claude, sur le modèle de Charles VII : à valider par Zoé.
-        # Bonjour court, joué dès l'arrivée sur la page (Zoé, 2026-12-08 ; avant : présentation après 10 s).
-        "saluts": {"fr": "Bonjour !", "en": "Hello!"},
-    },
+    "jean_sans_peur": {**VOIX_CHARLES7, "cadre": None, "phrases": []},
+    "philippe_le_hardi": {**VOIX_MOSTAERT, "cadre": None, "phrases": []},
+    "philippe_le_bon": {**VOIX_FAYOUM_HOMME, "cadre": None, "phrases": []},
+    "marguerite_de_baviere": {**VOIX_PISANELLO, "cadre": None, "phrases": []},
+    "isabelle_de_portugal": {**VOIX_FAYOUM_FEMME, "cadre": None, "phrases": []},
 }
 
 oeuvre = sys.argv[1]
@@ -144,7 +75,7 @@ LANGUES = {"fr": "french", "en": "english"}
 travaux = [(f"parle_{n}", langue, phrase) for n, (langue, phrase) in enumerate(conf["phrases"], 1)]
 travaux += [(f"salut_{l}", LANGUES[l], phrase) for l, phrase in conf.get("saluts", {}).items()]
 if "--reponses" in sys.argv:
-    texte = (RACINE / "contenu" / "reponses_tableaux.md").read_text(encoding="utf-8")
+    texte = (RACINE / "contenu" / "reponses_tour.md").read_text(encoding="utf-8")  # version tour
     for m in re.finditer(r"^## ([a-z0-9_]+)\n\n\*\*.*?\*\*\n\n(.*?)\n(?=\n## |\Z)", texte, re.M | re.S):
         ident, rep = m.group(1), m.group(2).strip()
         if ident.startswith(oeuvre + "_") and ident.count("_") == oeuvre.count("_") + 2:
@@ -160,6 +91,8 @@ for nom, langue, phrase in travaux:
         shutil.copy(travail / f, dossier / f)
     wav, mp4 = dossier / "voix.wav", dossier / "cadre.mp4"
     if not wav.exists():
+        # Versions épinglées (2026-12-22) : tokenizers 1.0.0 a retiré get_vocab_size, dont pocket-tts 4.0.1 a besoin
+        # (« AttributeError: 'tokenizers.Tokenizer' object has no attribute 'get_vocab_size' »).
         subprocess.run(["uvx", "--system-certs", "--with", "tokenizers==0.23.3", "pocket-tts==4.0.1", "generate", "--language", langue,
                         "--voice", str(voix_en if langue == "english" else voix),
                         "--text", phrase, "--output-path", str(wav)], check=True, env=env)
