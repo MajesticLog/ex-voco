@@ -7,6 +7,7 @@ sdk: static
 pinned: false
 license: other
 short_description: Talking portraits around John the Fearless
+thumbnail: https://huggingface.co/spaces/Potiron/ex-voco-tour/resolve/main/images/apercu.jpg
 ---
 
 # Ex-Voco · Tour Jean-sans-Peur
