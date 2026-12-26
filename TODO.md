@@ -31,9 +31,11 @@ questions (français et anglais), un QR code imprimable, tests verts.
 - [ ] Zoé : relire les réponses des 4 autres portraits et l'« observé sur l'image » de chaque fiche ; écouter Jean
   sans Peur sur téléphone.
 - [ ] QR code (bibliothèque Python `qrcode`, accord de Zoé le 2026-12-22).
-- [ ] **Page « ai vfx - hybrid shots » du portfolio Framer** (impact moyen, coût bas ; risque : vignette sans page ;
-  bloquée par la relecture et la publication par Zoé ; ≈ 20 min) : créatures, café inondé, tentacules. Sources :
-  `D:\VFX\portfolio`, `D:\MATTE`, `D:\COMFY-VFX`. GroomAI : page à part, plus tard.
+- [x] **Page « ai vfx - hybrid shots » du portfolio Framer**, publiée le 2026-12-26 : https://lifeasaplant.com/ai-vfx
+  (créatures, café inondé, tentacules).
+- [ ] **Ajouter le plan d'explosion à la page ai vfx** (impact moyen, coût bas ; risque : page en retard sur le travail ;
+  bloquée par la validation du plan par Zoé dans `D:\VFX` ; ≈ 15 min) : au début de chaque séance, regarder
+  `D:\VFX\REPRISE.md`, `CARNET.md` et `portfolio/`. GroomAI : page à part, plus tard.
 - [ ] **Bouches en temps réel : essayer MuseTalk 1.5 et Ditto** (impact moyen, coût moyen ; risque : pas de conversation
   en direct à la tour ; bloquée par l'accord de Zoé pour installer ; 2 h au plus) : plan dans `PLAN_temps_reel.md`.
 
