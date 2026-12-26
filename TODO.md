@@ -31,6 +31,11 @@ questions (français et anglais), un QR code imprimable, tests verts.
 - [ ] Zoé : relire les réponses des 4 autres portraits et l'« observé sur l'image » de chaque fiche ; écouter Jean
   sans Peur sur téléphone.
 - [ ] QR code (bibliothèque Python `qrcode`, accord de Zoé le 2026-12-22).
+- [ ] **Page « ai vfx - hybrid shots » du portfolio Framer** (impact moyen, coût bas ; risque : vignette sans page ;
+  bloquée par la relecture et la publication par Zoé ; ≈ 20 min) : créatures, café inondé, tentacules. Sources :
+  `D:\VFX\portfolio`, `D:\MATTE`, `D:\COMFY-VFX`. GroomAI : page à part, plus tard.
+- [ ] **Bouches en temps réel : essayer MuseTalk 1.5 et Ditto** (impact moyen, coût moyen ; risque : pas de conversation
+  en direct à la tour ; bloquée par l'accord de Zoé pour installer ; 2 h au plus) : plan dans `PLAN_temps_reel.md`.
 
 ### En attente de Zoé
 
@@ -47,6 +52,9 @@ questions (français et anglais), un QR code imprimable, tests verts.
 - [ ] Accélérer la production (≈ 10 min par réponse de 20-25 s). Mesuré le 2026-12-23 sur une réponse : AURA, chargement
   compris, 4 min ; stabilisation et recomposition sur le tableau (points du visage, encodages MP4 et WebM), 6 min.
   Piste principale : la recomposition, pas le chargement d'AURA.
+- [ ] Bug trouvé le 2026-12-23 : `produire_visages.py` réutilise un `voix.wav` existant même s'il est tronqué (production
+  interrompue pendant Pocket TTS : 0,08 s, vidéo d'une image, échec de recomposer.py). Correctif proposé : écrire la
+  voix dans un fichier temporaire puis le renommer, avec un test. Contourné en supprimant le dossier.
 - [ ] Reporter sur `main` le correctif de Pocket TTS (commit 7c78d84, versions épinglées).
 
 - [ ] Portrait de dame de Rogier van der Weyden (NGA Washington, accès ouvert) : beau pour la mode, mais aucun
