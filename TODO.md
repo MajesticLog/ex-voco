@@ -5,7 +5,7 @@ Cocher au fur et à mesure.
 
 ## Version tour Jean-sans-Peur (branche `tour-jean-sans-peur`, depuis le 2026-12-22)
 
-Kyutai a répondu non. Proposition à la tour Jean-sans-Peur (contact : Agnès Lavoye) : version gratuite, QR code,
+Proposition à la tour Jean-sans-Peur : version gratuite, QR code,
 Space statique `Potiron/ex-voco-tour`. La version Kyutai reste sur `main`.
 « Fini » pour la phase 1 : un Space public avec 4 portraits liés à Jean sans Peur qui répondent chacun à 2-3
 questions (français et anglais), un QR code imprimable, tests verts.
@@ -45,7 +45,7 @@ questions (français et anglais), un QR code imprimable, tests verts.
   l'image est en PD-Art sur Commons. Trancher : s'appuyer sur le domaine public (directive UE 2019/790, art. 14)
   ou leur écrire.
 
-- [ ] Si Agnès Lavoye est intéressée : demander à Kyutai si l'usage d'AURA (CC BY-NC) à la tour leur convient.
+- [ ] Si la tour est intéressée : demander à Kyutai si l'usage d'AURA (CC BY-NC) à la tour leur convient.
 - [ ] Confirmer avec la tour les dates des expositions (« La Mode au Moyen Âge », « La Place du Louvre » : jusqu'au
   7 mars 2027 d'après les agendas en ligne).
 
@@ -115,18 +115,18 @@ fonctionne avec les réponses enregistrées (`tester_en_ligne.py` : 0 échec). L
   Space statique : `uv run --system-certs --with huggingface_hub python outils/hebergement/publier_space.py`.
 - **Serveur** : relais `systemctl restart relais-statues` (réglages dans `/root/statues/relais/acces.env`) ;
   Caddy `/etc/caddy/Caddyfile` (copie : `outils/direct/serveur/Caddyfile`) ; Funnel `tailscale funnel status` ;
-  Unmute brut : `ssh -N -L 8080:localhost:8081 root@51.159.143.186`. Détails : `outils/direct/serveur/LISEZMOI.md`.
+  Unmute brut : `ssh -N -L 8080:localhost:8081 root@ADRESSE_DU_SERVEUR`. Détails : `outils/direct/serveur/LISEZMOI.md`.
 - **Tests en ligne** : `uv run --system-certs --with playwright==1.65.3 python outils/tests/tester_en_ligne.py DOSSIER URL`
   (avec `CLE_ACCES` : conversation) ; règles du relais : `outils/tests/tester_acces.py` (tunnel ouvert) ;
   réponses enregistrées et visiteur sans clé : `outils/tests/tester_reponses.py`.
 - **Tunnels depuis ce PC** (à rouvrir s'ils tombent : symptôme « Conversation indisponible ») :
-  `ssh -N -o ServerAliveInterval=20 -L 8765:localhost:8767 -L 18002:localhost:8002 root@51.159.143.186`
+  `ssh -N -o ServerAliveInterval=20 -L 8765:localhost:8767 -L 18002:localhost:8002 root@ADRESSE_DU_SERVEUR`
   (ssh de Windows : celui de Git Bash n'a pas la clé). 8765 -> relais, 18002 -> Mistral.
 - **Voir la page** : à la racine, `python -m http.server 8000`, ouvrir http://localhost:8000/site/ (`?langue=en`,
-  `?ecran=charles7`…). Unmute brut : `ssh -N -L 8080:localhost:80 root@51.159.143.186`, http://localhost:8080.
+  `?ecran=charles7`…). Unmute brut : `ssh -N -L 8080:localhost:80 root@ADRESSE_DU_SERVEUR`, http://localhost:8080.
 - **Relais** (serveur, port 8767) : service systemd `relais-statues` ; après une modification, copier
   `outils/direct/relais.py` par `scp` dans `/root/statues/relais/`, puis `systemctl restart relais-statues`.
-- **Unmute** : `ssh root@51.159.143.186 "cd ~/statues/unmute && docker compose up -d"`. Patch « ne parle pas en
+- **Unmute** : `ssh root@ADRESSE_DU_SERVEUR "cd ~/statues/unmute && docker compose up -d"`. Patch « ne parle pas en
   premier » et retour en arrière : `outils/direct/serveur/LISEZMOI.md`.
 - **Nouvelle voix sur le serveur** : `uvx hf download kyutai/tts-voices --local-dir voix <wav> <wav>.1e68beda@240.safetensors`
   dans `/root/statues`, puis `docker compose restart tts` (une voix inconnue retombe sans erreur sur la voix par défaut).
