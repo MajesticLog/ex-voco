@@ -35,9 +35,7 @@ questions (français et anglais), un QR code imprimable, tests verts.
   (créatures, café inondé, tentacules).
 - [x] **Plan d'explosion ajouté à la page ai vfx**, en premier, avec la nouvelle vignette ; publié par Zoé le 2026-12-27.
   GroomAI : page à part, plus tard.
-- [ ] **Bug : `tester_tour.py` plante sans adresse** (impact moyen, coût bas ; risque : page modifiée sans test local ;
-  bloquée par l'accord de Zoé ; ≈ 10 min) : ligne 29, `PAGE` utilisé avant d'exister (NameError, reproduit le
-  2026-12-27). Correctif proposé : mettre l'adresse locale servie par le test (`HOTE` + chemin de la page).
+- [x] **Bug : `tester_tour.py` plantait sans adresse** (corrigé le 2026-12-27, testé en local et en ligne).
 - [ ] **Bouches en temps réel : essayer MuseTalk 1.5 et Ditto** (impact moyen, coût moyen ; risque : pas de conversation
   en direct à la tour ; bloquée par l'accord de Zoé pour installer ; 2 h au plus) : plan dans `PLAN_temps_reel.md`.
 

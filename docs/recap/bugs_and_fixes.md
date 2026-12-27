@@ -13,14 +13,13 @@ browsers.
 | On phones, "How it works" touched the title (2026-12-22) | Not enough margin | Margin added |
 | Pocket TTS no longer started (2026-12-22) | Incompatible versions of its dependencies | `pocket-tts` 4.0.1 pinned with `tokenizers` 0.23.3, and a test (`tester_pocket_tts.py`); to be carried over to `main` |
 | Production stopped by the system (2026-12-23) | Not enough memory: AURA takes about 23 GB of RAM while loading | Large programs closed before a run |
+| `tester_tour.py` stopped with a NameError without an address (found 2026-12-27) | A search and replace had also changed the line defining `PAGE` | `PAGE` points to the local copy again; checked locally and online |
 
 Known, not fixed yet:
 
 - **A truncated voice is reused** (2026-12-23): if production stops during Pocket TTS, `produire_visages.py` keeps the
   incomplete `voix.wav`, and the next run makes a one-frame video. Workaround: delete the folder. Planned: write to a
   temporary file, then rename it.
-- **`tester_tour.py` fails without an address** (2026-12-27): line 29 uses `PAGE` before it exists, so the local copy
-  cannot be tested. With an address, it works.
 
 ## The bust and its projection
 

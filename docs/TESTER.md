@@ -35,12 +35,13 @@ There is no **Talk** button in this version, and the page should never ask for t
 The test covers Chromium and Firefox, in desktop and phone sizes. Its criteria are listed at the top of the file.
 
 ```sh
+# local copy
+uv run --with playwright==1.65.3 python outils/tests/tester_tour.py OUTPUT_FOLDER
+# online version
 uv run --with playwright==1.65.3 python outils/tests/tester_tour.py OUTPUT_FOLDER https://potiron-ex-voco-tour.static.hf.space
 ```
 
-Last run online: 2026-12-27, no failure, no console error, no missing file.
-Known problem: without an address, the script should test the local copy, but it stops on an error at line 29
-(`NameError: name 'PAGE' is not defined`). To be fixed, see `TODO.md`.
+Last runs, local and online: 2026-12-27, no failure, no console error, no missing file.
 
 ## Still to check by hand
 

@@ -15,9 +15,8 @@ reported to Zoé.
 | `tester_tour.py` | French home page, "Coming soon" portraits that do not open, "How it works", the three questions of each finished portrait (sound, animated face, interruption, end), English, link preview, microphone never requested, no console error or missing file |
 | `tester_pocket_tts.py` | Pocket TTS starts with the pinned versions |
 
-Last online runs (2026-12-27, Chromium and Firefox, desktop and phone sizes): `tester_tour.py` on the tower Space and
-`tester_en_ligne.py` on the first version's Space, no failure in either. `tester_tour.py` cannot test the local copy
-at the moment (see `bugs_and_fixes.md`).
+Last runs (2026-12-27, Chromium and Firefox, desktop and phone sizes): `tester_tour.py` on the local copy and on the
+tower Space, `tester_en_ligne.py` on the first version's Space; no failure.
 
 Not checked yet: John the Fearless on a real phone, and the link preview in a messaging app.
 
