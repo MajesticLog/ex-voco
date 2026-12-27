@@ -6,7 +6,7 @@ Cocher au fur et à mesure.
 ## Version tour Jean-sans-Peur (branche `tour-jean-sans-peur`, depuis le 2026-12-22)
 
 Kyutai a répondu non. Proposition à la tour Jean-sans-Peur (contact : Agnès Lavoye) : version gratuite, QR code,
-Space statique `Potiron/ex-voco-tour` (à créer). La version Kyutai reste sur `main`.
+Space statique `Potiron/ex-voco-tour`. La version Kyutai reste sur `main`.
 « Fini » pour la phase 1 : un Space public avec 4 portraits liés à Jean sans Peur qui répondent chacun à 2-3
 questions (français et anglais), un QR code imprimable, tests verts.
 
@@ -33,9 +33,11 @@ questions (français et anglais), un QR code imprimable, tests verts.
 - [ ] QR code (bibliothèque Python `qrcode`, accord de Zoé le 2026-12-22).
 - [x] **Page « ai vfx - hybrid shots » du portfolio Framer**, publiée le 2026-12-26 : https://lifeasaplant.com/ai-vfx
   (créatures, café inondé, tentacules).
-- [ ] **Ajouter le plan d'explosion à la page ai vfx** (impact moyen, coût bas ; risque : page en retard sur le travail ;
-  bloquée par la validation du plan par Zoé dans `D:\VFX` ; ≈ 15 min) : au début de chaque séance, regarder
-  `D:\VFX\REPRISE.md`, `CARNET.md` et `portfolio/`. GroomAI : page à part, plus tard.
+- [x] **Plan d'explosion ajouté à la page ai vfx**, en premier, avec la nouvelle vignette ; publié par Zoé le 2026-12-27.
+  GroomAI : page à part, plus tard.
+- [ ] **Bug : `tester_tour.py` plante sans adresse** (impact moyen, coût bas ; risque : page modifiée sans test local ;
+  bloquée par l'accord de Zoé ; ≈ 10 min) : ligne 29, `PAGE` utilisé avant d'exister (NameError, reproduit le
+  2026-12-27). Correctif proposé : mettre l'adresse locale servie par le test (`HOTE` + chemin de la page).
 - [ ] **Bouches en temps réel : essayer MuseTalk 1.5 et Ditto** (impact moyen, coût moyen ; risque : pas de conversation
   en direct à la tour ; bloquée par l'accord de Zoé pour installer ; 2 h au plus) : plan dans `PLAN_temps_reel.md`.
 
@@ -67,7 +69,11 @@ questions (français et anglais), un QR code imprimable, tests verts.
   publique fixe de la tour, à vérifier) pour éviter les appels de l'extérieur. ZeroGPU écarté pour Unmute
   (Gradio seulement, GPU prêté appel par appel).
 
-## Où on en est (2026-12-11, version Kyutai, branche main)
+## Où on en était (2026-12-11, version Kyutai, branche main)
+
+**Au 2026-12-27** : l'adresse ts.net ne répond plus, donc plus de conversation en direct. Le Space `Potiron/ex-voco`
+fonctionne avec les réponses enregistrées (`tester_en_ligne.py` : 0 échec). Les recettes « Serveur », « Tunnels »,
+« Relais » et « Unmute » plus bas ne servent que si une machine est de nouveau disponible.
 
 - **En ligne** : https://ex-voco.tailabaf03.ts.net (lien principal ; la conversation demande `?cle=…`, clé dans
   `/root/statues/relais/acces.env` sur le serveur ; ne la donner qu'à l'équipe). Servi par la L40S de Kyutai

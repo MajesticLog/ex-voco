@@ -17,7 +17,17 @@ Légende : ⬜ pas commencé · 🟨 en cours · ✅ fait · ⛔ bloqué
 | 3. Conversation en direct | Unmute branché dans la page, interruption visible | ✅ sur la L40S de Kyutai, en ligne par Tailscale Funnel ; cinq œuvres ; consignes françaises et anglaises | Interruption fonctionnelle, source affichée pour chaque réponse |
 | 4. Finitions | « À propos », tests multi-appareils, hébergement, vidéo de présentation | 🟨 hébergement fait (2026-12-08) ; « À propos » fléché (2026-12-11) ; reste : limite de durée des conversations, vidéos de démo | Crédits et licences complets |
 
-On suit l'ordre. Où on en est et prochaines actions : `TODO.md` (mis à jour le 2026-12-11).
+**Depuis le 2026-12-22** : ce tableau décrit la première version (branche `main`), terminée comme vitrine ; son serveur
+de conversation ne répond plus (vérifié les 26 et 27 décembre). Le travail continue sur la version tour Jean-sans-Peur :
+
+| Étape (version tour) | Statut | Critère pour passer à la suite |
+|---|---|---|
+| T1. Page statique, « Mode d'emploi », Space en ligne | ✅ 2026-12-23 | `tester_tour.py` sans échec |
+| T2. Quatre portraits qui répondent (français et anglais) | 🟨 Jean sans Peur fait ; fiches et brouillons prêts pour quatre autres | Textes relus par Zoé, vidéos produites, tests verts |
+| T3. QR code imprimable | ⬜ | Le code ouvre la page sur un vrai téléphone |
+| T4. Bouches en temps réel (exploration, 2 h au plus) | ⬜ plan validé (`PLAN_temps_reel.md`) | Décision écrite |
+
+Où on en est et prochaines actions : `TODO.md` (mis à jour le 2026-12-27).
 
 ---
 
@@ -197,3 +207,9 @@ Inchangées, voir `PLAN_statues.md`. Deux points à corriger dans ce plan quand 
 | 2026-12-10 | « À propos » en surimpression : une flèche de chaque modèle Kyutai vers ce qu'il fait ; pas de cercles ; plus d'avertissement ni de note légale | Demande de Zoé, retours d'Amélou ; « évitons les cercles » |
 | 2026-12-11 | Consignes anglaises par œuvre (`personnage/en/`), gabarit d'Unmute en anglais | En anglais, les œuvres répondaient « I'm just a painting » (Zoé) |
 | 2026-12-11 | Limite de durée des conversations : à faire plus tard, noté dans TODO | Choix de Zoé |
+| 2026-12-22 | Version tour Jean-sans-Peur sur une branche à part ; la première version reste sur `main` | Garder la vitrine intacte |
+| 2026-12-22 | Version tour : réponses enregistrées seulement, français par défaut, ni buste ni conversation | Page statique gratuite, sans carte graphique |
+| 2026-12-22 | Pied de page « Une proposition pour la tour Jean-sans-Peur » | Pas de partenariat implicite |
+| 2026-12-22 | Portraits : Jean sans Peur, Philippe le Hardi, Philippe le Bon, Marguerite de Bavière, Isabelle de Portugal | Choix de Zoé ; portrait de dame de van der Weyden écarté, sans lien avec le duc |
+| 2026-12-23 | Portraits non produits montrés avec « Bientôt » | Mettre la page en ligne sans attendre toutes les vidéos |
+| 2026-12-26 | Exploration des bouches en temps réel : MuseTalk 1.5 et Ditto, 2 h au plus | Plan validé par Zoé |

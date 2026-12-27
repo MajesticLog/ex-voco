@@ -1,6 +1,22 @@
 # Ex-Voco — the concept
 
-*Summary as of 2026-12-11. A personal project by Zoé Caudron, not an official Kyutai demo.*
+*Summary as of 2026-12-27. A personal project by Zoé Caudron, not an official Kyutai demo.*
+
+## Two versions
+
+| | First version (`main` branch) | Tour Jean-sans-Peur version (this branch, since 2026-12-22) |
+|---|---|---|
+| Works | 3D reliquary bust and four paintings | Five portraits around John the Fearless; one answers today, four are coming |
+| Answers | Recorded; the live conversation needs a GPU server, no longer reachable since late December 2026 | Recorded only: three questions per portrait, no microphone |
+| Language | English by default | French by default |
+| Online | [Space `ex-voco`](https://huggingface.co/spaces/Potiron/ex-voco) | [Space `ex-voco-tour`](https://huggingface.co/spaces/Potiron/ex-voco-tour) |
+| Status | Finished showcase | A proposal; no partnership with the tower |
+
+The tower version keeps the same principle (the work speaks as an object, facts are sourced, only the face moves)
+and the same production tools (Pocket TTS, AURA, blending into the painting). "About" becomes "How it works", in
+three steps, and Kyutai is credited in the credits and during the answers rather than on the home page.
+
+**Everything below describes the first version.**
 
 ## The idea
 

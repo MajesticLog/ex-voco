@@ -1,6 +1,24 @@
 # Ex-Voco — choices and reasons
 
-*Summary as of 2026-12-11. The full dated table is in `PLAN.md` ("Décisions prises", in French).*
+*Summary as of 2026-12-27. The full dated table is in `PLAN.md` ("Décisions prises", in French).*
+
+## Tour Jean-sans-Peur version (since 2026-12-22)
+
+- **A separate branch**: the first version stays on `main` as a showcase; the tower version can change freely.
+- **Recorded answers only**: a static page costs nothing to host and needs no GPU server. The bust, three.js and the
+  live conversation were removed from the page.
+- **"A proposal for the Tour Jean-sans-Peur"** in the footer: nothing should suggest a partnership that does not exist.
+- **"Face animated by AURA" kept during the answers**: visitors know what they are looking at, and the model is credited.
+- **The portraits**: John the Fearless, his wife, his father, his son and his daughter-in-law. A portrait of a lady by
+  Rogier van der Weyden was left out: no link with John the Fearless.
+- **A question about clothes** for each portrait, to go with the tower's exhibition on fashion in the Middle Ages.
+- **"Coming soon" portraits shown but closed**: the page could go online before every video was produced.
+- **ZeroGPU ruled out for live conversation**: Gradio only, and the GPU is lent call by call.
+- **Live mouths**: a two-hour trial of MuseTalk 1.5 and Ditto is planned (`PLAN_temps_reel.md`), not started.
+- **Open question**: the Kunsthistorisches Museum asks for a reproduction request for the Philip the Bold image,
+  listed as public domain on Commons.
+
+**Everything below describes the first version.**
 
 ## No real-time AURA during conversation
 
@@ -96,7 +114,8 @@ are kept (`archives/mostaert/`).
 
 ## Hosting
 
-- **Machine**: the L40S lent by Kyutai until the interviews.
+- **Machine**: the L40S lent by Kyutai until the interviews. The address no longer answers (checked on 2026-12-26 and
+  2026-12-27): only the recorded answers remain, on the Space.
 - **Tailscale Funnel** rather than opening ports: nothing to ask Kyutai, a stable https address, no open port on the
   machine.
 - **Main link on ts.net**, Hugging Face Space as a static showcase: the `static.hf.space` domain is blocked by some

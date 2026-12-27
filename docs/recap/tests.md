@@ -1,12 +1,27 @@
 # Ex-Voco — tests
 
-*Summary as of 2026-12-11.*
+*Summary as of 2026-12-27.*
 
 ## The rule
 
 Before a step is declared ready: two runs, in two environments (Chromium and Firefox, desktop and phone sizes), with
 Playwright; no errors in the console; results written down in the log; whatever is left to check by eye or ear is
 reported to Zoé.
+
+## Tour Jean-sans-Peur version
+
+| Script | What it checks |
+|---|---|
+| `tester_tour.py` | French home page, "Coming soon" portraits that do not open, "How it works", the three questions of each finished portrait (sound, animated face, interruption, end), English, link preview, microphone never requested, no console error or missing file |
+| `tester_pocket_tts.py` | Pocket TTS starts with the pinned versions |
+
+Last online runs (2026-12-27, Chromium and Firefox, desktop and phone sizes): `tester_tour.py` on the tower Space and
+`tester_en_ligne.py` on the first version's Space, no failure in either. `tester_tour.py` cannot test the local copy
+at the moment (see `bugs_and_fixes.md`).
+
+Not checked yet: John the Fearless on a real phone, and the link preview in a messaging app.
+
+The scripts below test the first version; those that open the page do not match this branch's page any more.
 
 ## Automated page tests (`outils/tests/`)
 
