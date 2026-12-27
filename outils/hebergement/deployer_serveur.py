@@ -1,19 +1,24 @@
 """Copie le site sur la machine de la carte graphique (/srv/ex-voco), servi par Caddy et Tailscale Funnel.
 
 Usage (depuis PowerShell : c'est le ssh de Windows qui a la clé) :
+    $env:EX_VOCO_SERVEUR = "root@ADRESSE_DU_SERVEUR"
     python outils/hebergement/deployer_serveur.py
 Même contenu que le Space (voir publier_space.py) : site/ à la racine, 3D/reliquary_bust.glb, CREDITS.md.
 L'archive est décompressée à côté puis échangée avec l'ancien dossier : pas de site à moitié copié.
 Adresse publique : https://ex-voco.tailabaf03.ts.net (la conversation demande ?cle=…).
 """
 
+import os
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 from pathlib import Path
 
-HOTE = "root@51.159.143.186"
+HOTE = os.environ.get("EX_VOCO_SERVEUR")
+if not HOTE:
+    sys.exit("Variable EX_VOCO_SERVEUR absente : donner la machine, par exemple root@ADRESSE_DU_SERVEUR")
 RACINE = Path(__file__).resolve().parents[2]
 
 with tempfile.TemporaryDirectory() as tmp:
