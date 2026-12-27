@@ -26,7 +26,7 @@ from playwright.sync_api import sync_playwright
 RACINE = Path(__file__).resolve().parents[2]
 HOTE = "http://projet.local"
 EN_LIGNE = sys.argv[2].rstrip("/") if len(sys.argv) > 2 else None
-PAGE = f"{EN_LIGNE}/index.html" if EN_LIGNE else f"{PAGE}"
+PAGE = f"{EN_LIGNE}/index.html" if EN_LIGNE else f"{HOTE}/site/index.html"
 FORMATS = {"bureau": {"width": 1280, "height": 800}, "telephone": {"width": 390, "height": 844}}
 OEUVRES = ("jean_sans_peur",)  # portraits prêts (vidéos produites)
 BIENTOT = ("marguerite_de_baviere", "philippe_le_hardi", "philippe_le_bon", "isabelle_de_portugal")
