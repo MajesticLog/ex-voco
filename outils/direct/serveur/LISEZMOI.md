@@ -23,7 +23,7 @@ Retour en arrière : retirer la ligne du service backend dans docker-compose.ove
 ## Mise en ligne (2026-12-08)
 
 - **Traefik d'Unmute** sur `127.0.0.1:8081` (et plus 80, pris par Caddy) : `docker-compose.override.yml`.
-  Unmute brut depuis ce PC : `ssh -N -L 8080:localhost:8081 root@51.159.143.186`, puis http://localhost:8080.
+  Unmute brut depuis ce PC : `ssh -N -L 8080:localhost:8081 root@ADRESSE_DU_SERVEUR`, puis http://localhost:8080.
 - **STT à 2 places** (`stt.toml`, `batch_size = 2`, monté par l'override) : avec 1, la 2e conversation était coupée
   par Unmute (« Too many people are connected to service 'stt' »). Coût mesuré : environ 0,1 Go de mémoire graphique.
 - **Relais en service systemd** (`relais-statues.service`, copié dans `/etc/systemd/system/`) : redémarre seul.
