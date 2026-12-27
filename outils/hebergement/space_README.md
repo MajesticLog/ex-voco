@@ -12,13 +12,13 @@ short_description: Medieval artworks that talk back (Kyutai AURA, Unmute)
 # Ex-Voco
 
 Des œuvres d'art prennent la parole. Parlez-leur pour découvrir leur histoire.
-Artworks talk back: ask them about their history (French or English, `?langue=en`).
+Artworks talk back: ask them about their history (English by default, `?langue=fr` for French).
 
-- Un buste-reliquaire médiéval en 3D, au visage projeté, et cinq portraits peints.
+- Un buste-reliquaire médiéval en 3D, au visage projeté, et quatre portraits peints.
 - Visages animés par **AURA** (Kyutai), voix **Pocket TTS** (Kyutai), conversation en direct par **Unmute** (Kyutai).
   Les réponses sont écrites par un modèle de langage qui n'est pas de Kyutai (Mistral Small 3.2).
-- La conversation en direct passe par une machine à carte graphique, accessible avec une clé (lien fourni) ;
-  sans clé, les œuvres répondent par des réponses enregistrées.
+- Les œuvres répondent par des réponses enregistrées. La conversation en direct demande une machine à carte graphique,
+  qui n'est plus en service (décembre 2026) ; le dépôt explique comment la lancer soi-même.
 - La polychromie et les visages humanisés sont des reconstitutions hypothétiques.
 
 Code et documentation : https://github.com/MajesticLog/ex-voco

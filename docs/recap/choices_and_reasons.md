@@ -96,7 +96,7 @@ are kept (`archives/mostaert/`).
 
 ## Hosting
 
-- **Machine**: the L40S lent by Kyutai until the interviews.
+- **Machine**: the L40S lent by Kyutai until the interviews. No longer reachable (checked on 2026-12-27).
 - **Tailscale Funnel** rather than opening ports: nothing to ask Kyutai, a stable https address, no open port on the
   machine.
 - **Main link on ts.net**, Hugging Face Space as a static showcase: the `static.hf.space` domain is blocked by some

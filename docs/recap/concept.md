@@ -2,6 +2,9 @@
 
 *Summary as of 2026-12-11. A personal project by Zoé Caudron, not an official Kyutai demo.*
 
+*Update, 2026-12-27: the live conversation server is no longer reachable; the Space still offers the recorded answers.
+A version for the Tour Jean-sans-Peur is on the `tour-jean-sans-peur` branch.*
+
 ## The idea
 
 A small online museum where old works of art speak. You walk up to a work, pick a recorded question or talk to it

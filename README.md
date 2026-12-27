@@ -92,13 +92,16 @@ The working notes and scripts are in French.
   in French and English, four talking paintings, a live spoken conversation with
   [Unmute](https://github.com/kyutai-labs/unmute) (Kyutai) that can be interrupted, a home page with a carousel
   and an "About" overlay whose arrows show what each Kyutai model does (face, voice, conversation), with a link to the credits.
-- Online: the live conversation runs on an NVIDIA L40S lent by Kyutai, reached through Tailscale Funnel; a static
-  copy is on a Hugging Face Space. Conversation needs an access key in the link; without it, recorded answers.
+- Online: <https://potiron-ex-voco.static.hf.space>
+  ([Hugging Face Space](https://huggingface.co/spaces/Potiron/ex-voco)), with the recorded answers. The live
+  conversation ran on an NVIDIA L40S lent by Kyutai; that server is no longer reachable (checked on 2026-12-27). To try
+  the conversation, run it on your own GPU machine: [`docs/TESTER.md`](docs/TESTER.md).
 - Known limits: at most two live conversations at a time (a third visitor gets the recorded answers and can try
   again later); an open conversation has no time limit yet, so an idle tab keeps its place; in live conversation
   the lips do not follow the words (see above).
-- Next: end idle conversations automatically; later, a live animated face (AURA in real time needs a faster GPU
-  than the one used so far).
+- Next: this version is kept as it is. Work continues on the
+  [`tour-jean-sans-peur` branch](https://github.com/MajesticLog/ex-voco/tree/tour-jean-sans-peur): a static version with
+  portraits around John the Fearless, proposed to the Tour Jean-sans-Peur in Paris (not an official project of the tower).
 
 ## Credits and licences
 
