@@ -17,8 +17,12 @@ Artworks talk back: ask them about their history (English by default, `?langue=f
 - Un buste-reliquaire médiéval en 3D, au visage projeté, et quatre portraits peints.
 - Visages animés par **AURA** (Kyutai), voix **Pocket TTS** (Kyutai), conversation en direct par **Unmute** (Kyutai).
   Les réponses sont écrites par un modèle de langage qui n'est pas de Kyutai (Mistral Small 3.2).
-- Les œuvres répondent par des réponses enregistrées. La conversation en direct demande une machine à carte graphique,
-  qui n'est plus en service (décembre 2026) ; le dépôt explique comment la lancer soi-même.
+- **Une version avec conversation en direct existe** : on parle au micro, l'œuvre répond, et on peut l'interrompre.
+  Elle demande une machine à carte graphique, qui n'est plus en service (décembre 2026) : ce Space propose donc les
+  réponses enregistrées. Vidéo de la conversation et instructions pour la lancer soi-même : voir le dépôt.
+- **A live conversation version exists**: speak into the microphone, the artwork answers, and you can interrupt it.
+  It needs a GPU server, which is no longer running (December 2026), so this Space offers the recorded answers.
+  Video of a conversation and instructions to run it yourself: see the repository.
 - La polychromie et les visages humanisés sont des reconstitutions hypothétiques.
 
 Code et documentation : https://github.com/MajesticLog/ex-voco
